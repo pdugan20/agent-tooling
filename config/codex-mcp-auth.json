@@ -1,12 +1,5 @@
 {
-  "oauthRequired": [
-    "expo",
-    "Mintlify Admin",
-    "cloudflare-api",
-    "cloudflare-bindings",
-    "cloudflare-builds",
-    "cloudflare-observability"
-  ],
+  "oauthRequired": ["expo", "Mintlify Admin", "cloudflare"],
   "knownBlocked": {
     "sentry": {
       "issue": "https://github.com/openai/codex/issues/34684",
@@ -15,7 +8,6 @@
   },
   "noOAuthRequired": {
     "Mintlify Search": "Public documentation search endpoint.",
-    "cloudflare-docs": "Public documentation endpoint.",
     "firebase": "Uses Firebase CLI authentication instead of Codex MCP OAuth.",
     "mobilebuildmcp": "Local stdio server for Xcode, Simulator, logging, and LLDB workflows."
   }

@@ -6,6 +6,13 @@ version when compatibility requires it.
 
 ## [Unreleased]
 
+### Fixed
+
+- MCP authentication checks now follow Cloudflare's single `cloudflare` server, replacing checks for five retired
+  endpoints that incorrectly reported a valid plugin installation as missing.
+- Updated the two job-resource tool names in the CircleCI MCP allowlist to the hyphenated names exposed by
+  CircleCI CLI 1.14, preserving resource-usage access.
+
 ### Added
 
 - Bootstrap links five Apple skills bundled with Xcode into the Codex and Claude skill folders, so they work outside

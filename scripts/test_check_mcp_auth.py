@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 
 import check_mcp_auth
@@ -19,6 +20,25 @@ POLICY = {
 
 
 class McpAuthCheckTests(unittest.TestCase):
+    def test_selected_plugins_do_not_require_retired_cloudflare_servers(self) -> None:
+        # Cloudflare 1.0.4 exposes one MCP server, not the previous five endpoints.
+        # These are the server names exported by the selected plugin manifests.
+        servers = [
+            {"name": "expo", "auth_status": "o_auth"},
+            {"name": "Mintlify Admin", "auth_status": "o_auth"},
+            {"name": "cloudflare", "auth_status": "o_auth"},
+            {"name": "sentry", "auth_status": "not_logged_in"},
+            {"name": "Mintlify Search", "auth_status": "unsupported"},
+            {"name": "firebase", "auth_status": "unsupported"},
+            {"name": "mobilebuildmcp", "auth_status": "unsupported"},
+        ]
+        policy = json.loads(check_mcp_auth.POLICY_PATH.read_text(encoding="utf-8"))
+
+        checks, additional = check_mcp_auth.evaluate(servers, policy)
+
+        self.assertEqual([check.name for check in checks if check.failure], [])
+        self.assertEqual(additional, [])
+
     def test_reports_expected_machine_state(self) -> None:
         checks, additional = check_mcp_auth.evaluate(
             [
