@@ -27,7 +27,8 @@ Codex setup. Codex setup, bootstrap, and checks honor `CODEX_HOME`, falling back
 
 Prerequisites:
 
-- macOS, Node.js from [`.nvmrc`](../.nvmrc), and Python 3; [`.python-version`](../.python-version) records the repository baseline.
+- macOS, Node.js 26.13 or newer in the 26.x line (the default in [`.nvmrc`](../.nvmrc)), and Python 3.11 or newer;
+  [`.python-version`](../.python-version) records the repository baseline. Node.js 24.19 or newer in the 24.x line is also supported.
 - Codex CLI with `plugin` and `plugin marketplace` commands, and GitHub CLI.
 - Existing CLI sign-ins and access to the configured marketplaces.
 
@@ -112,7 +113,7 @@ Use the [machine audit checklist](maintenance.md#audit-a-machine) when reconcili
 
 ## Develop this repository
 
-Install Node.js from `.nvmrc`, Python 3, and these verification tools:
+Install Node.js from `.nvmrc`, Python 3.11 or newer, and these verification tools:
 
 ```bash
 nvm use
@@ -123,8 +124,11 @@ pre-commit install --hook-type pre-commit --hook-type pre-push
 npm run verify
 ```
 
-Use a Python environment if the system Python refuses package installation. The `ci` job uses the same verification
-entry point. External link checks run separately on a schedule. See [quality tooling](quality-tooling.md).
+Use a Python environment if the system Python refuses package installation. Ensure `python3` resolves to that
+environment rather than an older macOS system Python; setup uses the standard-library `tomllib` module.
+The `ci` job runs the same verification entry point on both the default Node.js 26 and supported Node.js 24,
+with a fresh dependency installation for each. External link checks run separately on a schedule.
+See [quality tooling](quality-tooling.md).
 
 ## Troubleshoot setup
 
