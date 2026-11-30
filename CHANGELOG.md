@@ -27,6 +27,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- Node.js 26.13 is the default development and release baseline. Node.js 24.19 and later 24.x versions remain
+  supported; the required `ci` job verifies both Node.js versions with separate dependency installations.
 - Locked `ast-grep` and `technical-writer` as selected snapshots. Copies of them had been installed outside the lock.
 - Setup no longer adds the `patrick-plugins` marketplace to Codex or Claude. Setup links Patrick's skills directly,
   so nothing was installed from it. Setup never removes marketplaces, so remove an existing registration once with
