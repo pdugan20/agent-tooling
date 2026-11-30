@@ -200,6 +200,12 @@ When a pull request template asks for a release backport decision, Patrick's sta
   portable `SKILL.md` contains Claude's `disable-model-invocation` field. Do not
   reinterpret that Claude-specific field as a Codex block. See the consuming
   repository's `docs/skill-invocation.md`.
+- Patrick's standing direction: use any skill in the session's catalog whose
+  description matches the task, including team plugin skills, without asking him
+  first. A repository rule that keeps skills opt-in "unless the user directs you"
+  is satisfied by this direction. The strict workflows above stay opt-in, and a
+  skill's own approval gates and the authorization boundaries in this file still
+  apply.
 - **If a ticket, plan, or doc requires an action from a skill you cannot invoke: stop and
   ask the owner to run it.** Do not substitute a hand-rolled equivalent, and do not
   quietly proceed without it. A historical mention or already-decided implementation
