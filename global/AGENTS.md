@@ -172,6 +172,8 @@ A subagent's report of success is a claim: read its diff and rerun its checks be
 
 A ready pull request is not an approved one: before recommending a merge or a merge order, check each pull request's review decision against the branch's required approvals. The author's own review comments don't count. Until a pull request has the approvals it needs, its next step is getting reviewed.
 
+Model review on a pull request, such as Codex, is capped. After two rounds on one kind of finding, change the approach instead of patching again, and after three rounds that found something, stop requesting reviews. Readiness doesn't need a clean result: fix the accepted P0–P2 findings, then bring what's left to Patrick with a recommendation to fix, defer or dismiss each. A fail-open finding, where a check passes after a failure, always gets fixed. The rule lives here because skill rules can drop out of a session's context when it's compacted.
+
 When a pull request template asks for a release backport decision, Patrick's standing decision is no backport. Tick the do-not-backport option with the reason "Not needed in the current release" and record it as his approved decision, unless he asks for a backport on that pull request. Leaving both options empty can let repository automation open backport pull requests nobody wanted.
 
 ## CI time you add
