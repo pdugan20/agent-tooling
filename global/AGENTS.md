@@ -118,6 +118,19 @@ Use when Patrick says `ship`, `merge`, `release`, `PR`, `production`, or `harden
 
 Use only when explicitly requested. Audit edge cases, accessibility, performance, security, observability, test coverage, and release readiness in proportion to the feature's risk.
 
+## Motion and animation work
+
+Load the motion skills at every stage of animation work. Choosing where motion belongs is only the first stage, and the skills that check timing and feel apply later.
+
+- Before building or changing an animation, transition, or page motion, load `animate`. Load `choreograph` too when more than one element moves at once.
+- When the motion plays during navigation, loading, or hydration, also load `animation-performance`.
+- Before reporting motion work as done or asking Patrick to look at it, run `review-animations` on the result and fix everything it blocks.
+- Load them again when the task moves from choosing motion to building it or tuning it. A skill read at the start of a session doesn't cover work done hours later.
+- Judge speed on a production build. A dev server spends extra time fetching and compiling before anything moves, so report the time from click to settled page in both builds.
+- A transition that starts, or an element that lands where it should, doesn't show that the motion feels right. Check durations, easing, and delays against the skills' standards, and tell Patrick what you couldn't judge from code.
+
+This rule exists because a session loaded only the skills for choosing motion and building variants, then built page transitions with `ease-in` and durations over 300ms that Patrick found far too slow. The skills that would have blocked both were installed the whole time.
+
 ## Strict workflows are opt-in
 
 Formal brainstorming, strict TDD, written implementation plans and their execution, worktrees, parallel-agent orchestration, and branch-finishing rituals are opt-in. Use them only when Patrick names a skill that provides one or explicitly requests that workflow. This setup selects no workflow plugin. Do not add a plugin or repository instruction that makes these workflows automatic.
