@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import tempfile
 import tomllib
 import unittest
@@ -263,6 +264,49 @@ class ConfigureCodexTests(unittest.TestCase):
             self.assertEqual(stop[0]["hooks"][0]["timeout"], 10)
             self.assertEqual(len(parsed["hooks"]["PreToolUse"]), 1)
             self.assertTrue(configure_codex.PR_LINK_HOOK.is_file())
+
+    def test_motion_review_matcher_covers_codex_shell_and_edit_tools(self) -> None:
+        matcher = re.compile(configure_codex.MOTION_REVIEW_HOOK_MATCHER)
+        for tool in (
+            "Bash",
+            "exec_command",
+            "shell",
+            "shell_command",
+            "functions.exec_command",
+            "apply_patch",
+            "functions.apply_patch",
+            "Edit",
+            "Write",
+        ):
+            self.assertTrue(matcher.search(tool), tool)
+        self.assertFalse(matcher.search("Read"))
+
+    def test_motion_review_hooks_are_added_once_beside_pr_link(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            link = Path("/new/global/hooks/pr_link_check.py")
+            old = Path("/old checkout/global/hooks/motion_review.py")
+            new = Path("/new/global/hooks/motion_review.py")
+
+            first = configure_codex.update_config(
+                "", home, pr_link_hook=link, motion_review_hook=old
+            )
+            moved = configure_codex.update_config(
+                first, home, pr_link_hook=link, motion_review_hook=new
+            )
+            again = configure_codex.update_config(
+                moved, home, pr_link_hook=link, motion_review_hook=new
+            )
+
+            self.assertEqual(again, moved)
+            parsed = tomllib.loads(moved)
+            post = parsed["hooks"]["PostToolUse"]
+            self.assertEqual(len(post), 1)
+            self.assertEqual(post[0]["matcher"], configure_codex.MOTION_REVIEW_HOOK_MATCHER)
+            self.assertEqual(post[0]["hooks"][0]["command"], f"python3 {new}")
+            stop_commands = [entry["hooks"][0]["command"] for entry in parsed["hooks"]["Stop"]]
+            self.assertEqual(stop_commands, [f"python3 {link}", f"python3 {new}"])
+            self.assertTrue(configure_codex.MOTION_REVIEW_HOOK.is_file())
 
     def test_renders_tool_allowlist_and_replaces_an_unrestricted_server(self) -> None:
         servers = {

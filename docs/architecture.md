@@ -109,6 +109,14 @@ once per turn, sends it back when a pull request appears as a bare `#N` or, for 
 are exempt, so copy-paste lists pass. Both tools mark a continued turn with `stop_hook_active`, which the hook uses to
 let the rewrite through. Codex skips the entry until it is reviewed and trusted in `/hooks`.
 
+Setup also registers `global/hooks/motion_review.py` for both tools, as a `PostToolUse` hook on file edits and shell
+commands and as a `Stop` hook. After an edit that changes motion code (transitions, keyframes, easing, springs,
+transforms), it puts the motion standards and the `review-animations` requirement from `global/AGENTS.md` into the
+agent's context. Shell commands count only when they write a file, and edits to Markdown, JSON, YAML and TOML never
+count. While the session has a motion edit with no review since, it sends back a finished reply that never mentions
+`review-animations`, once per turn. State is one file per session under the system temporary directory. Codex skips both
+entries until they are reviewed and trusted in `/hooks`.
+
 Claude's `outputStyles` and `lspServers` declarations are not equivalent Codex components. Skills and MCP capabilities
 can be reused where supported, but each package needs a compatibility review. An Anthropic marketplace name alone
 does not make a package Claude-only. [Official migration guidance](https://developers.openai.com/plugins/guides/submit-claude-plugin)

@@ -35,6 +35,11 @@ PUSH_SCOPE_HOOK_TIMEOUT = 30
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
+# Puts the motion standards in context after an edit that changes motion, and
+# sends a reply back once when that motion was never run through
+# review-animations. See global/hooks/motion_review.py.
+MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
+MOTION_REVIEW_HOOK_MATCHER = "Edit|Write|MultiEdit|Bash"
 
 
 def ensure_hook(
@@ -78,11 +83,17 @@ def ensure_pr_link_hook(data: dict[str, object], hook_path: Path) -> None:
     ensure_hook(data, "Stop", None, hook_path, 10)
 
 
+def ensure_motion_review_hooks(data: dict[str, object], hook_path: Path) -> None:
+    ensure_hook(data, "PostToolUse", MOTION_REVIEW_HOOK_MATCHER, hook_path, 10)
+    ensure_hook(data, "Stop", None, hook_path, 10)
+
+
 def update_settings(
     data: dict[str, object],
     agents_md_hook: Path = AGENTS_MD_HOOK,
     push_scope_hook: Path = PUSH_SCOPE_HOOK,
     pr_link_hook: Path = PR_LINK_HOOK,
+    motion_review_hook: Path = MOTION_REVIEW_HOOK,
 ) -> dict[str, object]:
     existing_plugins = data.get("enabledPlugins", {})
     if isinstance(existing_plugins, dict) and existing_plugins.get(OFFICIAL_SUPERPOWERS) is True:
@@ -105,6 +116,7 @@ def update_settings(
     ensure_agents_md_hook(data, agents_md_hook)
     ensure_push_scope_hook(data, push_scope_hook)
     ensure_pr_link_hook(data, pr_link_hook)
+    ensure_motion_review_hooks(data, motion_review_hook)
     return data
 
 
