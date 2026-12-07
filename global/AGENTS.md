@@ -128,8 +128,11 @@ Load the motion skills at every stage of animation work. Choosing where motion b
 - Load them again when the task moves from choosing motion to building it or tuning it. A skill read at the start of a session doesn't cover work done hours later.
 - Judge speed on a production build. A dev server spends extra time fetching and compiling before anything moves, so report the time from click to settled page in both builds.
 - A transition that starts, or an element that lands where it should, doesn't show that the motion feels right. Check durations, easing, and delays against the skills' standards, and tell Patrick what you couldn't judge from code.
+- Motion you copy or keep from existing code counts as motion you build. Review it the same way, and when it fails the review, tell Patrick before you reuse it. Code already in the product is not evidence that he approved its motion.
+- Show the review. A reply that reports motion work or asks Patrick to look at it includes the `review-animations` findings table and its decision. Without the table, say plainly that the motion hasn't been reviewed.
+- `global/hooks/motion_review.py` enforces the last two points. After an edit that changes motion it puts these standards in context, and it sends back a reply that skips the review once.
 
-This rule exists because a session loaded only the skills for choosing motion and building variants, then built page transitions with `ease-in` and durations over 300ms that Patrick found far too slow. The skills that would have blocked both were installed the whole time.
+This rule exists because a session loaded only the skills for choosing motion and building variants, then built page transitions with `ease-in` and durations over 300ms that Patrick found far too slow. The skills that would have blocked both were installed the whole time. A later session loaded every motion skill, then copied an existing menu's 260ms overshooting open from 60% scale into a new variant and showed it without a review. The review would have blocked all three.
 
 ## Strict workflows are opt-in
 

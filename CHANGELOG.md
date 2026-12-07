@@ -15,6 +15,10 @@ version when compatibility requires it.
 
 ### Added
 
+- Setup registers `global/hooks/motion_review.py` for Codex and Claude. After an edit that changes motion code it puts
+  the motion standards in the agent's context, and it sends back a reply that reports motion work without a
+  `review-animations` pass. The global motion rule now also says that copied or kept motion gets the same review and
+  that replies show the review's findings table.
 - Bootstrap links five Apple skills bundled with Xcode into the Codex and Claude skill folders, so they work outside
   Xcode: `app-resizability` (resizable windows and the foldable iPhone Duo), `swiftui-whats-new-27`,
   `app-intents-whats-new-27`, `app-intents-specialist` and `xctrace`. Bootstrap copies them from the installed
