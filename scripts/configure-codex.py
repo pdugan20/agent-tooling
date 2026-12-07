@@ -42,7 +42,10 @@ PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check
 # sends a reply back once when that motion was never run through
 # review-animations. See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
-MOTION_REVIEW_HOOK_MATCHER = r"^(Bash|apply_patch|Edit|Write)$"
+MOTION_REVIEW_HOOK_MATCHER = (
+    r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
+    r"|apply_patch|functions\.apply_patch|Edit|Write)$"
+)
 HOOK_TABLE_RE = re.compile(r"(?m)^\[\[?([^\]\n]+)\]\]?\s*$")
 
 

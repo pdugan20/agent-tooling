@@ -64,6 +64,8 @@ FULL_CONTEXT = (
     "build: review it the same way, and when it fails, tell Patrick instead of carrying it "
     "forward. Before you report the work or ask Patrick to look at it, run review-animations "
     "on the result, fix everything it blocks, and include its findings table in your reply. "
+    "In Claude, where review-animations is user-invocable only, stop at that point and ask "
+    "Patrick to run /review-animations on the change instead of reviewing it yourself. "
     "Standards to hold meanwhile: entrances and exits use a strong ease-out such as "
     "cubic-bezier(0.23, 1, 0.32, 1); never ease-in; no curve with a y value outside 0-1 and "
     "no spring bounce; menus and popovers open in 150-250ms from 0.95-0.97 scale at their "
@@ -71,14 +73,16 @@ FULL_CONTEXT = (
 )
 SHORT_CONTEXT = (
     "Another motion edit. Run review-animations on the result and include its findings table "
-    "before reporting or asking Patrick to look."
+    "before reporting or asking Patrick to look. In Claude, ask Patrick to run "
+    "/review-animations."
 )
 STOP_REASON = (
     "You changed motion code in this session and this reply does not show a review-animations"
     " pass. If the reply reports the motion work or asks Patrick to look at it, run "
     "review-animations on the result now, fix what it blocks, and include its findings table."
-    " Otherwise add one plain sentence saying the motion has not been through "
-    "review-animations yet. Keep everything else the same."
+    " In Claude, where review-animations is user-invocable only, ask Patrick to run "
+    "/review-animations on the change instead. Otherwise add one plain sentence saying the "
+    "motion has not been through review-animations yet. Keep everything else the same."
 )
 
 
