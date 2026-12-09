@@ -191,6 +191,12 @@ A ready pull request is not an approved one: before recommending a merge or a me
 
 Model review on a pull request, such as Codex, is capped. After two rounds on one kind of finding, change the approach instead of patching again, and after three rounds that found something, stop requesting reviews. Readiness doesn't need a clean result: fix the accepted P0–P2 findings, then bring what's left to Patrick with a recommendation to fix, defer or dismiss each. A fail-open finding, where a check passes after a failure, always gets fixed. The rule lives here because skill rules can drop out of a session's context when it's compacted.
 
+Before calling a pull request ready to post for approval or to queue, read its review state on its current head. Marking a pull request ready can start an automated model review, so wait until that review has finished on the head, and require that no review thread is open. Approvals that arrive automatically from a review channel don't show anyone read the change.
+
+Answer every review comment on the pull request itself, by a fix or a reply, then resolve the thread. An answer given only in chat leaves the thread open for everyone else.
+
+When you watch pull requests for approvals, report every new review and comment too, and read each one before reporting the pull request as approved.
+
 When a pull request template asks for a release backport decision, Patrick's standing decision is no backport. Tick the do-not-backport option with the reason "Not needed in the current release" and record it as his approved decision, unless he asks for a backport on that pull request. Leaving both options empty can let repository automation open backport pull requests nobody wanted.
 
 ## CI time you add
