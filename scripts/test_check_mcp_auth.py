@@ -31,6 +31,7 @@ class McpAuthCheckTests(unittest.TestCase):
             {"name": "Mintlify Search", "auth_status": "unsupported"},
             {"name": "firebase", "auth_status": "unsupported"},
             {"name": "mobilebuildmcp", "auth_status": "unsupported"},
+            {"name": "xcode", "auth_status": "unsupported"},
         ]
         policy = json.loads(check_mcp_auth.POLICY_PATH.read_text(encoding="utf-8"))
 

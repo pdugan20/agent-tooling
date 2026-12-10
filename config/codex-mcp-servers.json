@@ -43,5 +43,12 @@
     },
     "startup_timeout_sec": 120,
     "tool_timeout_sec": 300
+  },
+  "xcode": {
+    "args": ["mcpbridge"],
+    "command": "/usr/bin/xcrun",
+    "enabled": true,
+    "startup_timeout_sec": 60,
+    "tool_timeout_sec": 600
   }
 }
