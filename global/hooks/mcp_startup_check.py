@@ -26,6 +26,7 @@ output.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -36,6 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "config/codex-mcp-servers.json"
 LOG_ROOT = Path.home() / "Library/Logs/com.openai.codex"
+CODEX_CONFIG = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
 APPLE_SERVER = "mobilebuildmcp"
 APPLE_PROJECT_PATTERNS = ("*.xcodeproj", "*.xcworkspace", "*/*.xcodeproj", "*/*.xcworkspace")
 CODEX_CANDIDATES = (
@@ -195,7 +197,10 @@ def project_enabled(cwd: Path, name: str) -> bool | None:
     for directory in (cwd, *cwd.parents):
         config = directory / ".codex/config.toml"
         if config.is_file():
-            value = toml_enabled(config.read_text(encoding="utf-8"), name)
+            try:
+                value = toml_enabled(config.read_text(encoding="utf-8"), name)
+            except (OSError, UnicodeDecodeError):
+                value = None
             if value is not None:
                 return value
         if directory == root:
@@ -219,32 +224,81 @@ def apple_switch_hint(root: Path) -> str:
     )
 
 
+def project_trusted(codex_config: Path, folders: list[Path]) -> bool:
+    """Return whether Codex's user config marks one of these exact folders trusted."""
+
+    try:
+        text = codex_config.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    paths = {str(folder.resolve()) for folder in folders}
+    table = None
+    for line in text.splitlines():
+        stripped = line.split("#", 1)[0].strip()
+        if stripped.startswith("["):
+            header = re.match(r'^\[projects\."(.+)"\]$', stripped)
+            table = header.group(1) if header else None
+            continue
+        if table in paths and re.match(r'^trust_level\s*=\s*"trusted"$', stripped):
+            return True
+    return False
+
+
+def ignored_switch_warning(root: Path, names: list[str], trusted: bool) -> str:
+    listed = ", ".join(f"`{name}`" for name in names)
+    if trusted:
+        return (
+            f"This repository's `.codex/config.toml` switches on {listed}, but Codex reports it "
+            f"off even though {root} is trusted, so those tools aren't loaded. Another layer of "
+            "Codex configuration, such as a managed setting, is overriding the project file. Tell "
+            "Patrick before relying on those tools, and don't fall back to other tools without "
+            "saying so."
+        )
+    return (
+        f"This repository's `.codex/config.toml` switches on {listed}, but Codex isn't "
+        "applying it, so those tools aren't loaded. Codex reads a project's config only when "
+        "that project's own folder is trusted, and trust on a parent folder doesn't carry over. "
+        "Tell Patrick to trust "
+        f'{root} in Codex (a `[projects."{root}"]` table with `trust_level = "trusted"` in '
+        "`~/.codex/config.toml`), and that the tools load in a new session."
+    )
+
+
 def check(
     manifest: Path = MANIFEST,
     log_root: Path = LOG_ROOT,
     cwd: Path | None = None,
     effective_config: Callable[[Path], dict[str, bool] | None] = codex_effective_config,
+    codex_config: Path = CODEX_CONFIG,
 ) -> str | None:
     specs = json.loads(manifest.read_text(encoding="utf-8"))
     cwd = cwd or Path.cwd()
     effective = effective_config(cwd)
+    project_switches = {name: project_enabled(cwd, name) for name in specs}
     enabled = {}
     for name, spec in specs.items():
-        if effective is not None and name in effective:
-            enabled[name] = effective[name]
+        if effective is not None:
+            # A server missing from Codex's inventory isn't registered here, so it is off.
+            enabled[name] = effective.get(name, False)
             continue
-        override = project_enabled(cwd, name)
+        override = project_switches[name]
         enabled[name] = spec.get("enabled", True) if override is None else override
     # A server that is off here never logs a newer status, so an old failure would warn forever.
     servers = {name for name, on in enabled.items() if on}
     statuses = latest_statuses(recent_logs(log_root), servers) if servers else {}
     failures = {name: value for name, value in statuses.items() if value[0] == "failed"}
     parts = [warning(failures)] if failures else []
-    turned_off_on_purpose = project_enabled(cwd, APPLE_SERVER) is False
+    # A project file that sets a server on while Codex reports it off is being ignored, usually
+    # because the project folder isn't trusted.
+    ignored = sorted(name for name, on in enabled.items() if not on and project_switches[name])
+    if ignored:
+        root = repository_root(cwd)
+        trusted = project_trusted(codex_config, [cwd, root])
+        parts.append(ignored_switch_warning(root, ignored, trusted))
     if (
         APPLE_SERVER in specs
+        and project_switches[APPLE_SERVER] is None
         and not enabled[APPLE_SERVER]
-        and not turned_off_on_purpose
         and is_apple_project(cwd)
     ):
         parts.append(apple_switch_hint(repository_root(cwd)))
