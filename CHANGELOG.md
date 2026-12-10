@@ -8,6 +8,10 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The Codex configurator now pins each bare MCP command, such as MobileBuildMCP's `npx`, to the absolute path it
+  resolves and leads the server's PATH with that directory. The desktop app starts servers without the shell's nvm
+  PATH, so MobileBuildMCP had failed with "No such file or directory" in every desktop thread since the move to
+  2.7.1, and agents fell back to raw `xcodebuild` without noticing.
 - MCP authentication checks now follow Cloudflare's single `cloudflare` server, replacing checks for five retired
   endpoints that incorrectly reported a valid plugin installation as missing.
 - Updated the two job-resource tool names in the CircleCI MCP allowlist to the hyphenated names exposed by

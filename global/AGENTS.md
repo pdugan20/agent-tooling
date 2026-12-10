@@ -167,7 +167,7 @@ The personal `feature-delivery` skill is the exception: it may trigger automatic
 - Use computer use for perceptual and visual judgment, Simulator chrome and permissions, coordinate-only or custom-rendered controls, and interactions whose accessibility tree is incomplete. Refresh semantic snapshots after navigation or layout changes; element references are screen-state scoped.
 - Use Instruments or `xctrace`, and physical-device or distribution evidence when the performance claim requires them. A successful build, semantic UI snapshot, Simulator stack, or aggregate FPS reading does not establish animation smoothness or device performance.
 - For a visual performance problem, use structured automation to reproduce and gather logs, computer use or recordings to judge the visible miss, and Instruments to attribute missed deadlines. Keep the scenario, build, cache, network, and device conditions equivalent across comparisons.
-- Fall back to repository-supported `xcodebuild`, `xcrun`, or `simctl` commands when MobileBuildMCP is unavailable or cannot represent the required surface; do not block ordinary Apple work on the integration.
+- Fall back to repository-supported `xcodebuild`, `xcrun`, or `simctl` commands when MobileBuildMCP cannot represent the required surface; do not block ordinary Apple work on the integration. When MobileBuildMCP is configured but its tools are missing from your catalog, find out why before falling back: check the Codex desktop logs (`~/Library/Logs/com.openai.codex`) for `server=mobilebuildmcp status=failed`, rerun agent-tooling's setup when they show a startup failure, and tell Patrick the cause, or that a fresh session is needed, rather than falling back silently.
 
 ## Firebase and Firestore safety
 

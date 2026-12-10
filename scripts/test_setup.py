@@ -173,6 +173,23 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.home / ".claude").exists())
         self.assertTrue((self.home / ".agents/skills/feature-delivery").is_symlink())
 
+    def test_codex_setup_pins_npx_and_verifies_the_pinned_server(self):
+        # The desktop app starts MCP servers without nvm on PATH, so setup pins npx's absolute
+        # path, and the verifier must accept that pin instead of reporting drift.
+        node_bin = self.base / "node/bin"
+        node_bin.mkdir(parents=True)
+        npx = node_bin / "npx"
+        npx.write_text("#!/bin/sh\n")
+        npx.chmod(0o755)
+        self.env["PATH"] = f"{self.bin}:{node_bin}"
+
+        self.run_script("setup-new-machine.sh")
+
+        config = tomllib.loads((self.codex_home / "config.toml").read_text())
+        server = config["mcp_servers"]["mobilebuildmcp"]
+        self.assertEqual(server["command"], str(npx))
+        self.assertTrue(server["env"]["PATH"].startswith(f"{node_bin}:"))
+
     def test_default_configuration_locations(self):
         self.env.pop("CODEX_HOME")
         self.env.pop("CLAUDE_CONFIG_DIR")
