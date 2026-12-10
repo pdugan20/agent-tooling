@@ -99,8 +99,10 @@ class McpStartupCheckTests(unittest.TestCase):
         self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
         self.write_log("07", [FAILED], 100)
 
-        self.assertIsNone(self.check(effective={"mobilebuildmcp": False}))
-        self.assertIn("mobilebuildmcp", self.check(effective={"mobilebuildmcp": True}) or "")
+        self.assertNotIn(
+            "MCP startup problem", self.check(effective={"mobilebuildmcp": False}) or ""
+        )
+        self.assertIn("MCP startup problem", self.check(effective={"mobilebuildmcp": True}) or "")
 
     def test_apple_project_with_the_server_off_gets_the_switch_hint(self) -> None:
         self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
@@ -118,6 +120,18 @@ class McpStartupCheckTests(unittest.TestCase):
         self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = false\n")
 
         self.assertIsNone(self.check(effective={"mobilebuildmcp": False}))
+
+    def test_switch_that_codex_ignores_gets_the_trust_warning(self) -> None:
+        # Codex skips the project file in an untrusted folder, so it reports the server off.
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        (self.repo / "App.xcodeproj").mkdir()
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+
+        context = self.check(effective={"mobilebuildmcp": False}) or ""
+
+        self.assertIn("isn't applying it", context)
+        self.assertIn(str(self.repo), context)
+        self.assertNotIn("has an Xcode project", context)
 
     def test_apple_project_with_the_server_on_gets_no_hint(self) -> None:
         self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))

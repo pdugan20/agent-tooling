@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The MCP session-start hook warns when a repository's `.codex/config.toml` switches a managed server on but
+  Codex ignores it because the folder isn't trusted. Trust on a parent folder doesn't carry over, so the switch had
+  been failing silently and the hook told agents to add a switch that was already there.
 - The Codex configurator now pins each bare MCP command, such as MobileBuildMCP's `npx`, to the absolute path it
   resolves and leads the server's PATH with that directory. The desktop app starts servers without the shell's nvm
   PATH, so MobileBuildMCP had failed with "No such file or directory" in every desktop thread since the move to

@@ -219,6 +219,18 @@ def apple_switch_hint(root: Path) -> str:
     )
 
 
+def ignored_switch_warning(root: Path, names: list[str]) -> str:
+    listed = ", ".join(f"`{name}`" for name in names)
+    return (
+        f"This repository's `.codex/config.toml` switches on {listed}, but Codex isn't "
+        "applying it, so those tools aren't loaded. Codex reads a project's config only when "
+        "that project's own folder is trusted, and trust on a parent folder doesn't carry over. "
+        "Tell Patrick to trust "
+        f'{root} in Codex (a `[projects."{root}"]` table with `trust_level = "trusted"` in '
+        "`~/.codex/config.toml`), and that the tools load in a new session."
+    )
+
+
 def check(
     manifest: Path = MANIFEST,
     log_root: Path = LOG_ROOT,
@@ -228,23 +240,28 @@ def check(
     specs = json.loads(manifest.read_text(encoding="utf-8"))
     cwd = cwd or Path.cwd()
     effective = effective_config(cwd)
+    project_switches = {name: project_enabled(cwd, name) for name in specs}
     enabled = {}
     for name, spec in specs.items():
         if effective is not None and name in effective:
             enabled[name] = effective[name]
             continue
-        override = project_enabled(cwd, name)
+        override = project_switches[name]
         enabled[name] = spec.get("enabled", True) if override is None else override
     # A server that is off here never logs a newer status, so an old failure would warn forever.
     servers = {name for name, on in enabled.items() if on}
     statuses = latest_statuses(recent_logs(log_root), servers) if servers else {}
     failures = {name: value for name, value in statuses.items() if value[0] == "failed"}
     parts = [warning(failures)] if failures else []
-    turned_off_on_purpose = project_enabled(cwd, APPLE_SERVER) is False
+    # A project file that sets a server on while Codex reports it off is being ignored, which
+    # happens when the project folder isn't trusted.
+    ignored = sorted(name for name, on in enabled.items() if not on and project_switches[name])
+    if ignored:
+        parts.append(ignored_switch_warning(repository_root(cwd), ignored))
     if (
         APPLE_SERVER in specs
+        and project_switches[APPLE_SERVER] is None
         and not enabled[APPLE_SERVER]
-        and not turned_off_on_purpose
         and is_apple_project(cwd)
     ):
         parts.append(apple_switch_hint(repository_root(cwd)))
