@@ -175,6 +175,22 @@ class ConfigureCodexTests(unittest.TestCase):
         self.assertEqual(resolved["env"]["PATH"], f"{bin_dir}:{configure_codex.MCP_SYSTEM_PATH}")
         self.assertEqual(stderr.getvalue(), "")
 
+    def test_mcp_startup_hook_is_added_once_and_repointed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            old = Path("/old checkout/global/hooks/mcp_startup_check.py")
+            new = Path("/new/global/hooks/mcp_startup_check.py")
+
+            first = configure_codex.update_config("", home, mcp_startup_hook=old)
+            moved = configure_codex.update_config(first, home, mcp_startup_hook=new)
+            again = configure_codex.update_config(moved, home, mcp_startup_hook=new)
+
+        hooks = tomllib.loads(again)["hooks"]["SessionStart"]
+        self.assertEqual(again, moved)
+        self.assertEqual(len(hooks), 1)
+        self.assertEqual(hooks[0]["matcher"], "startup|resume")
+        self.assertEqual(hooks[0]["hooks"][0]["command"], f"python3 {new}")
+
     def test_adds_pinned_managed_mcp_server_idempotently(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

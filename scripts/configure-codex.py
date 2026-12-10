@@ -47,6 +47,7 @@ PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check
 # sends a reply back once when that motion was never run through
 # review-animations. See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
+MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
 MOTION_REVIEW_HOOK_MATCHER = (
     r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
     r"|apply_patch|functions\.apply_patch|Edit|Write)$"
@@ -365,6 +366,23 @@ def _upsert_motion_review_hooks(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "Stop", hook_path, stop)
 
 
+def _render_mcp_startup_hook(hook_path: Path) -> str:
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    return (
+        "[[hooks.SessionStart]]\n"
+        'matcher = "startup|resume"\n\n'
+        "[[hooks.SessionStart.hooks]]\n"
+        'type = "command"\n'
+        f"command = {json.dumps(command)}\n"
+        "timeout = 10\n"
+        'statusMessage = "Checking MCP server startup"\n'
+    )
+
+
+def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
+    return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
+
+
 def update_config(
     text: str,
     home: Path,
@@ -374,6 +392,7 @@ def update_config(
     push_scope_hook: Path | None = None,
     pr_link_hook: Path | None = None,
     motion_review_hook: Path | None = None,
+    mcp_startup_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -391,6 +410,8 @@ def update_config(
         updated = _upsert_pr_link_hook(updated, pr_link_hook)
     if motion_review_hook is not None:
         updated = _upsert_motion_review_hooks(updated, motion_review_hook)
+    if mcp_startup_hook is not None:
+        updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
     return updated
 
 
@@ -420,6 +441,7 @@ def main() -> None:
         PUSH_SCOPE_HOOK,
         PR_LINK_HOOK,
         MOTION_REVIEW_HOOK,
+        MCP_STARTUP_HOOK,
     )
     if updated == original:
         return

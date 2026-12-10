@@ -117,6 +117,8 @@ count. While the session has a motion edit with no review since, it sends back a
 `review-animations`, once per turn. State is one file per session under the system temporary directory. Codex skips both
 entries until they are reviewed and trusted in `/hooks`.
 
+Setup also registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. It reads the newest Codex desktop logs and, when a server in the managed manifest last logged `status=failed`, adds a warning with the error to the session's context. It stays silent otherwise and never fails a session. Codex skips a new or changed hook until it is trusted, so trust it once in the CLI's `/hooks` browser after setup registers or updates it.
+
 Claude's `outputStyles` and `lspServers` declarations are not equivalent Codex components. Skills and MCP capabilities
 can be reused where supported, but each package needs a compatibility review. An Anthropic marketplace name alone
 does not make a package Claude-only. [Official migration guidance](https://developers.openai.com/plugins/guides/submit-claude-plugin)
@@ -133,7 +135,7 @@ The MobileBuildMCP (formerly XcodeBuildMCP) selection enables Simulator, semanti
 Its exact package version and environment live in the manifest. Computer use supplies visual judgment; Instruments
 or `xctrace` and suitable device evidence support performance claims.
 
-Xcode's own MCP server is registered as `xcode` (`/usr/bin/xcrun mcpbridge`), the setup Apple documents for external agents. It drives the running Xcode, so it covers previews, documentation search, test plans, build settings, string catalogs and Organizer data, which MobileBuildMCP doesn't reach. MobileBuildMCP's `xcode-ide` workflow, which proxies the same server, stays off so each tool has one route.
+Xcode's own MCP server (`xcrun mcpbridge`) is reached through MobileBuildMCP's `xcode-ide` workflow, which proxies its tools as `xcode_ide_list_tools` and `xcode_ide_call_tool`. Registering `mcpbridge` directly fails in Codex: Xcode 27.2 answers Codex's `server/discover` handshake request with an unknown-method error. The manifest keeps an `xcode` entry disabled so configurations that registered it directly stop starting it.
 
 The configurator writes a bare manifest command, such as `npx`, as the absolute path the setup shell resolves, and
 puts that directory first on the server's PATH. The desktop app launches servers without shell-managed PATH entries
