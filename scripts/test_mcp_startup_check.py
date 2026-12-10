@@ -36,6 +36,7 @@ class McpStartupCheckTests(unittest.TestCase):
         self.logs = self.base / "logs"
         self.repo = self.base / "repo"
         (self.repo / ".git").mkdir(parents=True)
+        self.codex_config = self.base / "codex-config.toml"
 
     def write_log(self, day: str, lines: list[str], mtime: int) -> None:
         path = self.logs / "2026/12" / day / f"codex-desktop-{day}-{mtime}.log"
@@ -44,7 +45,9 @@ class McpStartupCheckTests(unittest.TestCase):
         os.utime(path, (mtime, mtime))
 
     def check(self, effective: dict[str, bool] | None = None) -> str | None:
-        return mcp_startup_check.check(self.manifest, self.logs, self.repo, lambda _cwd: effective)
+        return mcp_startup_check.check(
+            self.manifest, self.logs, self.repo, lambda _cwd: effective, self.codex_config
+        )
 
     def write_project_config(self, text: str) -> None:
         (self.repo / ".codex").mkdir(exist_ok=True)
@@ -132,6 +135,30 @@ class McpStartupCheckTests(unittest.TestCase):
         self.assertIn("isn't applying it", context)
         self.assertIn(str(self.repo), context)
         self.assertNotIn("has an Xcode project", context)
+
+    def test_switch_missing_from_codex_inventory_gets_the_trust_warning(self) -> None:
+        # A server registered only by an ignored project file is absent from Codex's list.
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+
+        self.assertIn("isn't applying it", self.check(effective={}) or "")
+
+    def test_switch_ignored_in_a_trusted_project_names_another_cause(self) -> None:
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+        self.codex_config.write_text(
+            f'[projects."{self.repo.resolve()}"]\ntrust_level = "trusted"\n'
+        )
+
+        context = self.check(effective={"mobilebuildmcp": False}) or ""
+
+        self.assertIn("even though", context)
+        self.assertNotIn("Tell Patrick to trust", context)
+
+    def test_unreadable_project_config_keeps_the_startup_warning(self) -> None:
+        (self.repo / ".codex").mkdir()
+        (self.repo / ".codex/config.toml").write_bytes(b"\xff\xfe enabled = true\n")
+        self.write_log("07", [FAILED], 100)
+
+        self.assertIn("MCP startup problem", self.check(effective={"mobilebuildmcp": True}) or "")
 
     def test_apple_project_with_the_server_on_gets_no_hint(self) -> None:
         self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
