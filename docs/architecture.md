@@ -117,7 +117,7 @@ count. While the session has a motion edit with no review since, it sends back a
 `review-animations`, once per turn. State is one file per session under the system temporary directory. Codex skips both
 entries until they are reviewed and trusted in `/hooks`.
 
-Setup also registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. It reads the newest Codex desktop logs and, when a server in the managed manifest last logged `status=failed`, adds a warning with the error to the session's context. It stays silent otherwise and never fails a session. Codex skips a new or changed hook until it is trusted, so trust it once in the CLI's `/hooks` browser after setup registers or updates it.
+Setup also registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. It reads the newest Codex desktop logs and, when a server in the managed manifest last logged `status=failed`, adds a warning with the error to the session's context. It only considers servers switched on for the session's project. It asks Codex for that with `codex mcp list --json` from the session's working directory, so trust and root markers apply exactly as they do for the session, and falls back to reading the nearest `.codex/config.toml` up to the repository root when the CLI is unavailable. In a repository with an Xcode project where MobileBuildMCP is still off, and not turned off on purpose, it says how to switch it on. It parses that one key itself so it also runs under the system Python 3.9. It stays silent otherwise and never fails a session. Codex skips a new or changed hook until it is trusted, so trust it once in the CLI's `/hooks` browser after setup registers or updates it.
 
 Claude's `outputStyles` and `lspServers` declarations are not equivalent Codex components. Skills and MCP capabilities
 can be reused where supported, but each package needs a compatibility review. An Anthropic marketplace name alone
@@ -131,7 +131,7 @@ No workflow plugin is selected. Strict planning, TDD, worktrees, orchestration, 
 named tables and preserves unrelated servers and authentication. Plugin-provided tools and other local servers
 have separate owners.
 
-The MobileBuildMCP (formerly XcodeBuildMCP) selection enables Simulator, semantic UI automation, and debugging with telemetry disabled.
+The MobileBuildMCP (formerly XcodeBuildMCP) selection enables Simulator, semantic UI automation, and debugging with telemetry disabled. It is registered globally but disabled, so it doesn't start in every Codex thread. Each Apple repository switches it on in its own `.codex/config.toml` with `[mcp_servers.mobilebuildmcp]` `enabled = true`. Codex layers a trusted project's config over the global one key by key, so that single key picks up the global command and environment, and the project file holds nothing specific to one machine.
 Its exact package version and environment live in the manifest. Computer use supplies visual judgment; Instruments
 or `xctrace` and suitable device evidence support performance claims.
 

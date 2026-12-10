@@ -48,6 +48,13 @@ version when compatibility requires it.
 
 ### Changed
 
+- MobileBuildMCP is disabled globally and switched on per Apple repository with `[mcp_servers.mobilebuildmcp]`
+  `enabled = true` in its `.codex/config.toml`. It had been starting two processes in every Codex thread on the machine.
+  The session-start hook only checks servers that are on for the session's project, read from Codex's own effective
+  config (`codex mcp list --json`), tells agents in an Xcode repository without the switch how to add it when the
+  session needs Apple tooling, streams and filters log lines before parsing (about 0.6 s per session start instead of
+  2 s), and no longer needs `tomllib`.
+
 - Node.js 26.13 is the default development and release baseline. Node.js 24.19 and later 24.x versions remain
   supported; the required `ci` job verifies both Node.js versions with separate dependency installations.
 - Locked `ast-grep` and `technical-writer` as selected snapshots. Copies of them had been installed outside the lock.
