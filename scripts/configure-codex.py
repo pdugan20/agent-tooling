@@ -9,6 +9,8 @@ import json
 import os
 import re
 import shlex
+import shutil
+import sys
 import tempfile
 import tomllib
 from pathlib import Path
@@ -28,6 +30,9 @@ COMPUTER_USE_SUFFIX = (
 PRODUCT_DESIGN_DISABLED_SKILLS = ("ideate", "index")
 SKILL_CONFIG_HEADER = "[[skills.config]]"
 MCP_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+# The desktop app starts MCP servers with a minimal PATH that lacks shell-managed tools such as
+# nvm's node and npx, so a bare command fails with ENOENT before the server initializes.
+MCP_SYSTEM_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 MCP_ENV_KEY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 MCP_TOOL_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Checks an agent's git push against the branch's real base. See
@@ -225,6 +230,52 @@ def load_mcp_servers(path: Path) -> dict[str, dict[str, Any]]:
     return data
 
 
+def resolve_mcp_commands(
+    servers: dict[str, dict[str, Any]],
+    search_path: str | None = None,
+    configured: dict[str, Any] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Pin each bare MCP command to the absolute path this shell resolves.
+
+    The resolved command's directory leads the server's PATH, so a launcher such as npx,
+    whose shebang runs `env node`, finds its interpreter. A spec that already sets PATH keeps it.
+    When this shell can't find the command, an existing pin for the same executable in the
+    current config is kept, so rerunning setup from a shell without nvm doesn't undo it. With no
+    pin either, the command stays bare with a warning and setup still completes.
+    """
+
+    configured = configured or {}
+    resolved_servers = {}
+    for name, spec in servers.items():
+        command = spec.get("command")
+        if not isinstance(command, str) or not command or os.path.isabs(command):
+            resolved_servers[name] = spec
+            continue
+        resolved = shutil.which(command, path=search_path)
+        if resolved is None:
+            pinned = configured.get(name, {}).get("command")
+            if (
+                isinstance(pinned, str)
+                and os.path.isabs(pinned)
+                and os.path.basename(pinned) == command
+                and os.access(pinned, os.X_OK)
+            ):
+                resolved = pinned
+        if resolved is None:
+            print(
+                f"WARNING {command!r} is not on PATH, so the {name} MCP server won't start "
+                "from the desktop app. Install it and rerun setup.",
+                file=sys.stderr,
+            )
+            resolved_servers[name] = spec
+            continue
+        resolved = os.path.abspath(resolved)
+        env = dict(spec.get("env", {}))
+        env.setdefault("PATH", f"{os.path.dirname(resolved)}:{MCP_SYSTEM_PATH}")
+        resolved_servers[name] = {**spec, "command": resolved, "env": env}
+    return resolved_servers
+
+
 def _render_push_scope_hook(hook_path: Path) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
     return (
@@ -354,7 +405,12 @@ def main() -> None:
 
     args.config.parent.mkdir(parents=True, exist_ok=True)
     original = args.config.read_text() if args.config.exists() else ""
-    managed_mcp_servers = load_mcp_servers(args.mcp_servers) if args.mcp_servers else None
+    managed_mcp_servers = None
+    if args.mcp_servers:
+        configured = tomllib.loads(original).get("mcp_servers", {})
+        managed_mcp_servers = resolve_mcp_commands(
+            load_mcp_servers(args.mcp_servers), configured=configured
+        )
     updated = update_config(
         original,
         args.home,

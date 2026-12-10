@@ -133,6 +133,10 @@ The MobileBuildMCP (formerly XcodeBuildMCP) selection enables Simulator, semanti
 Its exact package version and environment live in the manifest. Computer use supplies visual judgment; Instruments
 or `xctrace` and suitable device evidence support performance claims.
 
+The configurator writes a bare manifest command, such as `npx`, as the absolute path the setup shell resolves, and
+puts that directory first on the server's PATH. The desktop app launches servers without shell-managed PATH entries
+like nvm's. The pinned path follows the active Node version, so rerun setup after switching Node versions.
+
 The CircleCI server runs through the installed CLI (`circleci mcp start`) with an `enabled_tools` allowlist of read-only
 tools: jobs, step output, workflows, pipelines, runs, test results, artifacts, config validation, and project, orb,
 and resource-usage reads. Secret, environment-variable, trigger, rerun, cancel, approval, rollback, and generic API

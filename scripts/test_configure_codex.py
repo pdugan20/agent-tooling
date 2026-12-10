@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import re
 import tempfile
 import tomllib
@@ -109,6 +111,69 @@ class ConfigureCodexTests(unittest.TestCase):
                 parsed["skills"]["config"],
                 [{"path": str(nested_skill.resolve()), "enabled": False}],
             )
+
+    def test_resolves_bare_mcp_command_and_leads_path_with_its_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            bin_dir = Path(directory) / "node/bin"
+            bin_dir.mkdir(parents=True)
+            npx = bin_dir / "npx"
+            npx.write_text("#!/bin/sh\n")
+            npx.chmod(0o755)
+
+            resolved = configure_codex.resolve_mcp_commands(
+                self.MANAGED_MCP_SERVERS, search_path=str(bin_dir)
+            )["mobilebuildmcp"]
+
+            self.assertEqual(resolved["command"], str(npx))
+            self.assertEqual(
+                resolved["env"]["PATH"], f"{bin_dir}:{configure_codex.MCP_SYSTEM_PATH}"
+            )
+            self.assertEqual(resolved["env"]["MOBILEBUILDMCP_SENTRY_DISABLED"], "true")
+            self.assertEqual(self.MANAGED_MCP_SERVERS["mobilebuildmcp"]["command"], "npx")
+
+    def test_keeps_absolute_mcp_command_and_explicit_path(self) -> None:
+        servers = {
+            "circleci": {"command": "/opt/homebrew/bin/circleci", "args": ["mcp", "start"]},
+            "custom": {"command": "custom-server", "env": {"PATH": "/custom"}},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            custom = Path(directory) / "custom-server"
+            custom.write_text("#!/bin/sh\n")
+            custom.chmod(0o755)
+
+            resolved = configure_codex.resolve_mcp_commands(servers, search_path=directory)
+
+        self.assertEqual(resolved["circleci"], servers["circleci"])
+        self.assertEqual(resolved["custom"]["command"], str(custom))
+        self.assertEqual(resolved["custom"]["env"], {"PATH": "/custom"})
+
+    def test_keeps_bare_mcp_command_missing_from_path_and_warns(self) -> None:
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            resolved = configure_codex.resolve_mcp_commands(
+                self.MANAGED_MCP_SERVERS, search_path=""
+            )
+
+        self.assertEqual(resolved, self.MANAGED_MCP_SERVERS)
+        self.assertIn("'npx' is not on PATH", stderr.getvalue())
+
+    def test_keeps_existing_pin_when_command_is_missing_from_path(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            bin_dir = Path(directory) / "node/bin"
+            bin_dir.mkdir(parents=True)
+            npx = bin_dir / "npx"
+            npx.write_text("#!/bin/sh\n")
+            npx.chmod(0o755)
+
+            with contextlib.redirect_stderr(io.StringIO()) as stderr:
+                resolved = configure_codex.resolve_mcp_commands(
+                    self.MANAGED_MCP_SERVERS,
+                    search_path="",
+                    configured={"mobilebuildmcp": {"command": str(npx)}},
+                )["mobilebuildmcp"]
+
+        self.assertEqual(resolved["command"], str(npx))
+        self.assertEqual(resolved["env"]["PATH"], f"{bin_dir}:{configure_codex.MCP_SYSTEM_PATH}")
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_adds_pinned_managed_mcp_server_idempotently(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
