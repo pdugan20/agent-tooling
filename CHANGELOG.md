@@ -19,9 +19,11 @@ version when compatibility requires it.
 
 ### Added
 
-- Setup registers Xcode's own MCP server as `xcode` (`xcrun mcpbridge`) for previews, documentation search, test plans,
-  build settings, string catalogs and Organizer data. The working agreement says when to use it and when to use
-  MobileBuildMCP.
+- Setup registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. When a managed MCP server last
+  failed to start, the agent gets the error in its context instead of silently missing the server's tools.
+- MobileBuildMCP enables its `xcode-ide` workflow, so Xcode's own MCP tools (previews, documentation search, test
+  plans, build settings, string catalogs, Organizer data) are reachable through `xcode_ide_list_tools` and
+  `xcode_ide_call_tool`. A direct `xcrun mcpbridge` registration fails in Codex, so its manifest entry is disabled.
 - Setup registers `global/hooks/motion_review.py` for Codex and Claude. After an edit that changes motion code it puts
   the motion standards in the agent's context, and it sends back a reply that reports motion work without a
   `review-animations` pass. The global motion rule now also says that copied or kept motion gets the same review and
