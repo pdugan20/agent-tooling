@@ -71,15 +71,24 @@ if ! command -v "$runtime" >/dev/null 2>&1; then
 fi
 
 if [[ $runtime == codex ]]; then
-  if python3 - "$codex_home/config.toml" "$ROOT/config/codex-mcp-servers.json" <<'PY'; then
+  if python3 - "$codex_home/config.toml" "$ROOT/config/codex-mcp-servers.json" \
+    "$ROOT/scripts/configure-codex.py" <<'PY'; then
+import importlib.util
 import json
 import sys
 import tomllib
 from pathlib import Path
 
+# Compare against the manifest as setup writes it: bare commands pinned to absolute paths.
+spec = importlib.util.spec_from_file_location("configure_codex", sys.argv[3])
+configure_codex = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(configure_codex)
+
 config = tomllib.loads(Path(sys.argv[1]).read_text())
-expected = json.loads(Path(sys.argv[2]).read_text())
 actual = config.get("mcp_servers", {})
+expected = configure_codex.resolve_mcp_commands(
+    json.loads(Path(sys.argv[2]).read_text()), configured=actual
+)
 raise SystemExit(0 if all(actual.get(name) == spec for name, spec in expected.items()) else 1)
 PY
     pass "Managed Codex MCP servers match the pinned manifest"
