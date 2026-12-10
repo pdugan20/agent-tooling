@@ -34,6 +34,8 @@ class McpStartupCheckTests(unittest.TestCase):
         self.manifest = self.base / "codex-mcp-servers.json"
         self.manifest.write_text(json.dumps({"mobilebuildmcp": {}, "xcode": {}}))
         self.logs = self.base / "logs"
+        self.repo = self.base / "repo"
+        (self.repo / ".git").mkdir(parents=True)
 
     def write_log(self, day: str, lines: list[str], mtime: int) -> None:
         path = self.logs / "2026/12" / day / f"codex-desktop-{day}-{mtime}.log"
@@ -41,8 +43,12 @@ class McpStartupCheckTests(unittest.TestCase):
         path.write_text("\n".join(lines) + "\n")
         os.utime(path, (mtime, mtime))
 
-    def check(self) -> str | None:
-        return mcp_startup_check.check(self.manifest, self.logs)
+    def check(self, effective: dict[str, bool] | None = None) -> str | None:
+        return mcp_startup_check.check(self.manifest, self.logs, self.repo, lambda _cwd: effective)
+
+    def write_project_config(self, text: str) -> None:
+        (self.repo / ".codex").mkdir(exist_ok=True)
+        (self.repo / ".codex/config.toml").write_text(text)
 
     def test_warns_when_latest_status_of_a_managed_server_is_failed(self) -> None:
         self.write_log("07", [READY.replace("2026-12-09", "2026-12-06"), FAILED], 100)
@@ -79,6 +85,70 @@ class McpStartupCheckTests(unittest.TestCase):
 
     def test_silent_without_logs(self) -> None:
         self.assertIsNone(self.check())
+
+    def test_project_config_switches_on_a_globally_disabled_server(self) -> None:
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+        self.write_log("07", [FAILED], 100)
+
+        self.assertIn("No such file or directory", self.check() or "")
+
+    def test_codex_effective_config_takes_precedence_over_the_file_reader(self) -> None:
+        # An untrusted project's file is ignored by Codex, so its answer wins.
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+        self.write_log("07", [FAILED], 100)
+
+        self.assertIsNone(self.check(effective={"mobilebuildmcp": False}))
+        self.assertIn("mobilebuildmcp", self.check(effective={"mobilebuildmcp": True}) or "")
+
+    def test_apple_project_with_the_server_off_gets_the_switch_hint(self) -> None:
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        (self.repo / "App/App.xcodeproj").mkdir(parents=True)
+
+        context = self.check() or ""
+
+        self.assertIn("has an Xcode project", context)
+        self.assertIn("If this session involves", context)
+        self.assertIn("enabled = true", context)
+
+    def test_apple_project_that_turns_the_server_off_gets_no_hint(self) -> None:
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        (self.repo / "App.xcodeproj").mkdir()
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = false\n")
+
+        self.assertIsNone(self.check(effective={"mobilebuildmcp": False}))
+
+    def test_apple_project_with_the_server_on_gets_no_hint(self) -> None:
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": {"enabled": False}}))
+        (self.repo / "App.xcodeproj").mkdir()
+        self.write_project_config(
+            '[mcp_servers."mobilebuildmcp"] # Apple tooling\nenabled = true\n'
+        )
+
+        self.assertIsNone(self.check())
+
+    def test_toml_reader_takes_only_the_named_table(self) -> None:
+        text = (
+            "[mcp_servers.other]\nenabled = true\n\n"
+            '[mcp_servers.mobilebuildmcp]\ncommand = "x"\nenabled = false\n'
+        )
+
+        self.assertFalse(mcp_startup_check.toml_enabled(text, "mobilebuildmcp"))
+        self.assertIsNone(
+            mcp_startup_check.toml_enabled("[other]\nenabled = true\n", "mobilebuildmcp")
+        )
+
+    def test_toml_reader_handles_dotted_keys_and_inline_tables(self) -> None:
+        forms = {
+            "mcp_servers.mobilebuildmcp.enabled = true\n": True,
+            "[mcp_servers]\nmobilebuildmcp.enabled = false\n": False,
+            '[mcp_servers]\nmobilebuildmcp = { command = "x", enabled = true }\n': True,
+            "[[mcp_servers.mobilebuildmcp]]\nenabled = true\n": None,
+        }
+        for text, expected in forms.items():
+            with self.subTest(text=text):
+                self.assertEqual(mcp_startup_check.toml_enabled(text, "mobilebuildmcp"), expected)
 
 
 if __name__ == "__main__":

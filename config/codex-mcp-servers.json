@@ -36,7 +36,7 @@
   "mobilebuildmcp": {
     "args": ["--yes", "mobilebuildmcp@2.7.1", "mcp"],
     "command": "npx",
-    "enabled": true,
+    "enabled": false,
     "env": {
       "MOBILEBUILDMCP_ENABLED_WORKFLOWS": "simulator,ui-automation,debugging,xcode-ide",
       "MOBILEBUILDMCP_SENTRY_DISABLED": "true"

@@ -8,21 +8,43 @@ MobileBuildMCP stayed broken in every desktop thread for weeks while agents fell
 `xcodebuild` without saying so.
 
 This hook reads the newest desktop logs, takes the latest ready or failed status for each
-server in agent-tooling's managed manifest, and adds a warning to the session's context for
-any whose latest status is failed. It stays silent otherwise, and it never fails a session:
-missing logs or any error produce no output.
+managed server that is switched on for the session's project, and adds a warning to the
+session's context for any whose latest status is failed. Whether a server is switched on comes
+from Codex's own effective configuration for the session's working directory
+(`codex mcp list --json`), which layers a trusted project's `.codex/config.toml` over the global
+entry. When the Codex CLI can't be found or run, the hook reads the nearest project
+`.codex/config.toml` up to the repository root itself.
+
+MobileBuildMCP is disabled globally and switched on per Apple project. In a repository with an
+Xcode project or workspace where it is still off, the hook says how to switch it on, unless the
+project turns it off on purpose.
+
+It stays silent otherwise, and it never fails a session: missing logs or any error produce no
+output.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "config/codex-mcp-servers.json"
 LOG_ROOT = Path.home() / "Library/Logs/com.openai.codex"
+APPLE_SERVER = "mobilebuildmcp"
+APPLE_PROJECT_PATTERNS = ("*.xcodeproj", "*.xcworkspace", "*/*.xcodeproj", "*/*.xcworkspace")
+CODEX_CANDIDATES = (
+    Path.home() / ".local/bin/codex",
+    Path(
+        "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+    ),
+)
+CODEX_TIMEOUT_SECONDS = 5
 MAX_LOG_DAYS = 3
 MAX_ERROR_CHARS = 300
 STATUS_RE = re.compile(
@@ -43,18 +65,22 @@ def latest_statuses(logs: list[Path], servers: set[str]) -> dict[str, tuple[str,
     """Map each managed server to its latest (status, time, error) among ready and failed.
 
     Events are compared by their own timestamps, because several threads write separate log
-    files at once and file order says nothing about which start came last.
+    files at once and file order says nothing about which start came last. Lines are filtered
+    as bytes before parsing: every thread logs every server's startup, so the logs hold far
+    more status lines than the managed servers produce.
     """
 
+    marker = b"mcp_server_startup_status_updated"
+    tags = [f" server={name} ".encode() for name in servers]
     statuses: dict[str, tuple[str, str, str]] = {}
     for log in logs:
         try:
-            with log.open(encoding="utf-8", errors="replace") as handle:
-                lines = [line for line in handle if "mcp_server_startup_status_updated" in line]
+            with log.open("rb") as stream:
+                lines = [raw for raw in stream if marker in raw and any(tag in raw for tag in tags)]
         except OSError:
             continue
-        for line in lines:
-            match = STATUS_RE.match(line)
+        for raw in lines:
+            match = STATUS_RE.match(raw.decode("utf-8", errors="replace"))
             if not match or match["server"] not in servers:
                 continue
             if match["status"] not in ("ready", "failed"):
@@ -82,31 +108,172 @@ def warning(failures: dict[str, tuple[str, str, str]]) -> str:
     return "\n".join(lines)
 
 
-def check(manifest: Path = MANIFEST, log_root: Path = LOG_ROOT) -> str | None:
+def codex_binary() -> str | None:
+    found = shutil.which("codex")
+    if found:
+        return found
+    for candidate in CODEX_CANDIDATES:
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def codex_effective_config(cwd: Path) -> dict[str, bool] | None:
+    """Ask Codex which MCP servers are enabled for a working directory, or None if it can't say."""
+
+    binary = codex_binary()
+    if not binary:
+        return None
+    try:
+        result = subprocess.run(
+            [binary, "mcp", "list", "--json"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=CODEX_TIMEOUT_SECONDS,
+            check=True,
+        )
+        servers = json.loads(result.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if not isinstance(servers, list):
+        return None
+    return {
+        server["name"]: server.get("enabled") is True
+        for server in servers
+        if isinstance(server, dict) and isinstance(server.get("name"), str)
+    }
+
+
+def repository_root(cwd: Path) -> Path:
+    for directory in (cwd, *cwd.parents):
+        if (directory / ".git").exists():
+            return directory
+    return cwd
+
+
+def dotted_key(text: str) -> str:
+    return ".".join(part.strip().strip("\"'") for part in text.split("."))
+
+
+def toml_enabled(text: str, name: str) -> bool | None:
+    """Read a server's `enabled` value from TOML text without a TOML library.
+
+    The hook may run under the system Python 3.9, which has no `tomllib`. This covers the forms
+    a config uses in practice: a `[mcp_servers.<name>]` table, dotted keys under `[mcp_servers]` or
+    at the top level, and an inline table.
+    """
+
+    server_key = f"mcp_servers.{name}"
+    table = ""
+    for line in text.splitlines():
+        stripped = line.split("#", 1)[0].strip()
+        if stripped.startswith("[["):
+            table = "[[array]]"
+            continue
+        if stripped.startswith("["):
+            table = dotted_key(stripped.strip("[]"))
+            continue
+        key, separator, value = stripped.partition("=")
+        if not separator:
+            continue
+        full_key = dotted_key(f"{table}.{key}" if table else key)
+        value = value.strip()
+        if full_key == f"{server_key}.enabled" and value in ("true", "false"):
+            return value == "true"
+        if full_key == server_key and value.startswith("{"):
+            inline = re.search(r"\benabled\s*=\s*(true|false)\b", value)
+            if inline:
+                return inline.group(1) == "true"
+    return None
+
+
+def project_enabled(cwd: Path, name: str) -> bool | None:
+    """Return the nearest project config's `enabled` value for a server, or None."""
+
+    root = repository_root(cwd)
+    for directory in (cwd, *cwd.parents):
+        config = directory / ".codex/config.toml"
+        if config.is_file():
+            value = toml_enabled(config.read_text(encoding="utf-8"), name)
+            if value is not None:
+                return value
+        if directory == root:
+            break
+    return None
+
+
+def is_apple_project(cwd: Path) -> bool:
+    root = repository_root(cwd)
+    return any(next(root.glob(pattern), None) for pattern in APPLE_PROJECT_PATTERNS)
+
+
+def apple_switch_hint(root: Path) -> str:
+    return (
+        f"This repository ({root}) has an Xcode project, and MobileBuildMCP is switched off "
+        "here, so its Apple build and Simulator tools aren't loaded. If this session involves "
+        "Apple builds, tests, or Simulator work, switch it on by adding "
+        "`[mcp_servers.mobilebuildmcp]` with `enabled = true` to `.codex/config.toml` at the "
+        "repository root, commit it the way that repository normally takes changes, and tell "
+        "Patrick the tools load in a new session."
+    )
+
+
+def check(
+    manifest: Path = MANIFEST,
+    log_root: Path = LOG_ROOT,
+    cwd: Path | None = None,
+    effective_config: Callable[[Path], dict[str, bool] | None] = codex_effective_config,
+) -> str | None:
     specs = json.loads(manifest.read_text(encoding="utf-8"))
-    # A disabled server never logs a newer status, so its last failure would warn forever.
-    servers = {name for name, spec in specs.items() if spec.get("enabled", True)}
-    statuses = latest_statuses(recent_logs(log_root), servers)
+    cwd = cwd or Path.cwd()
+    effective = effective_config(cwd)
+    enabled = {}
+    for name, spec in specs.items():
+        if effective is not None and name in effective:
+            enabled[name] = effective[name]
+            continue
+        override = project_enabled(cwd, name)
+        enabled[name] = spec.get("enabled", True) if override is None else override
+    # A server that is off here never logs a newer status, so an old failure would warn forever.
+    servers = {name for name, on in enabled.items() if on}
+    statuses = latest_statuses(recent_logs(log_root), servers) if servers else {}
     failures = {name: value for name, value in statuses.items() if value[0] == "failed"}
-    return warning(failures) if failures else None
+    parts = [warning(failures)] if failures else []
+    turned_off_on_purpose = project_enabled(cwd, APPLE_SERVER) is False
+    if (
+        APPLE_SERVER in specs
+        and not enabled[APPLE_SERVER]
+        and not turned_off_on_purpose
+        and is_apple_project(cwd)
+    ):
+        parts.append(apple_switch_hint(repository_root(cwd)))
+    return "\n\n".join(parts) or None
+
+
+def session_cwd() -> Path:
+    try:
+        payload = json.load(sys.stdin)
+    except (ValueError, OSError):
+        return Path.cwd()
+    cwd = payload.get("cwd") if isinstance(payload, dict) else None
+    return Path(cwd) if isinstance(cwd, str) and cwd else Path.cwd()
 
 
 def main() -> int:
     try:
-        context = check()
+        context = check(cwd=session_cwd())
+        if context:
+            output = {
+                "hookSpecificOutput": {
+                    "hookEventName": "SessionStart",
+                    "additionalContext": context,
+                }
+            }
+            sys.stdout.write(json.dumps(output) + "\n")
+            sys.stdout.flush()
     except Exception:
         return 0
-    if context:
-        print(
-            json.dumps(
-                {
-                    "hookSpecificOutput": {
-                        "hookEventName": "SessionStart",
-                        "additionalContext": context,
-                    }
-                }
-            )
-        )
     return 0
 
 
