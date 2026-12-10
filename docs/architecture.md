@@ -133,6 +133,8 @@ The MobileBuildMCP (formerly XcodeBuildMCP) selection enables Simulator, semanti
 Its exact package version and environment live in the manifest. Computer use supplies visual judgment; Instruments
 or `xctrace` and suitable device evidence support performance claims.
 
+Xcode's own MCP server is registered as `xcode` (`/usr/bin/xcrun mcpbridge`), the setup Apple documents for external agents. It drives the running Xcode, so it covers previews, documentation search, test plans, build settings, string catalogs and Organizer data, which MobileBuildMCP doesn't reach. MobileBuildMCP's `xcode-ide` workflow, which proxies the same server, stays off so each tool has one route.
+
 The configurator writes a bare manifest command, such as `npx`, as the absolute path the setup shell resolves, and
 puts that directory first on the server's PATH. The desktop app launches servers without shell-managed PATH entries
 like nvm's. The pinned path follows the active Node version, so rerun setup after switching Node versions.

@@ -9,6 +9,7 @@
   "noOAuthRequired": {
     "Mintlify Search": "Public documentation search endpoint.",
     "firebase": "Uses Firebase CLI authentication instead of Codex MCP OAuth.",
-    "mobilebuildmcp": "Local stdio server for Xcode, Simulator, logging, and LLDB workflows."
+    "mobilebuildmcp": "Local stdio server for Xcode, Simulator, logging, and LLDB workflows.",
+    "xcode": "Xcode's own local stdio server (xcrun mcpbridge), driven through the running Xcode."
   }
 }
