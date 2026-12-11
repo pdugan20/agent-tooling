@@ -240,7 +240,7 @@ UPSTREAM_SKILLS = {
     "ast-grep": ("ast-grep/agent-skill", "ast-grep/skills/ast-grep/SKILL.md"),
     "technical-writer": ("onewave-ai/claude-skills", "technical-writer/SKILL.md"),
 }
-PATRICK_SKILLS_REF = "v3.5.0"
+PATRICK_SKILLS_REF = "v3.6.0"
 MOBILEBUILDMCP_REF = "v2.7.1"
 STAGESHOW_REF = "299140fafd08df55a9c234e610c3f64af3f45531"
 

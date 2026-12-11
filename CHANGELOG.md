@@ -51,6 +51,9 @@ version when compatibility requires it.
 
 ### Changed
 
+- Patrick Skills are installed from v3.6.0. `feature-delivery`'s staged rollout reference now covers when to
+  propose a temporary release gate, gating at the entry point, stating what each change does with the gate off, and
+  treating turning a gate on and removing it as separate gates. The other Patrick skills are unchanged.
 - MobileBuildMCP is disabled globally and switched on per Apple repository with `[mcp_servers.mobilebuildmcp]`
   `enabled = true` in its `.codex/config.toml`. It had been starting two processes in every Codex thread on the machine.
   The session-start hook only checks servers that are on for the session's project, read from Codex's own effective
