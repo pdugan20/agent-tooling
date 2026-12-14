@@ -185,7 +185,7 @@ The personal `feature-delivery` skill is the exception: it may trigger automatic
 - Prefer fresh-context subagents to forks; a fork copies the whole conversation into every worker, so use it only when the conversation itself is the input.
 - Work in stated batches (for example "finish these two tickets, then report") and report at the end of each batch with what ran and what is next; do not chain unbounded work.
 - Run implementation agents on the current flagship coding model at high reasoning or above, and check the model and effort a new session actually started with.
-- Delegate bounded work to native subagents, which keep the parent's permissions. A chat that another agent creates through the desktop app can start with narrower permissions and approval prompts, so for long-running work ask Patrick to create the chat, then send it its brief.
+- When delegation is already called for, use native subagents for bounded work, since they keep the parent's permissions. A chat that another agent creates through the desktop app can start with narrower permissions and approval prompts, so for long-running work ask Patrick to create the chat, then send it its brief.
 
 ## Building agent workflow tooling
 
