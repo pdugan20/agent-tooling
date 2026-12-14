@@ -55,42 +55,12 @@ retitle only when the task changes substantially. In other runtimes, use the
 equivalent rename command when one is available. Keep a title Patrick set
 himself unless he asks for a new one.
 
-## Automatic delivery checkpoints
-
-In a top-level Codex chat, when Patrick asks you to implement a change, fix
-a bug or edit tracked project files, run `~/.codex/local/bin/coord-worker start`
-from the target checkout **before editing** if that executable exists. It
-checks enrollment locally. Skip questions, planning, read-only reviews,
-subagents, scheduled runs, explicit opt-outs and already registered manual
-work. Do not inspect other workspaces or ask Patrick to register the chat.
-
-When the launcher returns `registered: true`, use `agent-coordination`
-for this worker and the same launcher for checkpoints. Use `progress` after
-verified changes, `push` after a confirmed push, `review` at review handoff,
-`wait --actor ROLE` before waiting and `blocker --actor ROLE --blocker CODE`
-when blocked. Include `--issue ID` and `--pr NUMBER` when confirmed.
-Record only structured facts. Keep working if tracking is unavailable and
-mention the gap once. Respect existing ownership and approval limits.
-Never enable a watch or schedule from this rule.
-
-For registered work, run `~/.codex/local/bin/coord-worker handoff` for the
-current receipt and a report template. At a qualifying finish use
-`finish --boundary ID --report` with the skill's structured facts on
-stdin. For a substantial batch or milestone still in progress use
-`progress --kind batch --boundary ID --report` or
-`--kind milestone`. Confirm `receipt=saved` before claiming a saved report.
-A bare finish records status and leaves the report missing. Repair it at
-the original boundary. After interruption, check the latest receipt
-before retrying. Never infer a turn identifier or fill gaps by guessing.
-
 ## Completion and handoff reports
 
 When finishing implementation, a substantial batch or a project milestone,
 give Patrick the handoff in the first final answer without waiting to be
-asked. This applies even outside enrolled projects or when a tool fails.
-Lead with the outcome and whether the agreed scope is complete. A saved
-checkpoint alone cannot tell Patrick what happened. Cover these points
-where relevant.
+asked. This applies even when a tool fails. Lead with the outcome and
+whether the agreed scope is complete. Cover these points where relevant.
 
 - **Completed** — Explain what changed, what you verified and what is
   available to use. Distinguish local changes, merge, release, deployment
@@ -214,6 +184,18 @@ The personal `feature-delivery` skill is the exception: it may trigger automatic
 - Pick review depth by change class: docs, config, and skill snapshots get no agent review (lint and contract tests are the review); tooling and CI changes get one reviewer subagent at medium effort on a cheap model; product code that touches data, auth, privacy, or sync gets a multi-agent review with cheap workers and one expensive judge, or the runtime's equivalent independent deep review (`/code-review ultra` in Claude is cloud-hosted, separately billed, and user-triggered).
 - Prefer fresh-context subagents to forks; a fork copies the whole conversation into every worker, so use it only when the conversation itself is the input.
 - Work in stated batches (for example "finish these two tickets, then report") and report at the end of each batch with what ran and what is next; do not chain unbounded work.
+- Run implementation agents on the current flagship coding model at high reasoning or above, and check the model and effort a new session actually started with.
+- Delegate bounded work to native subagents, which keep the parent's permissions. A chat that another agent creates through the desktop app can start with narrower permissions and approval prompts, so for long-running work ask Patrick to create the chat, then send it its brief.
+
+## Building agent workflow tooling
+
+Before building a tool, tracker or hook to manage agents, name the problem
+with a real example from recent work and try the smallest fix first, such as
+an instruction or a short skill. Use a new tool in real work for about a week
+before planning further milestones. Acceptance criteria that the building
+agent wrote and then passed with synthetic trials don't show the tool works.
+Verify it in ordinary chats, and reassess when real use contradicts a
+completion claim.
 
 ## Apple build, Simulator, and runtime evidence
 
