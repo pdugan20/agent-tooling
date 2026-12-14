@@ -55,6 +55,65 @@ retitle only when the task changes substantially. In other runtimes, use the
 equivalent rename command when one is available. Keep a title Patrick set
 himself unless he asks for a new one.
 
+## Automatic delivery checkpoints
+
+In a top-level Codex chat, when Patrick asks you to implement a change, fix
+a bug or edit tracked project files, run `~/.codex/local/bin/coord-worker start`
+from the target checkout **before editing** if that executable exists. It
+checks enrollment locally. Skip questions, planning, read-only reviews,
+subagents, scheduled runs, explicit opt-outs and already registered manual
+work. Do not inspect other workspaces or ask Patrick to register the chat.
+
+When the launcher returns `registered: true`, use `agent-coordination`
+for this worker and the same launcher for checkpoints. Use `progress` after
+verified changes, `push` after a confirmed push, `review` at review handoff,
+`wait --actor ROLE` before waiting and `blocker --actor ROLE --blocker CODE`
+when blocked. Include `--issue ID` and `--pr NUMBER` when confirmed.
+Record only structured facts. Keep working if tracking is unavailable and
+mention the gap once. Respect existing ownership and approval limits.
+Never enable a watch or schedule from this rule.
+
+For registered work, run `~/.codex/local/bin/coord-worker handoff` for the
+current receipt and a report template. At a qualifying finish use
+`finish --boundary ID --report` with the skill's structured facts on
+stdin. For a substantial batch or milestone still in progress use
+`progress --kind batch --boundary ID --report` or
+`--kind milestone`. Confirm `receipt=saved` before claiming a saved report.
+A bare finish records status and leaves the report missing. Repair it at
+the original boundary. After interruption, check the latest receipt
+before retrying. Never infer a turn identifier or fill gaps by guessing.
+
+## Completion and handoff reports
+
+When finishing implementation, a substantial batch or a project milestone,
+give Patrick the handoff in the first final answer without waiting to be
+asked. This applies even outside enrolled projects or when a tool fails.
+Lead with the outcome and whether the agreed scope is complete. A saved
+checkpoint alone cannot tell Patrick what happened. Cover these points
+where relevant.
+
+- **Completed** — Explain what changed, what you verified and what is
+  available to use. Distinguish local changes, merge, release, deployment
+  and rollout when those stages differ.
+- **Still outstanding** — Identify what the original request or project
+  still requires, including blockers, dependencies and missing verification.
+- **Deferred** — Say what was deliberately postponed, why, who owns it and
+  where it is tracked. Link existing tickets and flag untracked work.
+  Keep optional improvements separate from unfinished commitments.
+- **Recommended next steps** — Prioritize the next actions and explain why.
+  When there are alternatives, recommend one.
+- **Needs your input** — State the exact decision or authorization Patrick
+  needs to give, your recommendation and what it blocks.
+
+For work within a larger project, explain where the project stands after
+this change. Before claiming project completion, check the agreed acceptance
+criteria and applicable tracker status against what was delivered. Flag
+discrepancies and say what you could not verify.
+
+Finish independently authorized work before handing off. Keep the report
+proportional, omit empty sections and say explicitly when nothing remains
+in scope. Ordinary questions and small edits need no structured report.
+
 ## Choose the lightest useful mode
 
 ### Local preview controls
@@ -151,10 +210,10 @@ The personal `feature-delivery` skill is the exception: it may trigger automatic
 
 ## Agent cost discipline
 
-- Multi-agent review and research are fine; run the workers (finders, verifiers, research sweeps) on the cheapest model that can do the job and reserve the expensive tier for orchestration and judgment. Never fan out on the expensive tier without first stating the model, the agent count, and the expected cost.
+- Multi-agent review and research are fine; run the workers (finders, verifiers, research sweeps) on the cheapest model that can do the job and reserve the expensive tier for orchestration and judgment.
 - Pick review depth by change class: docs, config, and skill snapshots get no agent review (lint and contract tests are the review); tooling and CI changes get one reviewer subagent at medium effort on a cheap model; product code that touches data, auth, privacy, or sync gets a multi-agent review with cheap workers and one expensive judge, or the runtime's equivalent independent deep review (`/code-review ultra` in Claude is cloud-hosted, separately billed, and user-triggered).
 - Prefer fresh-context subagents to forks; a fork copies the whole conversation into every worker, so use it only when the conversation itself is the input.
-- Work in stated batches (for example "finish these two tickets, then report") and report at the end of each batch with what ran, roughly what it cost, and what is next; do not chain unbounded work.
+- Work in stated batches (for example "finish these two tickets, then report") and report at the end of each batch with what ran and what is next; do not chain unbounded work.
 
 ## Apple build, Simulator, and runtime evidence
 
@@ -178,6 +237,15 @@ The personal `feature-delivery` skill is the exception: it may trigger automatic
 - Treat the Admin SDK as privileged: it bypasses Firestore Security Rules and relies on IAM and application checks.
 - Never copy raw production data, credentials, tokens, or personal data into prompts, logs, fixtures, or reports.
 - For new Firestore query shapes, assess index requirements before treating the implementation as complete.
+
+## Color and theme changes
+
+- Don't treat a contrast ratio as a requirement, and don't add contrast floors, gates or tests, unless Patrick asks for one in the current task. Change a color only for the reason the task names.
+- A shared color role or token reaches every surface that reads it. Before changing one, list its consumers. Before calling the change done, screenshot each kind of surface it reaches (controls, toolbars, menus, popovers, cards, tables) in light and dark, and compare against the design reference the project uses.
+- Refactors and migrations of color code keep every resolved value the same. Prove it with the repository's resolved-theme snapshot or computed styles, and put any intended visual change in its own pull request.
+- Leave values a teammate recently set alone unless the task names them.
+
+This rule exists because a theme pass raised a shared control-edge color to meet a contrast floor. Every button, pill and filter got a hard outline, worst in dark mode, and a teammate had to repair it.
 
 ## Errors in the area you change
 
