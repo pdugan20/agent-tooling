@@ -67,6 +67,7 @@ repos:
         always_run: true
 
       - id: claudelint
+        stages: [manual]
         name: ClaudeLint
         entry: npm run lint:claude
         language: system

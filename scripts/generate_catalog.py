@@ -264,7 +264,9 @@ def common_invocation(policies: dict[str, str]) -> str | None:
     return next(iter(values)) if len(values) == 1 else None
 
 
-def runtime_configuration(home: Path, warnings: list[str]) -> tuple[list[dict[str, Any]], dict]:
+def runtime_configuration(
+    home: Path, warnings: list[str], *, include_claude: bool = False
+) -> tuple[list[dict[str, Any]], dict]:
     """Summarize configuration without copying commands, URLs, environment values or secrets."""
     codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
     claude_home = Path(os.environ.get("CLAUDE_CONFIG_DIR", home / ".claude"))
@@ -276,6 +278,8 @@ def runtime_configuration(home: Path, warnings: list[str]) -> tuple[list[dict[st
         ("claude-mcp", claude_home / ".mcp.json"),
         ("claude-user", home / ".claude.json"),
     ):
+        if runtime != "codex" and not include_claude:
+            continue
         record = {"runtime": runtime, "path": str(path), "exists": path.is_file()}
         records.append(record)
         if not path.is_file():
@@ -310,7 +314,12 @@ def runtime_configuration(home: Path, warnings: list[str]) -> tuple[list[dict[st
 
 
 def user_skill_items(
-    canonical_skills: list[dict[str, Any]], home: Path, warnings: list[str], settings: dict
+    canonical_skills: list[dict[str, Any]],
+    home: Path,
+    warnings: list[str],
+    settings: dict,
+    *,
+    include_claude: bool = False,
 ) -> list[dict[str, Any]]:
     """Observe standalone entrypoints, grouping aliases only when their resolved files match."""
     codex_home = Path(os.environ.get("CODEX_HOME", home / ".codex"))
@@ -323,6 +332,8 @@ def user_skill_items(
         ("claude", claude_home / "skills"),
     )
     for runtime, root in roots:
+        if runtime == "claude" and not include_claude:
+            continue
         if not root.is_dir():
             continue
         try:
@@ -466,7 +477,7 @@ def skill_item(
     }
 
 
-def project_skill_items(repos_root: Path) -> list[dict[str, Any]]:
+def project_skill_items(repos_root: Path, *, include_claude: bool = False) -> list[dict[str, Any]]:
     if not repos_root.is_dir():
         raise CatalogError(f"repositories root does not exist: {repos_root}")
 
@@ -525,7 +536,7 @@ def project_skill_items(repos_root: Path) -> list[dict[str, Any]]:
                 source_url = github_file_url(repository_url, relative_skill_path)
             claude_skill = repository / ".claude/skills" / name / "SKILL.md"
             runtimes = ["codex"]
-            if claude_skill.is_file():
+            if include_claude and claude_skill.is_file():
                 runtimes.append("claude")
 
             items.append(
@@ -754,7 +765,9 @@ def run_json_command(command: list[str]) -> Any:
     return json.loads(completed.stdout)
 
 
-def build_runtime_snapshot(repos_root: Path | None = None) -> dict[str, Any]:
+def build_runtime_snapshot(
+    repos_root: Path | None = None, *, include_claude: bool = False
+) -> dict[str, Any]:
     canonical = build_catalog()
     canonical_skills = [item for item in canonical["items"] if item["type"] == "skill"]
     plugin_metadata = load_json(PLUGIN_METADATA)
@@ -765,8 +778,12 @@ def build_runtime_snapshot(repos_root: Path | None = None) -> dict[str, Any]:
         for installation in item["installations"]
     }
     warnings: list[str] = []
-    configuration, settings = runtime_configuration(Path.home(), warnings)
-    items = user_skill_items(canonical_skills, Path.home(), warnings, settings)
+    configuration, settings = runtime_configuration(
+        Path.home(), warnings, include_claude=include_claude
+    )
+    items = user_skill_items(
+        canonical_skills, Path.home(), warnings, settings, include_claude=include_claude
+    )
 
     def plugin_inventory(runtime: str, fallback: Any) -> Any:
         try:
@@ -848,7 +865,7 @@ def build_runtime_snapshot(repos_root: Path | None = None) -> dict[str, Any]:
             }
         )
 
-    claude_data = plugin_inventory("claude", [])
+    claude_data = plugin_inventory("claude", []) if include_claude else []
     user_plugins = [plugin for plugin in claude_data if plugin.get("scope") == "user"]
     for index, plugin in enumerate(user_plugins):
         plugin_id = plugin["id"]
@@ -914,7 +931,7 @@ def build_runtime_snapshot(repos_root: Path | None = None) -> dict[str, Any]:
     items = merge_runtime_plugins(items)
 
     if repos_root is not None:
-        items.extend(project_skill_items(repos_root))
+        items.extend(project_skill_items(repos_root, include_claude=include_claude))
 
     return {
         "generatedAt": datetime.now(UTC).isoformat(),
@@ -1002,6 +1019,9 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--snapshot-runtime", action="store_true")
     parser.add_argument(
+        "--include-claude", action="store_true", help="Include Claude Code in the local snapshot."
+    )
+    parser.add_argument(
         "--repos-root",
         type=Path,
         help="Include project skills from immediate child repositories in the local snapshot.",
@@ -1015,7 +1035,10 @@ def main() -> None:
         write_or_check_catalog(check=args.check)
         if args.snapshot_runtime:
             RUNTIME_DATA.write_text(
-                rendered_json(build_runtime_snapshot(args.repos_root)), encoding="utf-8"
+                rendered_json(
+                    build_runtime_snapshot(args.repos_root, include_claude=args.include_claude)
+                ),
+                encoding="utf-8",
             )
             print(f"Generated local snapshot {RUNTIME_DATA.relative_to(ROOT)}.")
             print("Open /catalog/?runtime=local and choose This Mac to view it.")

@@ -390,6 +390,12 @@ def split_held_sources(
     return kept, held
 
 
+def no_change_status(drifted: list[str], notes: list[str]) -> str:
+    if drifted:
+        return "drift-reported"
+    return "deferred" if notes else "current"
+
+
 def update_target(target: dict, config: dict, now: datetime, dry_run: bool) -> dict:
     repo = target["repository"]
     token = gh_token(target["githubUser"])
@@ -495,7 +501,7 @@ def update_target(target: dict, config: dict, now: datetime, dry_run: bool) -> d
         if drifted:
             result["changedUpstream"] = drifted
         if not changes:
-            result["status"] = "drift-reported" if drifted else "current"
+            result["status"] = no_change_status(drifted, notes)
             return result
         if target["mode"] != "pr" or dry_run:
             result["status"] = "drift-reported"
@@ -569,7 +575,7 @@ def open_pull_request(
         merge_note = "Set to auto-merge once the required checks pass."
     body = "\n".join(
         [
-            "Monthly update of the skills locked in \x60skills-lock.json\x60.",
+            "Weekly update of the skills locked in \x60skills-lock.json\x60.",
             "",
             "| Skill | Source | Version | Needs review because |",
             "| --- | --- | --- | --- |",
@@ -614,18 +620,20 @@ def plugin_freshness(now: datetime) -> list[dict]:
     """List plugin marketplaces that haven't refreshed in PLUGIN_STALE_DAYS."""
     entries: list[tuple[str, str, str]] = []
     codex_config = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "config.toml"
+    receipt = codex_config.parent / "local/marketplace-checks.json"
+    checks = json.loads(receipt.read_text()) if receipt.is_file() else {}
     if codex_config.is_file():
         for name, value in tomllib.loads(codex_config.read_text()).get("marketplaces", {}).items():
             if isinstance(value, dict) and value.get("last_updated"):
                 entries.append(("codex", name, value["last_updated"]))
-    claude_marketplaces = Path.home() / ".claude/plugins/known_marketplaces.json"
-    if claude_marketplaces.is_file():
-        for name, value in json.loads(claude_marketplaces.read_text()).items():
-            if isinstance(value, dict) and value.get("lastUpdated"):
-                entries.append(("claude", name, value["lastUpdated"]))
     stale = []
     for runtime, name, date in entries:
         updated = datetime.fromisoformat(date.replace("Z", "+00:00"))
+        if name in checks:
+            checked = datetime.fromisoformat(checks[name])
+            if updated < checked <= now:
+                updated = checked
+                date = checks[name]
         if now - updated >= timedelta(days=PLUGIN_STALE_DAYS):
             stale.append({"runtime": runtime, "marketplace": name, "lastUpdated": date})
     return stale

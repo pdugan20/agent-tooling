@@ -229,15 +229,18 @@ def main() -> None:
     )
     parser.add_argument("--ledger", type=Path)
     parser.add_argument(
+        "--claude", action="store_true", help="Check the optional Claude Code profile only."
+    )
+    parser.add_argument(
         "--json", action="store_true", help="Include machine paths in a private JSON report."
     )
     args = parser.parse_args()
     codex_root = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-    roots = args.root or [
-        Path.home() / ".agents/skills",
-        codex_root / "skills",
-        Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "skills",
-    ]
+    if args.claude and args.root:
+        parser.error("--claude and --root are mutually exclusive")
+    roots = args.root or [Path.home() / ".agents/skills", codex_root / "skills"]
+    if args.claude:
+        roots = [Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "skills"]
     ledger_path = args.ledger or codex_root / "local/skill-ownership.json"
     try:
         ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {}

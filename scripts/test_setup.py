@@ -253,6 +253,11 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(parsed["model_provider"], "outside")
         self.assertFalse(self.profile.exists())
         self.assertEqual({call[0] for call in self.recorded_calls()}, {"codex"})
+        checked = json.loads((self.codex_home / "local/marketplace-checks.json").read_text())
+        self.assertEqual(
+            set(checked),
+            {"cloudflare", "firebase", "mintlify-marketplace", "claude-plugins-official"},
+        )
         codex_calls = self.recorded_calls()
         before = config.read_bytes()
         self.run_script("refresh-claude-plugins.sh")

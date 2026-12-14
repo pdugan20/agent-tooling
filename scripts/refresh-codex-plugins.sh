@@ -36,5 +36,21 @@ done <"$ROOT/config/codex-plugins.txt"
 python3 "$ROOT/scripts/configure-codex.py" --config "${CODEX_HOME:-$HOME/.codex}/config.toml" \
   --codex-home "${CODEX_HOME:-$HOME/.codex}"
 
+# An up-to-date marketplace can keep its old last_updated timestamp.
+python3 - "${CODEX_HOME:-$HOME/.codex}/local/marketplace-checks.json" "$marketplaces" <<'PYTHON'
+import json
+import sys
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+path = Path(sys.argv[1])
+path.parent.mkdir(parents=True, exist_ok=True)
+checked = dict.fromkeys(sys.argv[2].splitlines(), datetime.now(UTC).isoformat())
+with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as handle:
+    json.dump(checked, handle)
+Path(handle.name).replace(path)
+PYTHON
+
 echo "Marketplace-installed Codex plugins refreshed."
 echo "Codex-managed plugins update separately through the Plugins tab. Start a new task to load changes."

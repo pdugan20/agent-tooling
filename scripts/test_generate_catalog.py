@@ -414,7 +414,7 @@ class CatalogGenerationTests(unittest.TestCase):
             claude_skills.mkdir(parents=True)
             (claude_skills / "example-skill").symlink_to(Path("../../.agents/skills/example-skill"))
 
-            items = generate_catalog.project_skill_items(repos_root)
+            items = generate_catalog.project_skill_items(repos_root, include_claude=True)
 
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["availability"], "Project")
@@ -486,7 +486,9 @@ class CatalogGenerationTests(unittest.TestCase):
                     "skills": {"config": [{"path": str(external / "SKILL.md"), "enabled": False}]}
                 }
             }
-            items = generate_catalog.user_skill_items([], home, warnings, settings)
+            items = generate_catalog.user_skill_items(
+                [], home, warnings, settings, include_claude=True
+            )
             self.assertEqual(len(items), 2)
             self.assertEqual(len({item["id"] for item in items}), 2)
             shared = next(item for item in items if len(item["observations"]) == 2)
@@ -509,12 +511,12 @@ class CatalogGenerationTests(unittest.TestCase):
                     "skillOverrides": {"example": "https://private.invalid/?token=fixture-secret"}
                 }
             }
-            items = generate_catalog.user_skill_items([], home, [], settings)
+            items = generate_catalog.user_skill_items([], home, [], settings, include_claude=True)
             self.assertEqual(len(items), 1)
             self.assertNotIn("fixture-secret", json.dumps(items))
             self.assertNotIn("localOverrides", items[0])
             settings["claude"]["skillOverrides"]["example"] = "user-invocable-only"
-            items = generate_catalog.user_skill_items([], home, [], settings)
+            items = generate_catalog.user_skill_items([], home, [], settings, include_claude=True)
             self.assertEqual(items[0]["localOverrides"], {"claude": "User-only policy"})
 
     def test_config_summary_omits_values_and_snapshot_tolerates_absent_claude(self):
@@ -537,7 +539,7 @@ class CatalogGenerationTests(unittest.TestCase):
                     side_effect=[{"installed": []}, FileNotFoundError()],
                 ),
             ):
-                snapshot = generate_catalog.build_runtime_snapshot()
+                snapshot = generate_catalog.build_runtime_snapshot(include_claude=True)
             self.assertNotIn("sensitive-value", json.dumps(snapshot))
             self.assertTrue(snapshot["warnings"])
             self.assertEqual(snapshot["configuration"][0]["mcpServerCount"], 1)

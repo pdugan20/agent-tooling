@@ -186,10 +186,10 @@ PY
 
 fi
 
-if python3 "$ROOT/scripts/check_skill_ownership.py"; then
+if python3 "$ROOT/scripts/check_skill_ownership.py" "$@"; then
   pass "User skill sources and private recovery bindings"
 else
-  fail "User skill ownership audit failed; run npm run skills:doctor"
+  fail "User skill ownership audit failed; run npm run skills:doctor -- $*"
 fi
 
 if ((failures)); then

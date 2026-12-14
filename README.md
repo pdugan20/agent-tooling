@@ -4,13 +4,14 @@
 [![Release](https://img.shields.io/github/v/release/pdugan20/agent-tooling)](https://github.com/pdugan20/agent-tooling/releases/latest)
 [![License](https://img.shields.io/github/license/pdugan20/agent-tooling)](LICENSE)
 
-Patrick's reproducible agent setup: shared instructions, pinned skills, plugin selections, and machine configuration.
+Patrick's Codex setup covers shared instructions, pinned skills, plugin selections, and machine configuration.
 Codex is the primary harness; Claude Code is an optional companion.
 
 ## Setup
 
 Follow the [setup guide](docs/setup.md) for prerequisites, installation, and checks.
 `npm run setup` configures Codex; `npm run setup:claude` adds the optional Claude Code setup.
+Default machine checks and scheduled maintenance cover Codex. Selecting an Anthropic model through OpenCodex requires no Claude Code setup.
 
 Reusable Patrick-owned skills are authored in [Skills](https://github.com/pdugan20/skills).
 This repository selects their releases alongside third-party skills and links the locked snapshots into the runtimes.
