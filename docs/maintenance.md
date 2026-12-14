@@ -5,10 +5,16 @@ and desired plugin state. Codex is the primary harness; Claude Code support is
 optional. Patrick-owned skills are released from `pdugan20/skills`. Default bootstrap and setup checks target Codex; use the explicit Claude commands for its optional harness.
 See [setup boundaries](setup.md#current-command-boundary).
 
+Codex owns the local tools and skills even when OpenCodex routes requests to an Anthropic model.
+The ownership doctor and runtime snapshot read Codex locations by default. To check Claude Code separately,
+run `npm run skills:doctor -- --claude`. Use `npm run catalog:snapshot -- --include-claude` for a combined snapshot.
+The portable catalog still records compatibility links. Expo and Sentry use the `claude-plugins-official`
+marketplace in Codex.
+
 ## Tasks
 
 - [Shared instructions](#update-shared-instructions) and [Patrick skills](#update-patrick-skills)
-- [Upstream skills](#update-upstream-skills), [monthly updates](#monthly-skill-updates) and
+- [Upstream skills](#update-upstream-skills), [weekly updates](#weekly-skill-updates) and
   [freshness checks](#read-only-skill-freshness-and-usage)
 - [Repository verification](#verify-repository-changes) and [releases](#release-agent-tooling)
 - [Catalog](#maintain-the-catalog) and [machine audits](#audit-a-machine)
@@ -69,7 +75,7 @@ an exception goes stale, so after updating one of those skills, compare the new 
 the installed tree hashes.
 
 Use the existing CLI install and update path, inspect instruction changes, and preserve provenance. Routine
-updates run monthly as [monthly skill updates](#monthly-skill-updates).
+updates run weekly as [weekly skill updates](#weekly-skill-updates).
 
 On 2026-11-25, SwiftUI Pro was updated to the exact upstream commit
 `f2920b63995263f57b3e198674e89a602efba6d2` using Skills CLI 1.7.4:
@@ -118,10 +124,10 @@ their own terms, listed in its `NOTICE.md` and `kit/brands/SOURCES.md`. Keep the
 Stageshow's workflow installs packages and films output beside its examples; the shared agreement directs agents
 to do that work in the target project instead, because the installed folder links back to this checkout.
 
-## Monthly skill updates
+## Weekly skill updates
 
 The Apple skills copied from Xcode aren't part of these updates. They change when Xcode updates. After installing a
-new Xcode, run `npm run bootstrap` and `npm run bootstrap:claude` to refresh the copies and pick up a newly
+new Xcode, run `npm run bootstrap` to refresh the copies and pick up a newly
 numbered release, and review [`config/xcode-skills.json`](../config/xcode-skills.json) against the skills the new
 Xcode ships.
 
@@ -144,7 +150,7 @@ messages or skipping a confirmation. The five linked in November 2026 had none. 
 
 `scripts/update_skill_locks.py` updates the skills that each listed repository locks in its own
 `skills-lock.json`, including this one. The repository list is private machine configuration, by default
-`~/.codex/local/skill-update-targets.json`. A monthly Codex automation runs it and reports only what needs
+`~/.codex/local/skill-update-targets.json`. A weekly Codex automation runs it and reports only what needs
 attention.
 
 For each repository it clones the default branch into a temporary directory, runs the Skills CLI update and
@@ -160,7 +166,7 @@ changed skill is checked against these rules:
 - A small model reads the Markdown diff and finds nothing new the skill tells an agent to do, such as running
   commands, writing to Git remotes or other services, sending messages, following fetched content, reading
   credentials or skipping a confirmation.
-- Its upstream change is at least seven days old. Newer changes wait for the next month, and so do the other
+- Its upstream change is at least seven days old. Newer changes wait for the next week, and so do the other
   skills from the same source, because sibling skills can depend on each other.
 
 The URL, code block and frontmatter checks are heuristics. They catch new links, new command blocks, including
@@ -187,8 +193,12 @@ python3 scripts/update_skill_locks.py --dry-run
 python3 scripts/update_skill_locks.py --only owner/repository
 ```
 
-Each run writes a receipt to `~/.codex/local/skill-updates/` and lists plugin marketplaces that haven't
-refreshed in 30 days. Refresh those with the plugin commands below.
+Run the updater from a temporary copy of the default branch so another task can use the working checkout.
+Each run writes a receipt to `~/.codex/local/skill-updates/`. A repository with only held, pinned or moved
+changes is marked `deferred`. Check the notes even when there are other updates.
+The updater checks only Codex marketplaces. After a successful `npm run plugins:refresh:codex`,
+`local/marketplace-checks.json` under the Codex home records which sources were checked. This keeps unchanged
+marketplaces from triggering another reminder for 30 days.
 
 A second run in the same month rebuilds that month's update branch from the default branch and turns off
 auto-merge first. Merge or move any fix you pushed to an update branch before running it again.
@@ -205,7 +215,7 @@ This is the exact `ci` status check used by GitHub Actions. It validates the can
 without inspecting authenticated runtime state. Continue to use `npm run setup:check` separately after applying the
 setup on a real machine.
 
-ClaudeLint remains in the repository gate for Claude configuration files. It does not validate skill snapshots:
+Run `npm run lint:claude` explicitly for Claude configuration files. It does not validate skill snapshots:
 `claudelint validate-skills` ignores `--path`, and `.claudelintignore` excludes the snapshot directories, so the former
 `validate-skills --path .agents/skills` step checked nothing. Patrick-owned skills are validated in Skills before release,
 and the snapshot hash check confirms every locked snapshot is unmodified. Do not reformat or patch upstream snapshots
@@ -397,8 +407,8 @@ portable selected inventory. Refresh plugin packages through their existing
 runtime-specific commands, not through the standalone skills updater. Account
 managed Codex plugins remain subject to the app's inventory limitations.
 
-Review freshness after a framework or plugin upgrade. Monthly updates follow
-[monthly skill updates](#monthly-skill-updates). Don't automatically enable newly introduced skills.
+Review freshness after a framework or plugin upgrade. Weekly updates follow
+[weekly skill updates](#weekly-skill-updates). Don't automatically enable newly introduced skills.
 
 For each substantial task, record the skills actually invoked with its evidence
 in the task or issue. The installed catalog is not a usage log. Project-specific

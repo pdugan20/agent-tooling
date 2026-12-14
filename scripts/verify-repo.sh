@@ -13,7 +13,7 @@ for command_name in npm python3 pre-commit actionlint gitleaks typos zizmor; do
   fi
 done
 
-for executable in claudelint markdownlint prettier; do
+for executable in markdownlint prettier; do
   if [[ ! -x "node_modules/.bin/$executable" ]]; then
     echo "Missing node_modules/.bin/$executable; run npm ci." >&2
     missing=1
