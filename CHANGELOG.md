@@ -61,7 +61,7 @@ version when compatibility requires it.
 
 ### Changed
 
-- Installed Patrick Skills v3.8.1 with Skills CLI 1.7.4. The fourteen managed Patrick skills move from v3.6.0, and
+- Installed Patrick Skills v3.8.2 with Skills CLI 1.7.4. The fourteen managed Patrick skills move from v3.6.0, and
   their snapshots no longer carry `evals/` folders, because v3.7.1 keeps evals in the source repository. Two skills
   join the managed set. `compare-ui-pixels` checks exact pixel parity between UI screenshots. `hunt-bug-classes`
   hunts a codebase for hidden bugs one kind at a time, from Charlie Cheever's list, and is selected while still a
