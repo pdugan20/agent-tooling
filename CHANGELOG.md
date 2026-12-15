@@ -22,6 +22,10 @@ version when compatibility requires it.
 
 ### Added
 
+- The working agreement says to start each preview through the machine's preview command, stop it when its work is
+  done and mark any server that has to outlive a day with the machine's keep command. Dev servers left running by
+  finished chats held most of the memory when a 24 GB Mac ran out of swap on December 15. A machine-local scheduled
+  cleanup now stops servers that have run from a temporary checkout for more than a day.
 - Setup registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. When a managed MCP server last
   failed to start, the agent gets the error in its context instead of silently missing the server's tools.
 - MobileBuildMCP enables its `xcode-ide` workflow, so Xcode's own MCP tools (previews, documentation search, test
