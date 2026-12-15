@@ -43,9 +43,11 @@ class CatalogGenerationTests(unittest.TestCase):
                 "audit-design-system-health",
                 "bootstrap-repository",
                 "code-native-ui-ideation",
+                "compare-ui-pixels",
                 "feature-delivery",
                 "feature-spike",
                 "generate-mintlify-reference",
+                "hunt-bug-classes",
                 "integrate-app-intents",
                 "review-mintlify-docs",
                 "run-remote-dev-server",
@@ -57,7 +59,7 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertTrue(
             all(
                 item["path"].startswith(".agents/skills/")
-                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.6.0/")
+                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.8.1/")
                 for item in items
                 if item["type"] == "skill" and item["name"] in managed
             )

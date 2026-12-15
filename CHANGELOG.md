@@ -61,6 +61,12 @@ version when compatibility requires it.
 
 ### Changed
 
+- Installed Patrick Skills v3.8.1 with Skills CLI 1.7.4. The fourteen managed Patrick skills move from v3.6.0, and
+  their snapshots no longer carry `evals/` folders, because v3.7.1 keeps evals in the source repository. Two skills
+  join the managed set. `compare-ui-pixels` checks exact pixel parity between UI screenshots. `hunt-bug-classes`
+  hunts a codebase for hidden bugs one kind at a time, from Charlie Cheever's list, and is selected while still a
+  pilot because Patrick asked for it. The other four pilot skills stay unselected.
+
 - Patrick Skills are installed from v3.6.0. `feature-delivery`'s staged rollout reference now covers when to
   propose a temporary release gate, gating at the entry point, stating what each change does with the gate off, and
   treating turning a gate on and removing it as separate gates. The other Patrick skills are unchanged.

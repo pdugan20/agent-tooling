@@ -120,9 +120,11 @@ CUSTOM_SKILLS = {
     "audit-design-system-health": True,
     "bootstrap-repository": True,
     "code-native-ui-ideation": True,
+    "compare-ui-pixels": True,
     "feature-delivery": True,
     "feature-spike": True,
     "generate-mintlify-reference": True,
+    "hunt-bug-classes": True,
     "integrate-app-intents": True,
     "review-mintlify-docs": True,
     "run-remote-dev-server": True,
@@ -169,9 +171,17 @@ UPSTREAM_SKILLS = {
         "pdugan20/skills",
         "skills/code-native-ui-ideation/SKILL.md",
     ),
+    "compare-ui-pixels": (
+        "pdugan20/skills",
+        "skills/compare-ui-pixels/SKILL.md",
+    ),
     "feature-delivery": (
         "pdugan20/skills",
         "skills/feature-delivery/SKILL.md",
+    ),
+    "hunt-bug-classes": (
+        "pdugan20/skills",
+        "skills/hunt-bug-classes/SKILL.md",
     ),
     "feature-spike": (
         "pdugan20/skills",
@@ -240,7 +250,7 @@ UPSTREAM_SKILLS = {
     "ast-grep": ("ast-grep/agent-skill", "ast-grep/skills/ast-grep/SKILL.md"),
     "technical-writer": ("onewave-ai/claude-skills", "technical-writer/SKILL.md"),
 }
-PATRICK_SKILLS_REF = "v3.6.0"
+PATRICK_SKILLS_REF = "v3.8.1"
 MOBILEBUILDMCP_REF = "v2.7.1"
 STAGESHOW_REF = "299140fafd08df55a9c234e610c3f64af3f45531"
 
