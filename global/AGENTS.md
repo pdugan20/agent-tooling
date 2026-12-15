@@ -100,6 +100,11 @@ in scope. Ordinary questions and small edits need no structured report.
 - At batch closeout, report which temporary checkouts are still needed and which can be archived or removed. Preserve unfinished work, recoverable Git history, needed ignored configuration, and useful evidence before cleanup; check running processes and dependent checkouts first.
 - Use the app's archive action for app-managed worktrees and Git worktree removal for manually managed worktrees. Preserve needed ignored files separately. Local deletion, branch deletion, pushes, and PR changes retain their existing authorization boundaries; do not treat a closed PR or archived chat as permission to discard local work.
 
+### Heavy jobs on a shared machine
+
+- Run full type checks, typed lint, full test suites and large builds through the heavy-job command that `~/.codex/local/account-notes.md` names for the machine, when there is one. It starts the job right away when there's room and otherwise waits for a running job to finish, so let it wait and don't start the job another way. A check of a few files doesn't need it.
+- When the session-start context says the machine is short on memory, stop the dev servers and Simulators you no longer need before starting new work, and reuse a dev server already running from your checkout when it fits the task.
+
 ### Exploration (default)
 
 Use for visual design, UI variants, motion tuning, prototypes, copy changes, and quick experiments.

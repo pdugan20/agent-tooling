@@ -22,6 +22,12 @@ version when compatibility requires it.
 
 ### Added
 
+- Setup registers `global/hooks/memory_pressure_check.py` as a Codex `SessionStart` hook. When the machine's memory
+  guard reports swap above its alert threshold, the agent learns which heavy jobs are running and how to run its own
+  through the shared limit. The hook also lists dev servers already running from the session's checkout so the agent
+  can reuse one. Machines without the memory guard see nothing.
+- The working agreement says to run full type checks, typed lint, full test suites and large builds through the
+  machine's heavy-job command, which runs two at a time and one while memory is short.
 - The working agreement says to start each preview through the machine's preview command, stop it when its work is
   done and mark any server that has to outlive a day with the machine's keep command. Dev servers left running by
   finished chats held most of the memory when a 24 GB Mac ran out of swap on December 15. A machine-local scheduled
