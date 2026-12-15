@@ -11,7 +11,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "4b7089f5dce99d29a8e898b8318ff909a1fa30b6467c3c6620dd472102f4549d",
+      "contentHash": "87233b6bc9b369cc7001053b2bd22453ff5076261d2e1b24f3380b16d9fc1be5",
       "description": "Coordinate features from idea through rollout",
       "displayName": "Feature Delivery",
       "featured": 1,
@@ -21,7 +21,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "feature-delivery",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/feature-delivery/SKILL.md",
@@ -33,7 +33,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/feature-delivery",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/feature-delivery/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/feature-delivery/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -41,7 +41,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "6c64ec7cb732d6b6099776ce6e5f96a64aecb61ae03e58c0a519a19401fe6f24",
+      "contentHash": "ad07a276ad8ad55414337dd259f6a8726e34c883d9f65485ed7766a98a3b23f5",
       "description": "Explore UI directions in runnable code",
       "displayName": "Code-Native UI Ideation",
       "featured": 2,
@@ -51,7 +51,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "code-native-ui-ideation",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/code-native-ui-ideation/SKILL.md",
@@ -63,7 +63,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/code-native-ui-ideation",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/code-native-ui-ideation/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/code-native-ui-ideation/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -71,7 +71,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "80467af3f1f8dcfa23911aff57cb124b1dd01032a5644a5ce48c3d480a7363ec",
+      "contentHash": "de5cfda1adfa7692d751974d91ef321fa220d6a95abe337a9788d4d62a70628e",
       "description": "Scaffold repositories to the right maturity",
       "displayName": "Bootstrap Repository",
       "featured": 3,
@@ -81,7 +81,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "bootstrap-repository",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/bootstrap-repository/SKILL.md",
@@ -93,7 +93,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/bootstrap-repository",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/bootstrap-repository/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/bootstrap-repository/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -101,7 +101,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "6379fc962fd68658819c05f5d1ef73c430539b848cbee9f3eb25a32aae09daf5",
+      "contentHash": "ce1f98216ccedf33e899ea687cd1f7a7bda6659792a619f354c0897b71a2d801",
       "description": "Create a project-specific Mintlify site",
       "displayName": "Scaffold Mintlify Site",
       "featured": 4,
@@ -111,7 +111,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "scaffold-mintlify-site",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/scaffold-mintlify-site/SKILL.md",
@@ -123,7 +123,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/scaffold-mintlify-site",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/scaffold-mintlify-site/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/scaffold-mintlify-site/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -131,7 +131,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "2587a7d7393502edae28578f151911fe420fb9478ae8d34dcf759bb938007442",
+      "contentHash": "ee6e320ef68de3908b77032ce665574092a5255b7dd4a438cc93d91fb67fcd0a",
       "description": "Audit Mintlify content and navigation",
       "displayName": "Review Mintlify Docs",
       "featured": 5,
@@ -141,7 +141,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "review-mintlify-docs",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/review-mintlify-docs/SKILL.md",
@@ -153,7 +153,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/review-mintlify-docs",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/review-mintlify-docs/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/review-mintlify-docs/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -161,7 +161,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "e0aaaa6f40a5f138a1782632068ba0b64812346aded92880bb5a17b3786a5630",
+      "contentHash": "86508679b7f00f111fa450a16fb5f12313adfb567f76bc0b9ce6c981fe3be606",
       "description": "Generate source-backed reference docs",
       "displayName": "Generate Mintlify Reference",
       "featured": 6,
@@ -171,7 +171,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "generate-mintlify-reference",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/generate-mintlify-reference/SKILL.md",
@@ -183,7 +183,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/generate-mintlify-reference",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/generate-mintlify-reference/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/generate-mintlify-reference/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -191,7 +191,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "565d7fdb61fbeb62ae22cec88e348de7ad250eb83d63bcb4ac40217883d62ac7",
+      "contentHash": "052084a8435b24c5cab4d537b37f5f57a20daaf4d230d6e8c0150df74bc9399f",
       "description": "Write reader-facing Mintlify updates",
       "displayName": "Write Mintlify Changelog",
       "featured": 7,
@@ -201,7 +201,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "write-mintlify-changelog",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/write-mintlify-changelog/SKILL.md",
@@ -213,7 +213,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/write-mintlify-changelog",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/write-mintlify-changelog/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/write-mintlify-changelog/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -251,7 +251,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "381c3618e4b5c99a3adb76b5987b6a3ec524a74cb10a71acdd6d49ee0d0afba5",
+      "contentHash": "60338da832665436d6770873cf86af5620df87d676dde4e289adad84455fe9c7",
       "description": "Diagnose and smooth a mobile interaction",
       "displayName": "Tune Mobile Client Performance",
       "featured": 9,
@@ -261,7 +261,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "tune-mobile-client-performance",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/tune-mobile-client-performance/SKILL.md",
@@ -273,7 +273,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/tune-mobile-client-performance",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/tune-mobile-client-performance/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/tune-mobile-client-performance/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -281,7 +281,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "d0411944f50543d44ab15b9876b6b614537ba4055a52f03ae0ee86349e217616",
+      "contentHash": "f79f4424a4992c3f85d86076e1352aacaf2c6cce75d585ee65d46d8b10eb2797",
       "description": "Build reliable Apple system integrations",
       "displayName": "Integrate App Intents",
       "featured": 10,
@@ -291,7 +291,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "integrate-app-intents",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/integrate-app-intents/SKILL.md",
@@ -303,7 +303,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/integrate-app-intents",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/integrate-app-intents/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/integrate-app-intents/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -311,7 +311,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "50a3824363c7471a0f0594da48763171d6652b6357987793f3f683984a3841a7",
+      "contentHash": "ae4620fdb0ff4300669f786e8c93d3145593d11d9cbb20bc4394559a5afdce94",
       "description": "Host private remote development previews",
       "displayName": "Run Remote Dev Server",
       "featured": 11,
@@ -321,7 +321,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "run-remote-dev-server",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/run-remote-dev-server/SKILL.md",
@@ -333,7 +333,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/run-remote-dev-server",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/run-remote-dev-server/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/run-remote-dev-server/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -851,7 +851,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "134c75915f2b76b62f0d860a0e9e5e87e958b307b1ebba7db527a059b7b49f02",
+      "contentHash": "5882aa4ead051c39f84ebbf24337aab4e0ba81317d3e4f3f191dd9f3f2aa172e",
       "description": "Review one UI against its design system",
       "displayName": "Align UI to Design System",
       "featured": 50,
@@ -861,7 +861,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "align-ui-to-design-system",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/align-ui-to-design-system/SKILL.md",
@@ -873,7 +873,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/align-ui-to-design-system",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/align-ui-to-design-system/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/align-ui-to-design-system/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -881,7 +881,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "3ef24bae339cda7cec44643bca693ac0bc17130ae77cb1dc953211f376c6cefa",
+      "contentHash": "41c14846cc072807435d7a0c7cc3b58a41d8388eaa8e9b8c7e206487b9bc84f6",
       "description": "Dissect UI recordings against real code",
       "displayName": "Analyze UI Video",
       "featured": 50,
@@ -891,7 +891,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "analyze-ui-video",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/analyze-ui-video/SKILL.md",
@@ -903,7 +903,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/analyze-ui-video",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/analyze-ui-video/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/analyze-ui-video/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -971,7 +971,7 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "8b360e17ee4b1852518976e481e25a2cfd8a610abc564258e6bc35f2092c281e",
+      "contentHash": "f22c4eb98c3d92919c4a7f7310c3004c6836794a583d48eb82ee38ff6c7a6671",
       "description": "Find design drift and consolidation opportunities",
       "displayName": "Audit Design-System Health",
       "featured": 50,
@@ -981,7 +981,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "audit-design-system-health",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/audit-design-system-health/SKILL.md",
@@ -993,7 +993,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/audit-design-system-health",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/audit-design-system-health/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/audit-design-system-health/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -1001,7 +1001,37 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "414efff4f8a7a7f4abe59ea8958106f33a11e92e49b79f67038983a3f4b08249",
+      "contentHash": "c7e2343174c6d2963f07508ae665e2912e4531f8ca0e80f09d99ea138cfe3bce",
+      "description": "Check exact before and after UI screenshots",
+      "displayName": "Compare UI Pixels",
+      "featured": 50,
+      "id": "skill:compare-ui-pixels",
+      "invocation": "Automatic",
+      "invocationByRuntime": {
+        "claude": "Automatic",
+        "codex": "Automatic"
+      },
+      "lockedRef": "v3.8.2",
+      "name": "compare-ui-pixels",
+      "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
+      "path": ".agents/skills/compare-ui-pixels/SKILL.md",
+      "repositoryUrl": "https://github.com/pdugan20/skills",
+      "runtimes": [
+        "codex",
+        "claude"
+      ],
+      "skillsShUrl": "https://skills.sh/pdugan20/skills/compare-ui-pixels",
+      "source": "personal",
+      "sourceLabel": "Pat Dugan",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/compare-ui-pixels/SKILL.md",
+      "state": "Configured",
+      "type": "skill",
+      "version": "Git"
+    },
+    {
+      "availability": "Global",
+      "brand": null,
+      "contentHash": "a25ac43da2e7f33a65d4d46dd86e6c0ec4b2b8348bdbb0ed1b01015442a9f04e",
       "description": "Test feature value or feasibility before investing",
       "displayName": "Feature Spike",
       "featured": 50,
@@ -1011,7 +1041,7 @@
         "claude": "Automatic",
         "codex": "Automatic"
       },
-      "lockedRef": "v3.6.0",
+      "lockedRef": "v3.8.2",
       "name": "feature-spike",
       "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
       "path": ".agents/skills/feature-spike/SKILL.md",
@@ -1023,7 +1053,7 @@
       "skillsShUrl": "https://skills.sh/pdugan20/skills/feature-spike",
       "source": "personal",
       "sourceLabel": "Pat Dugan",
-      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.6.0/skills/feature-spike/SKILL.md",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/feature-spike/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"
@@ -1054,6 +1084,36 @@
       "source": "third-party",
       "sourceLabel": "Vercel Labs",
       "sourceUrl": "https://github.com/vercel-labs/skills/blob/d6b37f62ae23c3825b0ed16c73e123eee0a41fdc/skills/find-skills/SKILL.md",
+      "state": "Configured",
+      "type": "skill",
+      "version": "Git"
+    },
+    {
+      "availability": "Global",
+      "brand": null,
+      "contentHash": "a73d318c6c199b82f7f90067b28dc07a0ae13eb3384741e8231d17523d3d65bc",
+      "description": "Find hidden bugs in a codebase one kind at a time",
+      "displayName": "Hunt Bug Classes",
+      "featured": 50,
+      "id": "skill:hunt-bug-classes",
+      "invocation": "Automatic",
+      "invocationByRuntime": {
+        "claude": "Automatic",
+        "codex": "Automatic"
+      },
+      "lockedRef": "v3.8.2",
+      "name": "hunt-bug-classes",
+      "ownerAvatarUrl": "https://github.com/pdugan20.png?size=96",
+      "path": ".agents/skills/hunt-bug-classes/SKILL.md",
+      "repositoryUrl": "https://github.com/pdugan20/skills",
+      "runtimes": [
+        "codex",
+        "claude"
+      ],
+      "skillsShUrl": "https://skills.sh/pdugan20/skills/hunt-bug-classes",
+      "source": "personal",
+      "sourceLabel": "Pat Dugan",
+      "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/hunt-bug-classes/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "version": "Git"

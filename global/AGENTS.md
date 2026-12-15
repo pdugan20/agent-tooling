@@ -91,6 +91,7 @@ in scope. Ordinary questions and small edits need no structured report.
 - Patrick views previews from another device through Tailscale. Never give only localhost, and never give a raw LAN IP address. DHCP changes the address, and local certificates and sign-in allowlists don't cover it. Give the private Tailscale Serve URL with port and route for every preview, and verify it with normal certificate validation, including any sign-in flow, before sharing it. Then confirm the page hydrated by checking that something that runs only in the browser responds, such as the theme following the system setting or a menu opening. When the dev server blocks its scripts for the Tailscale origin, the page still shows its server HTML, so it looks right while nothing on it works. The machine-specific preview command and setup are in `~/.codex/local/account-notes.md`.
 - Check UI and runtime changes on a local dev server, shared through a private Tailscale Serve route when Patrick looks from another device. Don't open, wait on, or sign in to a pull request's cloud preview environment unless he asks for it: those take many minutes to deploy, and their sign-in often fails while they start. When repository guidance asks for cloud-preview validation, give the local evidence and say in the pull request that the cloud preview wasn't checked.
 - Keep TanStack Query Devtools and its floating launcher disabled in Patrick's local previews across sessions. For projects using Vite, preserve `VITE_SHOW_IN_APP_QUERY_DEV_TOOLS=false` when starting or restarting Vite, including in new worktrees, detached sessions, and sanitized environments. Do not enable it unless Patrick explicitly asks.
+- Start a preview through the preview command that `~/.codex/local/account-notes.md` names for its project, when there is one, and stop it with that command once the work it supports is done or handed off. Before you finish, stop any other dev server you started unless Patrick is still using it. A scheduled cleanup stops dev servers that have run from a temporary checkout for more than a day. When Patrick wants one kept longer, mark it with the keep command the account notes give for that cleanup.
 
 ### Temporary checkout lifecycle
 
@@ -98,6 +99,11 @@ in scope. Ordinary questions and small edits need no structured report.
 - When an isolated checkout is justified and allowed, prefer an existing suitable checkout or an app-managed worktree outside `Github`. This does not make worktrees or strict workflows mandatory. Record its purpose, owner chat, branch, shared-object dependencies, and retirement condition.
 - At batch closeout, report which temporary checkouts are still needed and which can be archived or removed. Preserve unfinished work, recoverable Git history, needed ignored configuration, and useful evidence before cleanup; check running processes and dependent checkouts first.
 - Use the app's archive action for app-managed worktrees and Git worktree removal for manually managed worktrees. Preserve needed ignored files separately. Local deletion, branch deletion, pushes, and PR changes retain their existing authorization boundaries; do not treat a closed PR or archived chat as permission to discard local work.
+
+### Heavy jobs on a shared machine
+
+- Run full type checks, typed lint, full test suites and large builds through the heavy-job command that `~/.codex/local/account-notes.md` names for the machine, when there is one. It starts the job right away when there's room and otherwise waits for a running job to finish, so let it wait and don't start the job another way. A check of a few files doesn't need it.
+- When the session-start context says the machine is short on memory, stop the dev servers and Simulators you no longer need before starting new work, and reuse a dev server already running from your checkout when it fits the task.
 
 ### Exploration (default)
 

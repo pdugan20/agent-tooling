@@ -22,6 +22,16 @@ version when compatibility requires it.
 
 ### Added
 
+- Setup registers `global/hooks/memory_pressure_check.py` as a Codex `SessionStart` hook. When the machine's memory
+  guard reports swap above its alert threshold, the agent learns which heavy jobs are running and how to run its own
+  through the shared limit. The hook also lists dev servers already running from the session's checkout so the agent
+  can reuse one. Machines without the memory guard see nothing.
+- The working agreement says to run full type checks, typed lint, full test suites and large builds through the
+  machine's heavy-job command, which runs two at a time and one while memory is short.
+- The working agreement says to start each preview through the machine's preview command, stop it when its work is
+  done and mark any server that has to outlive a day with the machine's keep command. Dev servers left running by
+  finished chats held most of the memory when a 24 GB Mac ran out of swap on December 15. A machine-local scheduled
+  cleanup now stops servers that have run from a temporary checkout for more than a day.
 - Setup registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. When a managed MCP server last
   failed to start, the agent gets the error in its context instead of silently missing the server's tools.
 - MobileBuildMCP enables its `xcode-ide` workflow, so Xcode's own MCP tools (previews, documentation search, test
@@ -50,6 +60,12 @@ version when compatibility requires it.
   no catalog directory.
 
 ### Changed
+
+- Installed Patrick Skills v3.8.2 with Skills CLI 1.7.4. The fourteen managed Patrick skills move from v3.6.0, and
+  their snapshots no longer carry `evals/` folders, because v3.7.1 keeps evals in the source repository. Two skills
+  join the managed set. `compare-ui-pixels` checks exact pixel parity between UI screenshots. `hunt-bug-classes`
+  hunts a codebase for hidden bugs one kind at a time, from Charlie Cheever's list, and is selected while still a
+  pilot because Patrick asked for it. The other four pilot skills stay unselected.
 
 - Patrick Skills are installed from v3.6.0. `feature-delivery`'s staged rollout reference now covers when to
   propose a temporary release gate, gating at the entry point, stating what each change does with the gate off, and
