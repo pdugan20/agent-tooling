@@ -1,1 +1,0 @@
-"""Partner document ingestion."""

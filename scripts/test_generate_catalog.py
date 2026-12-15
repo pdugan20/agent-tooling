@@ -15,7 +15,7 @@ class CatalogGenerationTests(unittest.TestCase):
         catalog = generate_catalog.build_catalog()
         items = catalog["items"]
 
-        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 42)
+        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 44)
         self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 23)
         self.assertEqual(len({item["id"] for item in items}), len(items))
         self.assertEqual({item["availability"] for item in items}, {"Global"})
@@ -43,9 +43,11 @@ class CatalogGenerationTests(unittest.TestCase):
                 "audit-design-system-health",
                 "bootstrap-repository",
                 "code-native-ui-ideation",
+                "compare-ui-pixels",
                 "feature-delivery",
                 "feature-spike",
                 "generate-mintlify-reference",
+                "hunt-bug-classes",
                 "integrate-app-intents",
                 "review-mintlify-docs",
                 "run-remote-dev-server",
@@ -57,7 +59,7 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertTrue(
             all(
                 item["path"].startswith(".agents/skills/")
-                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.6.0/")
+                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.8.2/")
                 for item in items
                 if item["type"] == "skill" and item["name"] in managed
             )
