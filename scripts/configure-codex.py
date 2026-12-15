@@ -48,6 +48,9 @@ PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check
 # review-animations. See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
 MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
+# Adds memory pressure and this checkout's running dev servers to a session's context on machines
+# that run memory-guard. See global/hooks/memory_pressure_check.py.
+MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memory_pressure_check.py"
 MOTION_REVIEW_HOOK_MATCHER = (
     r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
     r"|apply_patch|functions\.apply_patch|Edit|Write)$"
@@ -383,6 +386,23 @@ def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
 
 
+def _render_memory_pressure_hook(hook_path: Path) -> str:
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    return (
+        "[[hooks.SessionStart]]\n"
+        'matcher = "startup|resume"\n\n'
+        "[[hooks.SessionStart.hooks]]\n"
+        'type = "command"\n'
+        f"command = {json.dumps(command)}\n"
+        "timeout = 5\n"
+        'statusMessage = "Checking memory pressure"\n'
+    )
+
+
+def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
+    return _upsert_hook(text, "SessionStart", hook_path, _render_memory_pressure_hook(hook_path))
+
+
 def update_config(
     text: str,
     home: Path,
@@ -393,6 +413,7 @@ def update_config(
     pr_link_hook: Path | None = None,
     motion_review_hook: Path | None = None,
     mcp_startup_hook: Path | None = None,
+    memory_pressure_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -412,6 +433,8 @@ def update_config(
         updated = _upsert_motion_review_hooks(updated, motion_review_hook)
     if mcp_startup_hook is not None:
         updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
+    if memory_pressure_hook is not None:
+        updated = _upsert_memory_pressure_hook(updated, memory_pressure_hook)
     return updated
 
 
@@ -442,6 +465,7 @@ def main() -> None:
         PR_LINK_HOOK,
         MOTION_REVIEW_HOOK,
         MCP_STARTUP_HOOK,
+        MEMORY_PRESSURE_HOOK,
     )
     if updated == original:
         return
