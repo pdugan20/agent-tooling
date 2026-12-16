@@ -158,7 +158,9 @@ def shell_touches_motion(command: str) -> bool:
         words: list[str] = []
         targets: list[str] = []
         for token in tokens:
-            if token == "<<":
+            if token == "<<<":
+                content.append(next(tokens, ""))
+            elif token == "<<":
                 delimiter = next(tokens, "").removeprefix("-")
                 for body in lines:
                     if body.lstrip("\t") == delimiter:

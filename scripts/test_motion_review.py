@@ -64,6 +64,8 @@ class TouchesMotionTests(unittest.TestCase):
     def test_only_motion_in_the_written_code_counts(self) -> None:
         for command in (
             "echo 'transition: all' >> notes.md",
+            "cat <<<'transition: opacity' >notes.md",
+            "tee notes.md <<<'transition: opacity' >/dev/null",
             "printf 'transition' | tee -a 'my notes.md' >/dev/null",
             "sed -i '' 's/transition/animation/' notes.md",
             "sed -i 's/transition/animation/' notes.md history.txt",
@@ -82,6 +84,8 @@ class TouchesMotionTests(unittest.TestCase):
             "printf '%s' '.button {\ntransition: opacity 150ms;\n}' >menu.css",
             "sed -i 's/transition: all/transition: none/' menu.css notes.md",
             "tee menu.css <<EOF\ntransition: all\nEOF",
+            "cat <<<'.menu { transition: opacity 150ms; }' >menu.css",
+            "tee menu.css <<<'transition: opacity' >/dev/null",
             "perl -pi -e 's/transition: all/transition: none/' menu.css",
             "printf 'transition: opacity' | tee -a menu.css >/dev/null",
             "sed -i '' 's/transition: all/transition: opacity/' menu.css",
