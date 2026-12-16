@@ -140,7 +140,7 @@ Use when Patrick says `ship`, `merge`, `release`, `PR`, `production`, or `harden
 - Add tests according to regression risk; test-first development is optional unless explicitly requested.
 - Check relevant accessibility, failure states, loading states, and platform behavior.
 - Run focused verification first, then the appropriate broader checks before claiming readiness.
-- Do not deploy, mutate production data, push, or open a PR without explicit authorization. In repositories Patrick owns, listed in `~/.codex/local/pr-links.md`, a request to make a change is that authorization: commit it, open the PR and merge it once its checks pass.
+- Do not deploy, mutate production data, push, or open a PR without explicit authorization. In repositories Patrick owns, listed in `~/.codex/local/pr-links.md`, a request to make a change is that authorization: commit it, open the PR and merge it once its checks pass. When the request limits the scope, for example to a local branch or a draft, stop there.
 - Repositories may create PR previews automatically, including for drafts. That CI
   behavior alone grants no authority for additional deployment, configuration, or data
   writes. When Patrick explicitly requests preview verification, the request covers the
