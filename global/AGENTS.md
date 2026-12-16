@@ -165,8 +165,8 @@ Load the motion skills at every stage of animation work. Choosing where motion b
 - Judge speed on a production build. A dev server spends extra time fetching and compiling before anything moves, so report the time from click to settled page in both builds.
 - A transition that starts, or an element that lands where it should, doesn't show that the motion feels right. Check durations, easing, and delays against the skills' standards, and tell Patrick what you couldn't judge from code.
 - Motion you copy or keep from existing code counts as motion you build. Review it the same way, and when it fails the review, tell Patrick before you reuse it. Code already in the product is not evidence that he approved its motion.
-- Show the review. A reply that reports motion work or asks Patrick to look at it includes the `review-animations` findings table and its decision, or in Claude asks Patrick to run it. Without either, say plainly that the motion hasn't been reviewed.
-- `global/hooks/motion_review.py` enforces the last two points. After an edit that changes motion it puts these standards in context, and it sends back a reply that skips the review once.
+- Show the review. A reply that reports motion work or asks Patrick to look at it includes the `review-animations` findings table and its decision, or in Claude asks Patrick to run it. If a required review is blocked, explain the blocker in the motion handoff. Keep unrelated replies free of motion disclaimers.
+- `global/hooks/motion_review.py` puts these standards in context after a motion edit and reminds you once if the reply omits the review. If it misclassifies an edit, leave the reply unchanged.
 
 This rule exists because a session loaded only the skills for choosing motion and building variants, then built page transitions with `ease-in` and durations over 300ms that Patrick found far too slow. The skills that would have blocked both were installed the whole time. A later session loaded every motion skill, then copied an existing menu's 260ms overshooting open from 60% scale into a new variant and showed it without a review. The review would have blocked all three.
 

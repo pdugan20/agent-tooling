@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The motion review hook now checks each edited file separately. Writing a Markdown tracker or mentioning a
+  transition in patch context no longer triggers a review. Unrelated replies no longer get a motion disclaimer.
 - The MCP session-start hook warns when a repository's `.codex/config.toml` switches a managed server on but
   Codex ignores it because the folder isn't trusted. Trust on a parent folder doesn't carry over, so the switch had
   been failing silently and the hook told agents to add a switch that was already there.
