@@ -107,12 +107,19 @@ def shell_tokens(line: str, lines: Iterator[str]) -> list[str]:
         lexer = shlex.shlex(line, posix=True, punctuation_chars=";&|<>")
         lexer.whitespace_split = True
         try:
-            return [*lexer, ";"]  # Flush the last command even without a separator.
-        except ValueError:
+            tokens = list(lexer)
+            # Blank lines and comments can appear between pipeline stages.
+            if tokens and tokens[-1] != "|":
+                tokens.append(";")
+            return tokens
+        except ValueError as error:
             continuation = next(lines, None)
             if continuation is None:
                 return []
-            line += "\n" + continuation
+            if str(error) == "No escaped character":
+                line = line[:-1] + continuation
+            else:
+                line += "\n" + continuation
 
 
 def editor_inputs(args: list[str]) -> tuple[list[str], list[str]]:
@@ -145,11 +152,11 @@ def editor_inputs(args: list[str]) -> tuple[list[str], list[str]]:
 def shell_touches_motion(command: str) -> bool:
     """Pair each common shell write with its own input. Never execute the command."""
     lines = iter(command.splitlines())
+    content: list[str] = []
     for line in lines:
         tokens = iter(shell_tokens(line, lines))
         words: list[str] = []
         targets: list[str] = []
-        content: list[str] = []
         for token in tokens:
             if token == "<<":
                 delimiter = next(tokens, "").removeprefix("-")

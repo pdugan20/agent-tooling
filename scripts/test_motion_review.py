@@ -91,6 +91,13 @@ class TouchesMotionTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertTrue(motion_review.touches_motion("Bash", {"command": command}))
 
+    def test_multiline_pipelines_keep_content_until_the_command_ends(self) -> None:
+        for separator in ("|\n", "|\n # comment\n\n", "| \\\n", "| cat |\n"):
+            for path, expected in (("menu.css", True), ("notes.md", False)):
+                command = f"printf 'transition: opacity' {separator} tee {path}\necho ok > app.ts"
+                with self.subTest(command=command):
+                    self.assertEqual(motion_review.shell_touches_motion(command), expected)
+
     def test_shell_argv_keeps_the_script_separate_from_the_interpreter(self) -> None:
         for path, expected in (("menu.css", True), ("notes.md", False)):
             args = ["/bin/zsh", "-lc", f"echo 'transition: all' >{path}"]
