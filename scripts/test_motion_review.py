@@ -96,6 +96,20 @@ class TouchesMotionTests(unittest.TestCase):
             args = ["/bin/zsh", "-lc", f"echo 'transition: all' >{path}"]
             self.assertEqual(motion_review.touches_motion("shell", {"command": args}), expected)
 
+    def test_in_place_edits_separate_all_expressions_from_targets(self) -> None:
+        for program in (
+            "sed -i -e 's/title/name/' -e 's/transition/animation/'",
+            "sed -i '' -e 's/title/name/' -e's/transition/animation/'",
+            "sed --in-place --expression='s/transition/animation/'",
+            "perl -pi -e 's/title/name/' -e 's/transition/animation/'",
+        ):
+            for target, expected in (("menu.css notes.md", True), ("notes.md", False)):
+                with self.subTest(program=program, target=target):
+                    command = {"cmd": f"{program} {target}"}
+                    self.assertEqual(
+                        motion_review.touches_motion("exec_command", command), expected
+                    )
+
     def test_patch_ignores_prose_and_unchanged_motion_context_per_file(self) -> None:
         patch = (
             "*** Begin Patch\n*** Add File: notes.md\n+transition: all\n"

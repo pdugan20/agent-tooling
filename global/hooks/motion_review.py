@@ -115,6 +115,35 @@ def shell_tokens(line: str, lines: Iterator[str]) -> list[str]:
             line += "\n" + continuation
 
 
+def in_place_edit(args: list[str]) -> tuple[list[str], list[str]]:
+    """Separate sed/perl scripts from the files they modify."""
+    scripts: list[str] = []
+    files: list[str] = []
+    in_place = False
+    remaining = iter(args)
+    for arg in remaining:
+        if arg == "--":
+            files.extend(remaining)
+            break
+        if arg in {"-e", "--expression"}:
+            scripts.append(next(remaining, ""))
+        elif arg.startswith("-e"):
+            scripts.append(arg[2:])
+        elif arg.startswith("--expression="):
+            scripts.append(arg.partition("=")[2])
+        elif arg == "--in-place" or arg.startswith("--in-place=") or re.match(r"^-[a-z]*i", arg):
+            in_place = True
+            if arg.endswith("ie"):
+                scripts.append(next(remaining, ""))
+        elif arg and not arg.startswith("-"):
+            files.append(arg)
+    if not in_place:
+        return [], []
+    if not scripts and files:
+        scripts.append(files.pop(0))
+    return scripts, files
+
+
 def shell_touches_motion(command: str) -> bool:
     """Pair each common shell write with its own input. Never execute the command."""
     lines = iter(command.splitlines())
@@ -140,16 +169,10 @@ def shell_touches_motion(command: str) -> bool:
                         return True
                 elif program == "tee":
                     targets.extend(arg for arg in args if not arg.startswith("-"))
-                elif program in {"sed", "perl"} and any(
-                    re.match(r"^-[a-z]*i", arg) for arg in args
-                ):
-                    # Common in-place invocations put the script before the file list.
-                    script = next(
-                        (i for i, arg in enumerate(args) if arg and not arg.startswith("-")),
-                        len(args) - 1,
-                    )
-                    targets.extend(args[script + 1 :])
-                    content.extend(args[: script + 1])
+                elif program in {"sed", "perl"}:
+                    scripts, files = in_place_edit(args)
+                    targets.extend(files)
+                    content.extend(scripts)
                 elif program in {"echo", "printf"}:
                     content.extend(arg.replace("\\n", "\n").replace("\\t", "\t") for arg in args)
                 if any(map(code_target, targets)) and any(map(MOTION_RE.search, content)):
