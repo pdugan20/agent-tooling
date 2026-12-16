@@ -102,11 +102,11 @@ in scope. Ordinary questions and small edits need no structured report.
 
 ### Heavy jobs on a shared machine
 
-- Before starting implementation or queueing even one change, check the
-  machine limits and active trials in `~/.codex/local/account-notes.md` when
-  present. Use one existing chat to collect decisions and order queue writes
-  across related work. This grants no new authority to delegate or publish.
-
+- On a shared machine, check its concurrency limits before starting
+  implementation. The tooling index in `~/.codex/local/account-notes.md`
+  points to them when there are any. Use one existing chat to collect
+  decisions and order queue writes across related work. This grants no new
+  authority to delegate or publish.
 - Run full type checks, typed lint, full test suites and large builds through the heavy-job command that `~/.codex/local/account-notes.md` names for the machine, when there is one. It starts the job right away when there's room and otherwise waits for a running job to finish, so let it wait and don't start the job another way. A check of a few files doesn't need it.
 - When the session-start context says the machine is short on memory, stop the dev servers and Simulators you no longer need before starting new work, and reuse a dev server already running from your checkout when it fits the task.
 
@@ -140,7 +140,7 @@ Use when Patrick says `ship`, `merge`, `release`, `PR`, `production`, or `harden
 - Add tests according to regression risk; test-first development is optional unless explicitly requested.
 - Check relevant accessibility, failure states, loading states, and platform behavior.
 - Run focused verification first, then the appropriate broader checks before claiming readiness.
-- Do not deploy, mutate production data, push, or open a PR without explicit authorization.
+- Do not deploy, mutate production data, push, or open a PR without explicit authorization. In repositories Patrick owns, listed in `~/.codex/local/pr-links.md`, a request to make a change is that authorization: commit it, open the PR and merge it once its checks pass.
 - Repositories may create PR previews automatically, including for drafts. That CI
   behavior alone grants no authority for additional deployment, configuration, or data
   writes. When Patrick explicitly requests preview verification, the request covers the
