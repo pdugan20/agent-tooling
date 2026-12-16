@@ -96,19 +96,28 @@ class TouchesMotionTests(unittest.TestCase):
             args = ["/bin/zsh", "-lc", f"echo 'transition: all' >{path}"]
             self.assertEqual(motion_review.touches_motion("shell", {"command": args}), expected)
 
-    def test_in_place_edits_separate_all_expressions_from_targets(self) -> None:
-        for program in (
-            "sed -i -e 's/title/name/' -e 's/transition/animation/'",
-            "sed -i '' -e 's/title/name/' -e's/transition/animation/'",
-            "sed --in-place --expression='s/transition/animation/'",
-            "perl -pi -e 's/title/name/' -e 's/transition/animation/'",
+    def test_editor_expressions_only_count_when_written_to_code(self) -> None:
+        for program, flag, script in (
+            ("sed", "-i", "'s/transition: all/transition: opacity 150ms/'"),
+            ("sed", "-i", "-e 's/title/name/' -e 's/transition/animation/'"),
+            ("sed", "-i ''", "-e 's/title/name/' -e's/transition/animation/'"),
+            ("sed", "--in-place", "--expression='s/transition/animation/'"),
+            ("perl", "-pi", "-e 's/title/name/' -e 's/transition/animation/'"),
         ):
-            for target, expected in (("menu.css notes.md", True), ("notes.md", False)):
-                with self.subTest(program=program, target=target):
-                    command = {"cmd": f"{program} {target}"}
-                    self.assertEqual(
-                        motion_review.touches_motion("exec_command", command), expected
-                    )
+            read = f"{program} {script} menu.css"
+            edit = f"{program} {flag} {script}"
+            for command, expected in (
+                (read, False),
+                (f"{read} >notes.md", False),
+                (f"{read} | tee notes.md", False),
+                (f"{read} >menu.tmp.css && mv menu.tmp.css menu.css", True),
+                (f"{read} | tee -a menu.css", True),
+                (f"{edit} menu.css notes.md", True),
+                (f"{edit} notes.md", False),
+            ):
+                with self.subTest(command=command):
+                    touched = motion_review.touches_motion("exec_command", {"cmd": command})
+                    self.assertEqual(touched, expected)
 
     def test_patch_ignores_prose_and_unchanged_motion_context_per_file(self) -> None:
         patch = (

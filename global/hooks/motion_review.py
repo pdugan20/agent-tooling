@@ -115,8 +115,8 @@ def shell_tokens(line: str, lines: Iterator[str]) -> list[str]:
             line += "\n" + continuation
 
 
-def in_place_edit(args: list[str]) -> tuple[list[str], list[str]]:
-    """Separate sed/perl scripts from the files they modify."""
+def editor_inputs(args: list[str]) -> tuple[list[str], list[str]]:
+    """Return scripts for the output stream and any files written in place."""
     scripts: list[str] = []
     files: list[str] = []
     in_place = False
@@ -137,11 +137,9 @@ def in_place_edit(args: list[str]) -> tuple[list[str], list[str]]:
                 scripts.append(next(remaining, ""))
         elif arg and not arg.startswith("-"):
             files.append(arg)
-    if not in_place:
-        return [], []
     if not scripts and files:
         scripts.append(files.pop(0))
-    return scripts, files
+    return scripts, files if in_place else []
 
 
 def shell_touches_motion(command: str) -> bool:
@@ -170,7 +168,7 @@ def shell_touches_motion(command: str) -> bool:
                 elif program == "tee":
                     targets.extend(arg for arg in args if not arg.startswith("-"))
                 elif program in {"sed", "perl"}:
-                    scripts, files = in_place_edit(args)
+                    scripts, files = editor_inputs(args)
                     targets.extend(files)
                     content.extend(scripts)
                 elif program in {"echo", "printf"}:
