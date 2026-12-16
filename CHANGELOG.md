@@ -63,6 +63,11 @@ version when compatibility requires it.
 
 ### Changed
 
+- The team repository's queue rule no longer asks for a merge-group simulation before every single pull request. Its
+  merge queue now compiles the backend and type checks the frontend on the combined code, so a single pull request
+  simulates only when the landing skill's coverage check says the queue doesn't build every file it changes. Batches
+  and pull requests that share a file or helper still simulate, and the merge commit is still checked after it lands
+  because the queue runs no tests.
 - Installed Patrick Skills v3.8.2 with Skills CLI 1.7.4. The fourteen managed Patrick skills move from v3.6.0, and
   their snapshots no longer carry `evals/` folders, because v3.7.1 keeps evals in the source repository. Two skills
   join the managed set. `compare-ui-pixels` checks exact pixel parity between UI screenshots. `hunt-bug-classes`
