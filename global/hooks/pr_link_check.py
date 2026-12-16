@@ -21,9 +21,10 @@ file only the bare-number check runs.
 
 Fenced code and inline code are exempt, so a copy-paste block of URLs passes.
 
-A bare number passes when the reply links that pull request anywhere. A GitHub
-link passes when the reply also has its linear.review link anywhere. A number
-written right after "issue" is treated as an issue reference and left alone.
+A bare number passes when the reply has a GitHub link to that pull request
+anywhere. A GitHub link passes when the reply also has its linear.review link
+anywhere. A number written right after "issue" is treated as an issue reference
+and left alone.
 """
 
 from __future__ import annotations
@@ -70,7 +71,7 @@ def find_problems(text: str, repos: set[str]) -> list[str]:
 
     github = {(repo.lower(), number) for repo, number in GITHUB_PR_RE.findall(body)}
     reviewed = {(repo.lower(), number) for repo, number in LINEAR_REVIEW_RE.findall(body)}
-    linked = {number for _, number in github | reviewed}
+    linked = {number for _, number in github}
 
     prose = URL_RE.sub(" ", MARKDOWN_LINK_RE.sub(" ", body))
     bare = sorted(

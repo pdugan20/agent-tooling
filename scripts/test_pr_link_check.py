@@ -55,6 +55,11 @@ class FindProblemsTests(unittest.TestCase):
         text = "See [#87](https://github.com/someone/tools/pull/87). After #87 lands, ship."
         self.assertEqual(pr_link_check.find_problems(text, REPOS), [])
 
+    def test_a_linear_review_link_alone_does_not_excuse_a_bare_number(self) -> None:
+        text = f"Review #1201: {LR.format(n=1201)}"
+        problems = pr_link_check.find_problems(text, REPOS)
+        self.assertEqual(problems, ["bare numbers with no link: #1201"])
+
     def test_issue_references_are_not_pull_requests(self) -> None:
         text = "The bug is tracked in issue #1201 and Issues #1202; no pull request exists yet."
         self.assertEqual(pr_link_check.find_problems(text, REPOS), [])
