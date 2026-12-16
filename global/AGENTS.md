@@ -102,6 +102,11 @@ in scope. Ordinary questions and small edits need no structured report.
 
 ### Heavy jobs on a shared machine
 
+- Before starting implementation or queueing even one change, check the
+  machine limits and active trials in `~/.codex/local/account-notes.md` when
+  present. Use one existing chat to collect decisions and order queue writes
+  across related work. This grants no new authority to delegate or publish.
+
 - Run full type checks, typed lint, full test suites and large builds through the heavy-job command that `~/.codex/local/account-notes.md` names for the machine, when there is one. It starts the job right away when there's room and otherwise waits for a running job to finish, so let it wait and don't start the job another way. A check of a few files doesn't need it.
 - When the session-start context says the machine is short on memory, stop the dev servers and Simulators you no longer need before starting new work, and reuse a dev server already running from your checkout when it fits the task.
 
@@ -236,6 +241,29 @@ completion claim.
 This rule exists because a theme pass raised a shared control-edge color to meet a contrast floor. Every button, pill and filter got a hard outline, worst in dark mode, and a teammate had to repair it.
 
 ## Errors in the area you change
+
+### Wait for the actual work
+
+- Read the result of each write or launch before waiting. For a generated
+  script, check its syntax first. On failure, diagnose it immediately. Keep
+  the process handle or remote run ID and wait on that specific job. A
+  timeout reading its status calls for another read of the same job. Check
+  what happened before retrying a write whose result is unclear.
+- Prefer completion notifications or the existing watcher. When polling is
+  necessary, check within a minute near a decision and back off during known
+  longer stages. Continue independent authorized work. Read CI and queue
+  state from the service itself.
+- For authorized handoffs, pass the scope, reviewed revision, original
+  approval and remaining action. Confirm receipt before giving up ownership.
+  Correct a rejected relay without asking Patrick for the same decision.
+  With Codex, prefer the Codex app MCP tools for chat reads. If unavailable,
+  use a working thread reader and check the live state before acting.
+- Report failures by impact first. Distinguish a local failure, a blocked
+  branch, a broken shared branch and a release failure. Say what is known,
+  who owns recovery, the next check and what Patrick needs to decide.
+  Raise a broken shared branch immediately, separately from routine updates.
+
+### Verification and review
 
 An error in the area you are changing is your bug until shown otherwise; find its cause instead of working around it by bumping versions or retrying.
 
