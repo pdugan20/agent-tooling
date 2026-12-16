@@ -56,6 +56,93 @@ class TouchesMotionTests(unittest.TestCase):
     def test_other_tools_are_ignored(self) -> None:
         self.assertFalse(motion_review.touches_motion("Read", {"file_path": "/repo/motion.css"}))
 
+    def test_detector_patterns_and_test_fixtures_are_not_ui_edits(self) -> None:
+        for path in (MODULE_PATH, Path(__file__)):
+            patch = MENU_PATCH.replace("components/Nav.tsx", str(path))
+            self.assertFalse(motion_review.touches_motion("apply_patch", patch))
+
+    def test_only_motion_in_the_written_code_counts(self) -> None:
+        for command in (
+            "echo 'transition: all' >> notes.md",
+            "cat <<<'transition: opacity' >notes.md",
+            "tee notes.md <<<'transition: opacity' >/dev/null",
+            "printf 'transition' | tee -a 'my notes.md' >/dev/null",
+            "sed -i '' 's/transition/animation/' notes.md",
+            "sed -i 's/transition/animation/' notes.md history.txt",
+            "printf '%s' 'release notes\ntransition: opacity' >notes.md",
+            "rg transition src && echo done > status.ts",
+            "cat > notes.md <<'END'\ntransition: all\nEND\ncat > app.ts <<EOF\nok\nEOF",
+            "rg transition > results.log",
+        ):
+            with self.subTest(command=command):
+                self.assertFalse(motion_review.touches_motion("exec_command", {"cmd": command}))
+
+    def test_motion_writes_with_quoted_paths_or_multiple_commands(self) -> None:
+        for command in (
+            'echo "transition: opacity 150ms" > "$dir/my menu.css"',
+            r'printf ".button {\ntransition: all;\n}" >menu.css',
+            "printf '%s' '.button {\ntransition: opacity 150ms;\n}' >menu.css",
+            "sed -i 's/transition: all/transition: none/' menu.css notes.md",
+            "tee menu.css <<EOF\ntransition: all\nEOF",
+            "cat <<<'.menu { transition: opacity 150ms; }' >menu.css",
+            "tee menu.css <<<'transition: opacity' >/dev/null",
+            "perl -pi -e 's/transition: all/transition: none/' menu.css",
+            "printf 'transition: opacity' | tee -a menu.css >/dev/null",
+            "sed -i '' 's/transition: all/transition: opacity/' menu.css",
+            "echo test > notes.md && cat <<'CSS' >menu.css\n@keyframes enter {}\nCSS",
+            "apply_patch <<'PATCH'\n" + MENU_PATCH + "\nPATCH",
+        ):
+            with self.subTest(command=command):
+                self.assertTrue(motion_review.touches_motion("Bash", {"command": command}))
+
+    def test_multiline_pipelines_keep_content_until_the_command_ends(self) -> None:
+        for separator in ("|\n", "|\n # comment\n\n", "| \\\n", "| cat |\n"):
+            for path, expected in (("menu.css", True), ("notes.md", False)):
+                command = f"printf 'transition: opacity' {separator} tee {path}\necho ok > app.ts"
+                with self.subTest(command=command):
+                    self.assertEqual(motion_review.shell_touches_motion(command), expected)
+
+    def test_shell_argv_keeps_the_script_separate_from_the_interpreter(self) -> None:
+        for path, expected in (("menu.css", True), ("notes.md", False)):
+            args = ["/bin/zsh", "-lc", f"echo 'transition: all' >{path}"]
+            self.assertEqual(motion_review.touches_motion("shell", {"command": args}), expected)
+
+    def test_editor_expressions_only_count_when_written_to_code(self) -> None:
+        for program, flag, script in (
+            ("sed", "-i", "'s/transition: all/transition: opacity 150ms/'"),
+            ("sed", "-i", "-e 's/title/name/' -e 's/transition/animation/'"),
+            ("sed", "-i ''", "-e 's/title/name/' -e's/transition/animation/'"),
+            ("sed", "--in-place", "--expression='s/transition/animation/'"),
+            ("perl", "-pi", "-e 's/title/name/' -e 's/transition/animation/'"),
+        ):
+            read = f"{program} {script} menu.css"
+            edit = f"{program} {flag} {script}"
+            for command, expected in (
+                (read, False),
+                (f"{read} >notes.md", False),
+                (f"{read} | tee notes.md", False),
+                (f"{read} >menu.tmp.css && mv menu.tmp.css menu.css", True),
+                (f"{read} | tee -a menu.css", True),
+                (f"{edit} menu.css notes.md", True),
+                (f"{edit} notes.md", False),
+            ):
+                with self.subTest(command=command):
+                    touched = motion_review.touches_motion("exec_command", {"cmd": command})
+                    self.assertEqual(touched, expected)
+
+    def test_patch_ignores_prose_and_unchanged_motion_context_per_file(self) -> None:
+        patch = (
+            "*** Begin Patch\n*** Add File: notes.md\n+transition: all\n"
+            "*** Update File: Nav.tsx\n@@\n transition: opacity\n+const title = 'Home'\n"
+            "*** End Patch"
+        )
+        self.assertFalse(motion_review.touches_motion("apply_patch", patch))
+        self.assertTrue(
+            motion_review.touches_motion(
+                "apply_patch", patch.replace(" transition: opacity", "-transition: opacity")
+            )
+        )
+
 
 class SessionTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -123,6 +210,33 @@ class SessionTests(unittest.TestCase):
 
     def test_session_without_motion_edits_is_never_stopped(self) -> None:
         self.assertEqual(self.stop("Done.")[0], 0)
+
+    def test_tracker_checkpoint_does_not_mark_the_session(self) -> None:
+        command = (
+            "cat >/tmp/TRACKER.md <<'CHECKPOINT'\n"
+            "| Menu | Check the transition and animation | Closed |\n"
+            "CHECKPOINT\nhead -12 /tmp/TRACKER.md"
+        )
+        result = self.run_hook(
+            {
+                "hook_event_name": "PostToolUse",
+                "session_id": "s1",
+                "tool_name": "exec_command",
+                "tool_input": {"cmd": command},
+            }
+        )
+        self.assertEqual(result, (0, "", ""))
+        self.assertFalse(motion_review.state_file("s1").exists())
+        self.assertEqual(self.stop("Batch complete."), (0, "", ""))
+
+    def test_reminder_does_not_demand_a_disclaimer_on_unrelated_replies(self) -> None:
+        self.edit()
+        code, _, reason = self.stop("The menu is ready.")
+        self.assertEqual(code, 2)
+        self.assertNotIn("Otherwise add", reason)
+        self.assertEqual(self.stop("Unrelated follow-up."), (0, "", ""))
+        self.edit()
+        self.assertEqual(self.stop("The menu changed.")[0], 2)
 
     def test_unreadable_input_never_fails_the_turn(self) -> None:
         with mock.patch("sys.stdin", io.StringIO("not json")):
