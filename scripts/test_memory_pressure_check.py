@@ -144,6 +144,75 @@ class MemoryPressureCheckTests(unittest.TestCase):
         self.assertIn("swap 20.1 GiB used", output["additionalContext"])
         self.assertIn("port 3463", output["additionalContext"])
 
+    def remind(self, session: str = "chat-1", minutes_later: int = 0) -> str | None:
+        return memory_pressure_check.mid_session_reminder(
+            self.state_path,
+            self.base / "sessions",
+            session,
+            NOW + dt.timedelta(minutes=minutes_later),
+        )
+
+    def test_mid_session_reminder_is_silent_without_an_alert(self) -> None:
+        self.write_state(servers=[self.server(self.repo, 3463)])
+        self.assertIsNone(self.remind())
+
+    def test_mid_session_reminder_tells_each_chat_once_then_repeats_later(self) -> None:
+        self.write_state(
+            alerting=True,
+            reasons=["swap 22.3 GiB used"],
+            last_alert_at="2026-12-17T11:33:40-08:00",
+        )
+
+        first = self.remind()
+        assert first is not None
+        self.assertIn("swap 22.3 GiB used", first)
+        self.assertIn("Start nothing new until it clears", first)
+        self.assertIn("tell them the machine is short on memory", first)
+        self.assertIsNone(self.remind(minutes_later=5))
+        self.assertIsNotNone(self.remind(session="chat-2", minutes_later=5))
+        self.assertIsNotNone(self.remind(minutes_later=memory_pressure_check.REMIND_MINUTES))
+
+    def test_mid_session_reminder_speaks_again_for_a_new_alert(self) -> None:
+        self.write_state(alerting=True, last_alert_at="2026-12-17T11:33:40-08:00")
+        self.assertIsNotNone(self.remind())
+        self.write_state(alerting=True, last_alert_at="2026-12-17T11:38:40-08:00")
+        self.assertIsNotNone(self.remind(minutes_later=1))
+
+    def test_main_reminds_after_shell_commands_only(self) -> None:
+        now = dt.datetime.now().astimezone()
+        self.state_path.write_text(
+            json.dumps(
+                {
+                    "checked_at": now.isoformat(timespec="seconds"),
+                    "alerting": True,
+                    "reasons": ["swap 21.0 GiB used"],
+                    "last_alert_at": now.isoformat(timespec="seconds"),
+                }
+            )
+        )
+        env = {
+            **os.environ,
+            "MEMORY_GUARD_STATE": str(self.state_path),
+            "MEMORY_GUARD_HOOK_SESSIONS": str(self.base / "sessions"),
+        }
+
+        def run(tool: str) -> str:
+            payload = {"hook_event_name": "PostToolUse", "session_id": "s1", "tool_name": tool}
+            return subprocess.run(
+                [sys.executable, str(MODULE_PATH)],
+                input=json.dumps(payload),
+                capture_output=True,
+                text=True,
+                env=env,
+                check=True,
+            ).stdout
+
+        self.assertEqual(run("apply_patch"), "")
+        output = json.loads(run("exec_command"))["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "PostToolUse")
+        self.assertIn("swap 21.0 GiB used", output["additionalContext"])
+        self.assertEqual(run("exec_command"), "")
+
     def test_main_is_silent_and_succeeds_on_bad_input(self) -> None:
         result = subprocess.run(
             [sys.executable, str(MODULE_PATH)],

@@ -8,6 +8,10 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The memory pressure hook now also runs after shell commands, so a chat that is already working learns about a
+  memory alert. It speaks once per alert in each chat and again every 15 minutes while the alert lasts. Before, the
+  hook spoke only when a chat started, and on December 17 an alert went unread for 30 minutes while one chat kept
+  adding load until the machine stopped responding.
 - The motion review hook now checks each edited file separately. Writing a Markdown tracker or mentioning a
   transition in patch context no longer triggers a review. Unrelated replies no longer get a motion disclaimer.
 - The MCP session-start hook warns when a repository's `.codex/config.toml` switches a managed server on but
