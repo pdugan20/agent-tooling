@@ -821,6 +821,36 @@
     {
       "availability": "Global",
       "brand": null,
+      "contentHash": "fe3eaec7d8ba629411015e73514b20e29c47def0a98d11a15a301bbb92e22fea",
+      "description": "Research a UI question before building \u2014 open the products, open-source components, and docs that solve it best, measure what they do (states, keyboard, motion, copy), and turn it into one recommendation with exact values for this project. Can deliver the result as a handoff prompt for another agent. Use when the user asks to research a component, pattern, flow, or interaction, asks \"how do the best apps do this?\", wants references, prior art, or inspiration before designing, or asks for UI research to hand off. Not for research unrelated to interfaces. For building several versions to compare use prototype; for naming an effect use animation-vocabulary.",
+      "displayName": "UI Research",
+      "featured": 28,
+      "id": "skill:ui-research",
+      "invocation": "Automatic",
+      "invocationByRuntime": {
+        "claude": "Automatic",
+        "codex": "Automatic"
+      },
+      "lockedRef": null,
+      "name": "ui-research",
+      "ownerAvatarUrl": "https://github.com/emilkowalski.png?size=96",
+      "path": ".agents/skills/ui-research/SKILL.md",
+      "repositoryUrl": "https://github.com/emilkowalski/skills",
+      "runtimes": [
+        "codex",
+        "claude"
+      ],
+      "skillsShUrl": "https://skills.sh/emilkowalski/skills/ui-research",
+      "source": "third-party",
+      "sourceLabel": "Emil Kowalski",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md",
+      "state": "Configured",
+      "type": "skill",
+      "version": "Git"
+    },
+    {
+      "availability": "Global",
+      "brand": null,
       "contentHash": "612f913bcb03f0787b103c848cd7664b676a9aaf31f25d3270cc69cf5caaab95",
       "description": "Audit and improve web accessibility following WCAG 2.2 guidelines. Use when asked to \"improve accessibility\", \"a11y audit\", \"WCAG compliance\", \"screen reader support\", \"keyboard navigation\", or \"make accessible\".",
       "displayName": "Accessibility",

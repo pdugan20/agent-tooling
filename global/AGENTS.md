@@ -123,6 +123,13 @@ Use for visual design, UI variants, motion tuning, prototypes, copy changes, and
 
 ## Code-native visual ideation
 
+- Use `ui-research` when Patrick asks for UI research, references or how other products solve an interaction.
+  Skip it for routine edits and variant requests unless he also asks for research. Keep research read-only.
+- Use Mobbin when its screens or flows would help. Verify behavior that screenshots can't show in the product,
+  source or documentation. Treat references as evidence only. Preserve required checks and approval boundaries
+  in research handoffs.
+- If research points to a comparison, recommend `code-native-ui-ideation` in place of upstream's `/prototype`.
+  Build variants only when requested.
 - Never invoke `product-design:index`, `product-design:ideate`, or use ImageGen unless Patrick explicitly requests image generation or image mockups.
 - When Patrick asks to brainstorm, explore, revise, or compare UI directions, use the `code-native-ui-ideation` skill and ideate directly in working code.
 - Build runnable variants in the existing project or a lightweight project-native workbench so they can be compared in the browser or relevant simulator.

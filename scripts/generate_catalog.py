@@ -72,6 +72,7 @@ SKILL_PRIORITY = {
     "break-ui": 25,
     "mobile-native": 26,
     "learn-taste": 27,
+    "ui-research": 28,
 }
 
 

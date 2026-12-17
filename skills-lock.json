@@ -269,6 +269,12 @@
       "skillPath": "skills/tune-mobile-client-performance/SKILL.md",
       "computedHash": "60338da832665436d6770873cf86af5620df87d676dde4e289adad84455fe9c7"
     },
+    "ui-research": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "computedHash": "fe3eaec7d8ba629411015e73514b20e29c47def0a98d11a15a301bbb92e22fea"
+    },
     "vercel-composition-patterns": {
       "source": "vercel-labs/agent-skills",
       "ref": "063bee94c3f4df8453406c830b0a7df0f2860278",

@@ -237,6 +237,7 @@ UPSTREAM_SKILLS = {
     "pick-ui-library": ("emilkowalski/skills", "skills/pick-ui-library/SKILL.md"),
     "remove-animations": ("emilkowalski/skills", "skills/remove-animations/SKILL.md"),
     "review-animations": ("emilkowalski/skills", "skills/review-animations/SKILL.md"),
+    "ui-research": ("emilkowalski/skills", "skills/ui-research/SKILL.md"),
     "stageshow": ("benjitaylor/skills", "stageshow/SKILL.md"),
     "swiftui-pro": ("twostraws/swiftui-agent-skill", "swiftui-pro/SKILL.md"),
     "ios-accessibility": (
