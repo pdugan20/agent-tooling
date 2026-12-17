@@ -215,6 +215,30 @@ class ConfigureCodexTests(unittest.TestCase):
         self.assertEqual(hooks[1]["matcher"], "startup|resume")
         self.assertEqual(hooks[1]["hooks"][0]["timeout"], 5)
 
+    def test_memory_pressure_hook_also_runs_after_shell_commands(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            motion = Path("/repo/global/hooks/motion_review.py")
+            old = Path("/old checkout/global/hooks/memory_pressure_check.py")
+            new = Path("/repo/global/hooks/memory_pressure_check.py")
+
+            first = configure_codex.update_config(
+                "", home, motion_review_hook=motion, memory_pressure_hook=old
+            )
+            moved = configure_codex.update_config(
+                first, home, motion_review_hook=motion, memory_pressure_hook=new
+            )
+            again = configure_codex.update_config(
+                moved, home, motion_review_hook=motion, memory_pressure_hook=new
+            )
+
+        hooks = tomllib.loads(again)["hooks"]["PostToolUse"]
+        commands = [hook["hooks"][0]["command"] for hook in hooks]
+        self.assertEqual(again, moved)
+        self.assertEqual(commands, [f"python3 {motion}", f"python3 {new}"])
+        self.assertEqual(hooks[1]["matcher"], configure_codex.PUSH_SCOPE_HOOK_MATCHER)
+        self.assertEqual(hooks[1]["hooks"][0]["timeout"], 5)
+
     def test_adds_pinned_managed_mcp_server_idempotently(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

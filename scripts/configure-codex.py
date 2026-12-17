@@ -49,7 +49,8 @@ PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
 MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
 # Adds memory pressure and this checkout's running dev servers to a session's context on machines
-# that run memory-guard. See global/hooks/memory_pressure_check.py.
+# that run memory-guard, and tells a running chat about a new alert after its shell commands.
+# See global/hooks/memory_pressure_check.py.
 MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memory_pressure_check.py"
 MOTION_REVIEW_HOOK_MATCHER = (
     r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
@@ -386,9 +387,9 @@ def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
 
 
-def _render_memory_pressure_hook(hook_path: Path) -> str:
+def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
     command = f"python3 {shlex.quote(str(hook_path))}"
-    return (
+    session_start = (
         "[[hooks.SessionStart]]\n"
         'matcher = "startup|resume"\n\n'
         "[[hooks.SessionStart.hooks]]\n"
@@ -397,10 +398,21 @@ def _render_memory_pressure_hook(hook_path: Path) -> str:
         "timeout = 5\n"
         'statusMessage = "Checking memory pressure"\n'
     )
+    post_tool_use = (
+        "[[hooks.PostToolUse]]\n"
+        f"matcher = {json.dumps(PUSH_SCOPE_HOOK_MATCHER)}\n\n"
+        "[[hooks.PostToolUse.hooks]]\n"
+        'type = "command"\n'
+        f"command = {json.dumps(command)}\n"
+        "timeout = 5\n"
+    )
+    return session_start, post_tool_use
 
 
 def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
-    return _upsert_hook(text, "SessionStart", hook_path, _render_memory_pressure_hook(hook_path))
+    session_start, post_tool_use = _render_memory_pressure_hooks(hook_path)
+    text = _upsert_hook(text, "SessionStart", hook_path, session_start)
+    return _upsert_hook(text, "PostToolUse", hook_path, post_tool_use)
 
 
 def update_config(
