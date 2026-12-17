@@ -136,6 +136,7 @@ Use for visual design, UI variants, motion tuning, prototypes, copy changes, and
 - Present UI variants through an in-place toggle or keyboard shortcut on the same preview surface; do not send separate demo URLs for each option.
 - Do not replace live code variants with generated images, static mockups, or a separate browser-based option picker.
 - Treat image generation as opt-in, never inferred from phrases such as “visual revs,” “standalone versions,” “brainstorm,” or “compare directions.”
+- Before showing Patrick a screen ported from an approved design, compare it with that design in every state he'll see, including hover, open menus and earlier turns or rows, and fix what differs. A screen he has to correct counts as unfinished.
 - Make previews, variants, fixtures, and in-progress screens look and read like the shipped product. Never put "preview", "local", "local only", "mock", "draft", "unsaved", "changes aren't saved", or "coming in a later pass" in screens, badges, banners, status text, notices, button labels, accessible names, or fixture data, even when edits live only in browser state. The one exception is a temporary toggle between versions under comparison, kept visually separate from the product UI. Report caveats such as "nothing is saved yet" to Patrick, never in the interface.
 - Never write an ellipsis ("…" or "...") in interface text: menu items, buttons, labels, links, headings, status and loading text, placeholders, toasts, or accessible names. Write "Move", "Add subordinate", "Exporting" and "Loading support relationships", not "Move…" or "Loading…". Remove any you find in text you touch.
 
@@ -258,6 +259,10 @@ This rule exists because a theme pass raised a shared control-edge color to meet
   the process handle or remote run ID and wait on that specific job. A
   timeout reading its status calls for another read of the same job. Check
   what happened before retrying a write whose result is unclear.
+- Start a long job, such as a model review, a build or a test suite, in a
+  session you can read again, never with `&` or `nohup` from a shell
+  that exits. Confirm it started before you wait on it. A job that dies
+  with its shell loses its result without saying so.
 - Prefer completion notifications or the existing watcher. When polling is
   necessary, check within a minute near a decision and back off during known
   longer stages. Continue independent authorized work. Read CI and queue
@@ -274,6 +279,8 @@ This rule exists because a theme pass raised a shared control-edge color to meet
 
 ### Verification and review
 
+Before telling Patrick how a platform or service behaves, or drafting a request for someone to change one of its settings, confirm the behavior from the live setting, its documentation or a harmless test, and say what you couldn't confirm. Read a screenshot or settings page in full before saying which setting blocks something. This rule exists because an agent advised removing a review rule on the belief that code owner files enforced the same review, then had Patrick ask an admin for a bypass that the merge queue ignores. A single queue attempt would have shown it.
+
 An error in the area you are changing is your bug until shown otherwise; find its cause instead of working around it by bumping versions or retrying.
 
 A pending check is not a pass: report merge and CI results per job with their final state, and say "still running" for anything not finished.
@@ -285,6 +292,8 @@ A subagent's report of success is a claim: read its diff and rerun its checks be
 A ready pull request is not an approved one: before recommending a merge or a merge order, check each pull request's review decision against the branch's required approvals. The author's own review comments don't count. Until a pull request has the approvals it needs, its next step is getting reviewed.
 
 Model review on a pull request, such as Codex, is capped. After two rounds on one kind of finding, change the approach instead of patching again, and after three rounds that found something, stop requesting reviews. Readiness doesn't need a clean result. Fix the accepted P0–P2 findings, then settle each one that's left yourself. Fix it, defer it to a tracked issue, or dismiss it with a reason, then reply on its thread and resolve it, and tell Patrick afterward what you decided. Bring a P0 finding to him before acting on it. A fail-open finding, where a check passes after a failure, always gets fixed. The rule lives here because skill rules can drop out of a session's context when it's compacted.
+
+Split a feature behind a flag into at most two pull requests: one for shared library components, then one for the product code that uses them. Fold review fixes into each one once, right before it lands, and restack once. A longer stack makes every fix rebuild every branch above it.
 
 Local model review before a change is posted gets one budget for the whole change, however many pull requests it's split into: one pass per pull request, with the total time stated before it starts. The passes can run at the same time; that is one review helper run more than once, which needs no orchestration workflow. Settle what it finds as above. A minor finding never starts another round or a rebuild of a stack, and more passes run only when Patrick asks for them. This rule exists because a six-pull-request stack ran about ten review passes one after another, each followed by a fix and a rebase of every branch, and took hours after its design was already approved.
 
