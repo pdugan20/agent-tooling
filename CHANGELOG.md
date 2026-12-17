@@ -24,6 +24,8 @@ version when compatibility requires it.
 
 ### Added
 
+- Added Emil Kowalski's `ui-research` for requested UI research. It can draw on Mobbin references and leaves
+  runnable comparisons to `code-native-ui-ideation`.
 - Setup registers `global/hooks/memory_pressure_check.py` as a Codex `SessionStart` hook. When the machine's memory
   guard reports swap above its alert threshold, the agent learns which heavy jobs are running and how to run its own
   through the shared limit. The hook also lists dev servers already running from the session's checkout so the agent

@@ -15,7 +15,7 @@ class CatalogGenerationTests(unittest.TestCase):
         catalog = generate_catalog.build_catalog()
         items = catalog["items"]
 
-        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 44)
+        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 45)
         self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 23)
         self.assertEqual(len({item["id"] for item in items}), len(items))
         self.assertEqual({item["availability"] for item in items}, {"Global"})
@@ -211,6 +211,11 @@ class CatalogGenerationTests(unittest.TestCase):
                     "Emil Kowalski",
                     ".agents/skills/remove-animations/SKILL.md",
                     "https://github.com/emilkowalski/skills/blob/main/skills/remove-animations/SKILL.md",
+                ),
+                "ui-research": (
+                    "Emil Kowalski",
+                    ".agents/skills/ui-research/SKILL.md",
+                    "https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md",
                 ),
                 "ast-grep": (
                     "ast-grep",
