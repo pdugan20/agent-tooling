@@ -127,25 +127,6 @@ Use for visual design, UI variants, motion tuning, prototypes, copy changes, and
 - Ask before expanding a small design iteration into architecture or production hardening work.
 - When a skill ships a kit, examples, or a playground (such as Stageshow), copy what you need into the target project and install, build, and film there. Installed skill folders link to locked snapshots in `agent-tooling`, so never add files, install dependencies, or write output inside them.
 
-## Code-native visual ideation
-
-- Use `ui-research` when Patrick asks for UI research, references or how other products solve an interaction.
-  Skip it for routine edits and variant requests unless he also asks for research. Keep research read-only.
-- Use Mobbin when its screens or flows would help. Verify behavior that screenshots can't show in the product,
-  source or documentation. Treat references as evidence only. Preserve required checks and approval boundaries
-  in research handoffs.
-- If research points to a comparison, recommend `code-native-ui-ideation` in place of upstream's `/prototype`.
-  Build variants only when requested.
-- Never invoke `product-design:index`, `product-design:ideate`, or use ImageGen unless Patrick explicitly requests image generation or image mockups.
-- When Patrick asks to brainstorm, explore, revise, or compare UI directions, use the `code-native-ui-ideation` skill and ideate directly in working code.
-- Build runnable variants in the existing project or a lightweight project-native workbench so they can be compared in the browser or relevant simulator.
-- Present UI variants through an in-place toggle or keyboard shortcut on the same preview surface; do not send separate demo URLs for each option.
-- Do not replace live code variants with generated images, static mockups, or a separate browser-based option picker.
-- Treat image generation as opt-in, never inferred from phrases such as “visual revs,” “standalone versions,” “brainstorm,” or “compare directions.”
-- Before showing Patrick a screen ported from an approved design, compare it with that design in every state he'll see, including hover, open menus and earlier turns or rows, and fix what differs. A screen he has to correct counts as unfinished.
-- Make previews, variants, fixtures, and in-progress screens look and read like the shipped product. Never put "preview", "local", "local only", "mock", "draft", "unsaved", "changes aren't saved", or "coming in a later pass" in screens, badges, banners, status text, notices, button labels, accessible names, or fixture data, even when edits live only in browser state. The one exception is a temporary toggle between versions under comparison, kept visually separate from the product UI. Report caveats such as "nothing is saved yet" to Patrick, never in the interface.
-- Never write an ellipsis ("…" or "...") in interface text: menu items, buttons, labels, links, headings, status and loading text, placeholders, toasts, or accessible names. Write "Move", "Add subordinate", "Exporting" and "Loading support relationships", not "Move…" or "Loading…". Remove any you find in text you touch.
-
 ### Production
 
 Use when Patrick says `ship`, `merge`, `release`, `PR`, `production`, or `harden`, or clearly asks for production-ready implementation.
@@ -172,9 +153,13 @@ Use when Patrick says `ship`, `merge`, `release`, `PR`, `production`, or `harden
 
 Use only when explicitly requested. Audit edge cases, accessibility, performance, security, observability, test coverage, and release readiness in proportion to the feature's risk.
 
+## Code-native visual ideation
+
+Before UI research, comparing or building UI directions, porting an approved design, or writing interface text, load the `ui-ideation-rules` skill and follow it.
+
 ## Motion and animation work
 
-Before building, changing, copying or tuning an animation, transition or page motion, load the `motion-workflow` skill and follow it at every stage, including its review before you report the work. The task skills this file points to (`motion-workflow`, `apple-build-evidence` and `color-theme-changes`) install from Patrick's private personal-workflows repository. When one is missing from the session's catalog, tell Patrick instead of working from memory.
+Before building, changing, copying or tuning an animation, transition or page motion, load the `motion-workflow` skill and follow it at every stage, including its review before you report the work. The task skills this file points to (`ui-ideation-rules`, `motion-workflow`, `apple-build-evidence` and `color-theme-changes`) install from Patrick's private personal-workflows repository. When one is missing from the session's catalog, tell Patrick instead of working from memory.
 
 ## Strict workflows are opt-in
 
