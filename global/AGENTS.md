@@ -174,20 +174,7 @@ Use only when explicitly requested. Audit edge cases, accessibility, performance
 
 ## Motion and animation work
 
-Load the motion skills at every stage of animation work. Choosing where motion belongs is only the first stage, and the skills that check timing and feel apply later.
-
-- Before building or changing an animation, transition, or page motion, load `animate`. Load `choreograph` too when more than one element moves at once.
-- When the motion plays during navigation, loading, or hydration, also load `animation-performance`.
-- Before reporting motion work as done or asking Patrick to look at it, run `review-animations` on the result and fix everything it blocks.
-- In Claude, `review-animations` is user-invocable only. Stop before reporting the motion and ask Patrick to run `/review-animations` on the change, then fix what it blocks. Don't substitute a review of your own.
-- Load them again when the task moves from choosing motion to building it or tuning it. A skill read at the start of a session doesn't cover work done hours later.
-- Judge speed on a production build. A dev server spends extra time fetching and compiling before anything moves, so report the time from click to settled page in both builds.
-- A transition that starts, or an element that lands where it should, doesn't show that the motion feels right. Check durations, easing, and delays against the skills' standards, and tell Patrick what you couldn't judge from code.
-- Motion you copy or keep from existing code counts as motion you build. Review it the same way, and when it fails the review, tell Patrick before you reuse it. Code already in the product is not evidence that he approved its motion.
-- Show the review. A reply that reports motion work or asks Patrick to look at it includes the `review-animations` findings table and its decision, or in Claude asks Patrick to run it. If a required review is blocked, explain the blocker in the motion handoff. Keep unrelated replies free of motion disclaimers.
-- `global/hooks/motion_review.py` puts these standards in context after a motion edit and reminds you once if the reply omits the review. If it misclassifies an edit, leave the reply unchanged.
-
-This rule exists because a session loaded only the skills for choosing motion and building variants, then built page transitions with `ease-in` and durations over 300ms that Patrick found far too slow. The skills that would have blocked both were installed the whole time. A later session loaded every motion skill, then copied an existing menu's 260ms overshooting open from 60% scale into a new variant and showed it without a review. The review would have blocked all three.
+Before building, changing, copying or tuning an animation, transition or page motion, load the `motion-workflow` skill and follow it at every stage, including its review before you report the work. The task skills this file points to (`motion-workflow`, `apple-build-evidence` and `color-theme-changes`) install from Patrick's private personal-workflows repository. When one is missing from the session's catalog, tell Patrick instead of working from memory.
 
 ## Strict workflows are opt-in
 
@@ -226,17 +213,7 @@ completion claim.
 
 ## Apple build, Simulator, and runtime evidence
 
-- Prefer the pinned MobileBuildMCP (formerly XcodeBuildMCP) capability for Apple project discovery, builds, tests, launches, semantic Simulator actions, captured runtime logs, and LLDB inspection when its tools are available. It is switched on per Apple project rather than globally: the repository's `.codex/config.toml` sets `[mcp_servers.mobilebuildmcp]` `enabled = true`, which Codex applies only when that repository's own folder is trusted. When an Apple repository still lacks that switch, the session-start hook says so; when the session needs Apple tooling, add and commit it, and tell Patrick the tools load in a new session.
-- Reach Xcode's own MCP tools through MobileBuildMCP's Xcode IDE bridge: `xcode_ide_list_tools` lists them and `xcode_ide_call_tool` calls one by name. They act through the running Xcode and the workspace it has open, so use them for work that needs the IDE: SwiftUI previews (`RenderPreview`), Apple documentation search, test plans and targeted tests, build settings and entitlements, string catalogs, and Organizer crash and field-performance data. Use MobileBuildMCP's own tools for headless builds and tests, Simulator UI automation, recordings, and logs, and run one build or test at a time across both. Codex can't register `xcrun mcpbridge` directly: Xcode 27.2 rejects Codex's `server/discover` handshake.
-- Keep automated Apple build artifacts bounded. Builds from temporary clones or worktrees must set a stable DerivedData location per canonical project; never allow each worktree path to create a new cache under Xcode's default global DerivedData directory.
-- Reuse one DerivedData location for serial automation. For concurrent builds, use a fixed, small pool keyed by worker slot and clean the slot when its task ends; do not create an unbounded cache keyed by task, thread, clone, or worktree ID.
-- After `session_show_defaults`, treat a missing or worktree-local `derivedDataPath` as incomplete MobileBuildMCP context. Set it with `session_set_defaults` to a bounded path under `~/DerivedData/<canonical-project>-slot-<n>` before building or testing; use the serial slot unless the task is explicitly running concurrent Apple builds.
-- For repository-supported `xcodebuild` fallbacks, pass the same bounded path with `-derivedDataPath`; do not rely on Xcode's implicit global cache location from a temporary checkout.
-- Since Xcode 27 the simulator app is Device Hub (`Xcode.app/Contents/Applications/DeviceHub.app`, bundle `com.apple.dt.Devices`); Simulator.app no longer ships, and its absence is not a broken install. Drive simulators yourself through MobileBuildMCP, computer use in Device Hub, or XCUITest, and record them with `xcrun simctl io <device> recordVideo`, which works while the Mac is locked. Never ask Patrick to reproduce or record something a simulator can show; when a skill says otherwise, follow this rule and fix the skill.
-- Use computer use for perceptual and visual judgment, Simulator chrome and permissions, coordinate-only or custom-rendered controls, and interactions whose accessibility tree is incomplete. Refresh semantic snapshots after navigation or layout changes; element references are screen-state scoped.
-- Use Instruments or `xctrace`, and physical-device or distribution evidence when the performance claim requires them. A successful build, semantic UI snapshot, Simulator stack, or aggregate FPS reading does not establish animation smoothness or device performance.
-- For a visual performance problem, use structured automation to reproduce and gather logs, computer use or recordings to judge the visible miss, and Instruments to attribute missed deadlines. Keep the scenario, build, cache, network, and device conditions equivalent across comparisons.
-- Fall back to repository-supported `xcodebuild`, `xcrun`, or `simctl` commands when MobileBuildMCP cannot represent the required surface; do not block ordinary Apple work on the integration. When MobileBuildMCP is switched on for the project but its tools are missing from your catalog, find out why before falling back. A session-start hook adds a warning when a managed MCP server last failed to start; otherwise check the Codex desktop logs (`~/Library/Logs/com.openai.codex`) for `server=mobilebuildmcp status=failed`, rerun agent-tooling's setup when they show a startup failure, and tell Patrick the cause, or that a fresh session is needed, rather than falling back silently.
+Before building, testing, launching, debugging or profiling an Apple project, load the `apple-build-evidence` skill and follow it.
 
 ## Firebase and Firestore safety
 
@@ -249,12 +226,7 @@ completion claim.
 
 ## Color and theme changes
 
-- Don't treat a contrast ratio as a requirement, and don't add contrast floors, gates or tests, unless Patrick asks for one in the current task. Change a color only for the reason the task names.
-- A shared color role or token reaches every surface that reads it. Before changing one, list its consumers. Before calling the change done, screenshot each kind of surface it reaches (controls, toolbars, menus, popovers, cards, tables) in light and dark, and compare against the design reference the project uses.
-- Refactors and migrations of color code keep every resolved value the same. Prove it with the repository's resolved-theme snapshot or computed styles, and put any intended visual change in its own pull request.
-- Leave values a teammate recently set alone unless the task names them.
-
-This rule exists because a theme pass raised a shared control-edge color to meet a contrast floor. Every button, pill and filter got a hard outline, worst in dark mode, and a teammate had to repair it.
+Before changing a color, color role, theme token or dark-mode value, including in a refactor or migration, load the `color-theme-changes` skill and follow it.
 
 ## Errors in the area you change
 

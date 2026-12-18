@@ -72,6 +72,10 @@ version when compatibility requires it.
 
 ### Changed
 
+- The motion, Apple build and color rules moved out of the shared `AGENTS.md` into the `motion-workflow`,
+  `apple-build-evidence` and `color-theme-changes` skills in the private personal-workflows repository. Their text
+  is unchanged. Each section now holds one line saying when to load its skill. The file drops from 46,886 to about
+  39,600 bytes, under ClaudeLint's 40,000-character limit. The Firebase rules stay because they're a safety boundary.
 - The team repository's queue rule no longer asks for a merge-group simulation before every single pull request. Its
   merge queue now compiles the backend and type checks the frontend on the combined code, so a single pull request
   simulates only when the landing skill's coverage check says the queue doesn't build every file it changes. Batches
