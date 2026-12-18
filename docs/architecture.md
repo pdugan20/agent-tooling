@@ -111,7 +111,7 @@ let the rewrite through. Codex skips the entry until it is reviewed and trusted 
 
 Setup also registers `global/hooks/motion_review.py` for both tools, as a `PostToolUse` hook on file edits and shell
 commands and as a `Stop` hook. After an edit that changes motion code (transitions, keyframes, easing, springs,
-transforms), it puts the motion standards and the `review-animations` requirement from `global/AGENTS.md` into the
+transforms), it puts the motion standards and the `review-animations` requirement from the `motion-workflow` skill into the
 agent's context. It checks changed lines per patch file and pairs common shell writes with their destinations.
 Markdown, JSON, YAML, TOML, plain text and log files are excluded. After a motion edit the hook sends back one reply
 if it omits `review-animations`. Unrelated replies need no disclaimer. The next motion edit arms the reminder again.

@@ -72,6 +72,12 @@ version when compatibility requires it.
 
 ### Changed
 
+- The UI ideation, motion, Apple build and color rules moved out of the shared `AGENTS.md` into the
+  `ui-ideation-rules`, `motion-workflow`, `apple-build-evidence` and `color-theme-changes` skills in the private
+  personal-workflows repository. Their text is unchanged. Each section now holds one line saying when to load its
+  skill, and the Production and Hardening modes sit under "Choose the lightest useful mode" again. The file drops from
+  46,886 to 37,169 bytes, under ClaudeLint's 40,000-character limit but still over Codex's 32 KiB. The Firebase rules
+  stay because they're a safety boundary.
 - The team repository's queue rule no longer asks for a merge-group simulation before every single pull request. Its
   merge queue now compiles the backend and type checks the frontend on the combined code, so a single pull request
   simulates only when the landing skill's coverage check says the queue doesn't build every file it changes. Batches

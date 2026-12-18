@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Hold motion edits to the review that global AGENTS.md requires.
+"""Hold motion edits to the review that the motion-workflow skill requires.
 
-The "Motion and animation work" rule says to load the motion skills before
-building or changing motion and to run review-animations before reporting it.
+Global AGENTS.md points motion work to the motion-workflow skill, which says to
+load the motion skills before building or changing motion and to run
+review-animations before reporting it.
 Agents read the skills early and then work from memory, or skip the review, so
 this hook acts at the two moments that matter.
 
@@ -54,7 +55,7 @@ PROSE_SUFFIXES = (".md", ".mdx", ".txt", ".json", ".yml", ".yaml", ".toml", ".lo
 DETECTOR_FILES = ("global/hooks/motion_review.py", "scripts/test_motion_review.py")
 
 FULL_CONTEXT = (
-    "This edit changes motion. Global AGENTS.md, Motion and animation work, applies now. Load"
+    "This edit changes motion. The motion-workflow skill applies now. Load"
     " the animate skill (choreograph too when several elements move together, "
     "animation-performance when it plays during navigation, loading or hydration) and apply "
     "it to this change. Motion you copy or keep from existing code counts as motion you "
