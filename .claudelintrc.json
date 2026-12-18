@@ -1,4 +1,12 @@
 {
   "extends": "claudelint:recommended",
-  "reportUnusedDisableDirectives": true
+  "reportUnusedDisableDirectives": true,
+  "overrides": [
+    {
+      "files": ["AGENTS.md", "global/AGENTS.md"],
+      "rules": {
+        "claude-md-file-reference-invalid": "off"
+      }
+    }
+  ]
 }
