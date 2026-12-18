@@ -72,8 +72,9 @@ version when compatibility requires it.
 
 ### Changed
 
-- `claude-code-lint` is upgraded from 0.13.0 to 0.15.0, which adds checks for Codex hooks and MCP servers in
-  `.codex/config.toml`. `npm run lint:claude` still checks the two `AGENTS.md` files and reports nothing new.
+- `claude-code-lint` is upgraded from 0.13.0 to 0.17.0, which adds checks for Codex hooks, inline hooks and MCP
+  servers in `.codex/config.toml`, scripts in a skill's `scripts/` folder, and cache fixes for added and
+  referenced files. `npm run lint:claude` still checks the two `AGENTS.md` files and reports nothing new.
 - The repository's root `AGENTS.md` is now its own short guide instead of a link to `global/AGENTS.md`. Codex
   loads the shared agreement as global instructions in every repository, so inside agent-tooling it loaded twice
   and cut off the second copy at its 32 KiB project budget. The root file keeps the Code Review Rules that Codex's
