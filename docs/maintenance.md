@@ -215,8 +215,8 @@ This is the exact `ci` status check used by GitHub Actions. It validates the can
 without inspecting authenticated runtime state. Continue to use `npm run setup:check` separately after applying the
 setup on a real machine.
 
-Run `npm run lint:claude` explicitly for the shared instructions in `global/AGENTS.md`, which ClaudeLint checks as
-the repository's `AGENTS.md`. It does not validate skill snapshots, because `.claudelintignore` excludes
+Run `npm run lint:claude` explicitly for the repository's `AGENTS.md` and the shared instructions in
+`global/AGENTS.md`. It does not validate skill snapshots, because `.claudelintignore` excludes
 `.agents/skills` and `.claude/skills`. Patrick-owned skills are validated in Skills before release, and the snapshot
 hash check confirms every locked snapshot is unmodified. Do not reformat or patch upstream snapshots locally.
 Repository policy separately checks lock provenance, compatibility links, and desired plugin state.

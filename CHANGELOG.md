@@ -72,6 +72,11 @@ version when compatibility requires it.
 
 ### Changed
 
+- The repository's root `AGENTS.md` is now its own short guide instead of a link to `global/AGENTS.md`. Codex
+  loads the shared agreement as global instructions in every repository, so inside agent-tooling it loaded twice
+  and cut off the second copy at its 32 KiB project budget. The root file keeps the Code Review Rules that Codex's
+  GitHub reviewer reads. The shared agreement stays at 37,169 bytes: the sections still in it apply to every task,
+  so they stay in `AGENTS.md`.
 - The UI ideation, motion, Apple build and color rules moved out of the shared `AGENTS.md` into the
   `ui-ideation-rules`, `motion-workflow`, `apple-build-evidence` and `color-theme-changes` skills in the private
   personal-workflows repository. Their text is unchanged. Each section now holds one line saying when to load its
