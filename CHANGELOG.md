@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- `npm run lint:claude` checks the shared instructions again. ClaudeLint 0.10.0 found no files in this repository and
+  reported success, and 0.13.0 checks `AGENTS.md`. File references in it are no longer checked, since they name
+  paths in other repositories.
 - The memory pressure hook now also runs after shell commands, so a chat that is already working learns about a
   memory alert. It speaks once per alert in each chat and again every 15 minutes while the alert lasts. Before, the
   hook spoke only when a chat started, and on December 17 an alert went unread for 30 minutes while one chat kept
