@@ -72,7 +72,7 @@ version when compatibility requires it.
 
 ### Changed
 
-- `claude-code-lint` is upgraded from 0.13.0 to 0.17.0, which adds checks for Codex hooks, inline hooks and MCP
+- `claude-code-lint` is upgraded from 0.13.0 to 0.18.0, which adds checks for Codex hooks, inline hooks and MCP
   servers in `.codex/config.toml`, scripts in a skill's `scripts/` folder, and cache fixes for added and
   referenced files. `npm run lint:claude` still checks the two `AGENTS.md` files and reports nothing new.
 - The repository's root `AGENTS.md` is now its own short guide instead of a link to `global/AGENTS.md`. Codex
