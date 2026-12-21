@@ -51,10 +51,14 @@ MOTION_RE = re.compile(
 PATCH_FILE_RE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", re.MULTILINE)
 # A static image export sets its resolution with `scale`, as in
 # `.render({ format: "png", scale: 2 })`. Only that numeric option is set aside, so other
-# motion on the same line still counts.
-RENDER_OPTIONS_RE = re.compile(r"\.render\(\s*\{[^{}]*\}")
-PNG_FORMAT_RE = re.compile(r"""(?<![\w$])(["']?)format\1\s*:\s*(["'])png\2""")
-NUMERIC_SCALE_RE = re.compile(r"(?<![\w$])scale\s*:\s*(?:\d+(?:\.\d*)?|\.\d+)(?=\s*[,}])")
+# motion on the same line still counts. Options split across lines or holding a comment
+# are left as they are.
+RENDER_OPTIONS_RE = re.compile(r"\.render\(\s*\{[^{}]*\}\s*\)")
+COMMENT_RE = re.compile(r"/[*/]|\*/")
+PNG_FORMAT_RE = re.compile(r"""[{,]\s*(["']?)format\1\s*:\s*(["'])png\2\s*[,}]""")
+NUMERIC_SCALE_RE = re.compile(
+    r"([{,]\s*)scale\s*:\s*(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?=\s*[,}])"
+)
 # Files that describe motion without running it.
 PROSE_SUFFIXES = (".md", ".mdx", ".txt", ".json", ".yml", ".yaml", ".toml", ".log")
 # The detector and its regression fixtures contain literal UI examples.
@@ -100,7 +104,9 @@ def code_target(path: str) -> bool:
 def without_png_export_scale(line: str) -> str:
     def mask(options: re.Match[str]) -> str:
         text = options[0]
-        return NUMERIC_SCALE_RE.sub("", text) if PNG_FORMAT_RE.search(text) else text
+        if COMMENT_RE.search(text) or not PNG_FORMAT_RE.search(text):
+            return text
+        return NUMERIC_SCALE_RE.sub(r"\1", text)
 
     return RENDER_OPTIONS_RE.sub(mask, line)
 

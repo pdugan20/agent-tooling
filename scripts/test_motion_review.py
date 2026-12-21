@@ -159,6 +159,7 @@ class TouchesMotionTests(unittest.TestCase):
         for line in (
             "await sheet.render({ format: 'png', scale: 3 })",
             'await sheet.render({ "format": "png", scale: .5, range })',
+            'await sheet.render({ scale: 2e0, format: "png" })',
         ):
             with self.subTest(line=line):
                 patch = added_line_patch("capture.ts", line)
@@ -175,6 +176,10 @@ class TouchesMotionTests(unittest.TestCase):
                 "build.mjs",
                 'const shot = sheet.render({ format: "png", scale: 2 }), pop = { scale: 0.9 };',
             ),
+            ("Card.jsx", "menu.render({ label: 'format: \"png\"', scale: 0.96 })"),
+            ("Card.jsx", 'menu.render({ format: "png" + suffix, scale: 0.96 })'),
+            ("Card.jsx", 'applyFrame({ /* .render({ format: "png", */ scale: 0.96 })'),
+            ("Card.jsx", 'menu.render({ format: "png", scale: 0.96 }, onFrame)'),
         ):
             with self.subTest(path=path, line=line):
                 patch = added_line_patch(path, line)
