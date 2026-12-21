@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Bootstrap finds Apple's bundled skills anywhere in the Xcode app. Xcode 27.3 moved `xctrace` to another framework,
+  so it was no longer linked and the setup check still passed. The check now fails when the installed Xcode doesn't
+  ship a selected skill (PAT-463).
 - The motion review hook no longer starts a review when a patch only changes a PNG export's `scale` inside a
   `.render({...})` call with `format: "png"`. Other motion on the same line still counts (PAT-458).
 - **This Mac** keeps the last complete skill and plugin inventory when a refresh stalls or returns

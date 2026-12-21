@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 """Link selected Apple skills bundled with Xcode into a user skill folder.
 
-Xcode stores each skill as `<name>.idechatprompttemplate` with its references beside it as
-`<name>-ref-<reference>.md.packaged`. This script copies each selected skill into an ordinary skill
-folder under ~/.agents/xcode-skills and links that folder into the target skill folder. The files
-are copies because Codex skips a skill whose SKILL.md is a symlink. Each folder records where its
-files came from in .xcode-source.json, so the check and the skill ownership audit can tell when an
-Xcode update has changed them and bootstrap needs to run again.
+Xcode ships skills in several frameworks inside its app bundle, and an update can move one, so this
+script searches the whole bundle except the developer directory. It reads both layouts Xcode uses.
+Most skills are stored as `<name>.idechatprompttemplate` with their references beside them as
+`<name>-ref-<reference>.md.packaged`. Others are folders named `Skills/<name>` that hold
+`SKILL.md.packaged` and its references.
+
+This script copies each selected skill into an ordinary skill folder under ~/.agents/xcode-skills
+and links that folder into the target skill folder. The files are copies because Codex skips a skill
+whose SKILL.md is a symlink. Each folder records where its files came from in .xcode-source.json, so
+the check and the skill ownership audit can tell when an Xcode update has changed them and bootstrap
+needs to run again.
 
 A name ending in "-*" selects the newest numbered release, so "swiftui-whats-new-*" moves from
 swiftui-whats-new-27 to swiftui-whats-new-28 when Xcode ships it.
 
-Without Xcode it prints a notice and changes nothing.
+Without Xcode it prints a notice and changes nothing. A selected skill the installed Xcode doesn't
+ship is a warning when linking and a failure with --check.
 """
 
 from __future__ import annotations
@@ -23,12 +29,15 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Collection
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/xcode-skills.json"
 MANIFEST = ".xcode-source.json"
 TEMPLATE_SUFFIX = ".idechatprompttemplate"
+PACKAGED_SUFFIX = ".packaged"
+SKILL_FILES = {"SKILL.md", "SKILL.md" + PACKAGED_SUFFIX}
 REFERENCE_RE = re.compile(r"references/([A-Za-z0-9_.-]+\.md)")
 
 
@@ -47,11 +56,34 @@ def xcode_app() -> Path | None:
     return app if app.suffix == ".app" and app.is_dir() else None
 
 
-def resolve_names(patterns: list[str], resources: Path) -> list[str]:
-    available = {
-        path.name.removesuffix(TEMPLATE_SUFFIX) for path in resources.glob("*" + TEMPLATE_SUFFIX)
-    }
+def find_skills(app: Path) -> dict[str, Path]:
+    """The main file of every skill in the Xcode bundle, by skill name.
+
+    Contents/Developer holds SDKs and file templates, including a sample skill, so it is skipped.
+    Framework symlinks such as Versions/Current are not followed. If two frameworks ship the same
+    skill, the first path in sorted order wins, so linking and checking always agree.
+    """
+    contents = app / "Contents"
+    found = []
+    for directory, folders, files in os.walk(contents):
+        here = Path(directory)
+        if here == contents and "Developer" in folders:
+            folders.remove("Developer")
+        for file in files:
+            if file.endswith(TEMPLATE_SUFFIX):
+                found.append((here / file, file.removesuffix(TEMPLATE_SUFFIX)))
+            elif file in SKILL_FILES and here.parent.name == "Skills":
+                found.append((here / file, here.name))
+    skills: dict[str, Path] = {}
+    for path, name in sorted(found):
+        skills.setdefault(name, path)
+    return skills
+
+
+def resolve_names(patterns: list[str], available: Collection[str]) -> tuple[list[str], list[str]]:
+    """Split the selected patterns into the skills to link and the patterns Xcode doesn't ship."""
     names = []
+    missing = []
     for pattern in patterns:
         if pattern.endswith("-*"):
             prefix = pattern[:-1]
@@ -60,20 +92,30 @@ def resolve_names(patterns: list[str], resources: Path) -> list[str]:
             ]
             if releases:
                 names.append(max(releases, key=lambda name: int(name[len(prefix) :])))
+            else:
+                missing.append(pattern)
         elif pattern in available:
             names.append(pattern)
-    return sorted(names)
+        else:
+            missing.append(pattern)
+    return sorted(names), missing
 
 
-def skill_files(name: str, resources: Path) -> dict[str, Path]:
+def skill_files(name: str, template: Path) -> dict[str, Path]:
     """Map each file of the skill folder to its file in Xcode."""
-    template = resources / (name + TEMPLATE_SUFFIX)
     files = {"SKILL.md": template}
-    prefix = f"{name}-ref-"
-    for reference in sorted(resources.glob(f"{prefix}*.md.packaged")):
-        files["references/" + reference.name[len(prefix) :].removesuffix(".packaged")] = reference
-    for script in sorted(resources.glob(f"{name}-script-*")):
-        files["scripts/" + script.name[len(f"{name}-script-") :]] = script
+    if template.name in SKILL_FILES:
+        for path in sorted(template.parent.rglob("*")):
+            if path.is_file() and path != template:
+                relative = path.relative_to(template.parent).as_posix()
+                files[relative.removesuffix(PACKAGED_SUFFIX)] = path
+    else:
+        prefix = f"{name}-ref-"
+        for reference in sorted(template.parent.glob(f"{prefix}*.md{PACKAGED_SUFFIX}")):
+            relative = reference.name[len(prefix) :].removesuffix(PACKAGED_SUFFIX)
+            files["references/" + relative] = reference
+        for script in sorted(template.parent.glob(f"{name}-script-*")):
+            files["scripts/" + script.name[len(f"{name}-script-") :]] = script
     missing = sorted(
         set("references/" + item for item in REFERENCE_RE.findall(template.read_text()))
         - set(files)
@@ -158,8 +200,8 @@ def main() -> int:
     if app is None:
         print("NOTICE Xcode isn't installed, so no Xcode skills were linked.")
         return 0
-    resources = app / config["resources"]
-    names = resolve_names(config["skills"], resources)
+    available = find_skills(app)
+    names, missing = resolve_names(config["skills"], available)
     ours = links_into(args.target, args.cache)
     problems = []
 
@@ -167,7 +209,7 @@ def main() -> int:
         for name in names:
             folder = args.cache / name
             expected = {
-                relative: str(path) for relative, path in skill_files(name, resources).items()
+                relative: str(path) for relative, path in skill_files(name, available[name]).items()
             }
             try:
                 recorded = json.loads((folder / MANIFEST).read_text())["files"]
@@ -181,16 +223,18 @@ def main() -> int:
                 print(f"PASS Xcode skill {name}")
             else:
                 problems.append(f"FAIL Xcode skill {name} is missing or stale; rerun bootstrap")
+        for pattern in missing:
+            problems.append(f"FAIL Xcode skill {pattern} is selected but {app} doesn't ship it")
         for name in sorted(set(ours) - set(names)):
             problems.append(
-                f"FAIL {args.target / name} links an Xcode skill that is no longer selected"
+                f"FAIL {args.target / name} links an Xcode skill that isn't selected or shipped"
             )
         for problem in problems:
             print(problem)
         return 1 if problems else 0
 
     for name in names:
-        build_folder(args.cache / name, skill_files(name, resources))
+        build_folder(args.cache / name, skill_files(name, available[name]))
         link = args.target / name
         if link.is_symlink() and Path(os.readlink(link)) == args.cache / name:
             continue
@@ -206,6 +250,10 @@ def main() -> int:
     # A newer Xcode can replace a numbered release, so retire links this script made for it.
     for name in sorted(set(ours) - set(names)):
         (args.target / name).unlink()
+    for pattern in missing:
+        print(
+            f"WARNING Xcode skill {pattern} is selected but {app} doesn't ship it", file=sys.stderr
+        )
     print(f"Linked {len(names)} Xcode skills from {app.name}: {', '.join(names)}.")
     return 0
 
