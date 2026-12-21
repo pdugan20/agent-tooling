@@ -321,13 +321,13 @@
     {
       "id": "xctrace",
       "maintainer": "Apple, bundled with Xcode",
-      "sourcePath": "Xcode.app/Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources/xctrace.idechatprompttemplate",
+      "sourcePath": "Xcode.app/Contents/PlugIns/IDEPerformanceToolsSkill.framework/Versions/A/Resources/xctrace.idechatprompttemplate",
       "status": "linked-from-xcode",
       "recommendedScope": "apple-performance-work",
       "decision": "Linked from the installed Xcode by scripts/link_xcode_skills.py on 2026-11-28. Its files stay in Xcode and update with it. xctrace CLI and hang triage. Pairs with tune-mobile-client-performance.",
       "comparison": {
-        "checkedOn": "2026-11-28",
-        "evidence": "Xcode 27.2 (27B52)"
+        "checkedOn": "2026-12-21",
+        "evidence": "Xcode 27.3 (27C47)"
       }
     }
   ]

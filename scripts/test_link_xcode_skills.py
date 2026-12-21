@@ -8,9 +8,19 @@ import unittest
 from pathlib import Path
 
 from check_skill_ownership import audit
-from link_xcode_skills import CONFIG, resolve_names, skill_files
+from link_xcode_skills import find_skills, resolve_names, skill_files
 
 SCRIPT = Path(__file__).with_name("link_xcode_skills.py")
+CHAT = "Contents/PlugIns/IDEIntelligenceChat.framework/Versions/A/Resources"
+PERFORMANCE = "Contents/PlugIns/IDEPerformanceToolsSkill.framework/Versions/A/Resources"
+STRINGS = "Contents/PlugIns/IDEXCStringsSupport.framework/Versions/A/Resources"
+SELECTED = [
+    "app-intents-specialist",
+    "app-intents-whats-new-27",
+    "app-resizability",
+    "swiftui-whats-new-27",
+    "xctrace",
+]
 
 
 class XcodeSkillTests(unittest.TestCase):
@@ -19,20 +29,31 @@ class XcodeSkillTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.base = Path(temporary.name)
         self.app = self.base / "Xcode.app"
-        self.resources = self.app / json.loads(CONFIG.read_text())["resources"]
+        self.resources = self.app / CHAT
         self.resources.mkdir(parents=True)
         self.target = self.base / "skills"
         self.cache = self.base / "cache"
-        self.ship("xctrace", ["overview"])
-        self.ship("swiftui-whats-new-27", ["toolbar"])
+        for name in SELECTED:
+            self.ship(name, ["overview" if name == "xctrace" else "toolbar"])
         self.ship("swiftui-specialist", ["structure"])
 
-    def ship(self, name, references):
+    def ship(self, name, references, resources=None):
+        resources = resources or self.resources
         listed = "\n".join(f"- references/{item}.md" for item in references)
         template = f"---\nname: {name}\ndescription: Example\n---\n\n{listed}\n"
-        (self.resources / f"{name}.idechatprompttemplate").write_text(template)
+        (resources / f"{name}.idechatprompttemplate").write_text(template)
         for item in references:
-            (self.resources / f"{name}-ref-{item}.md.packaged").write_text(f"# {item}\n")
+            (resources / f"{name}-ref-{item}.md.packaged").write_text(f"# {item}\n")
+
+    def move_xctrace(self):
+        """Move xctrace to the framework Xcode 27.3 ships it in."""
+        moved = self.app / PERFORMANCE
+        moved.mkdir(parents=True)
+        for path in self.resources.glob("xctrace*"):
+            path.rename(moved / path.name)
+        # Real frameworks also expose the same files through symlinks.
+        (moved.parent.parent / "Current").symlink_to("A")
+        return moved
 
     def link(self, *args, app=None):
         env = {**os.environ, "AGENT_TOOLING_XCODE_APP": str(app or self.app)}
@@ -45,8 +66,64 @@ class XcodeSkillTests(unittest.TestCase):
         self.ship("swiftui-whats-new-28", ["toolbar"])
         patterns = ["swiftui-whats-new-*", "xctrace", "not-shipped"]
         self.assertEqual(
-            resolve_names(patterns, self.resources), ["swiftui-whats-new-28", "xctrace"]
+            resolve_names(patterns, find_skills(self.app)),
+            (["swiftui-whats-new-28", "xctrace"], ["not-shipped"]),
         )
+
+    def test_finds_a_skill_xcode_moved_to_another_framework(self):
+        self.link()
+        moved = self.move_xctrace()
+        (moved / "xctrace-ref-overview.md.packaged").write_text("# overview 27.3\n")
+        self.assertEqual(self.link("--check").returncode, 1)
+        result = self.link()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            (self.target / "xctrace/references/overview.md").read_text(), "# overview 27.3\n"
+        )
+        manifest = json.loads((self.cache / "xctrace/.xcode-source.json").read_text())
+        self.assertEqual(
+            manifest["files"]["SKILL.md"], str(moved / "xctrace.idechatprompttemplate")
+        )
+        self.assertEqual(self.link("--check").returncode, 0)
+
+    def test_check_fails_when_xcode_does_not_ship_a_selected_skill(self):
+        for path in self.resources.glob("xctrace*"):
+            path.unlink()
+        result = self.link()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("WARNING Xcode skill xctrace is selected", result.stderr)
+        self.assertTrue((self.target / "app-resizability/SKILL.md").is_file())
+        result = self.link("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL Xcode skill xctrace is selected", result.stdout)
+
+    def test_check_fails_when_no_numbered_release_ships(self):
+        for path in self.resources.glob("swiftui-whats-new-*"):
+            path.unlink()
+        self.link()
+        result = self.link("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL Xcode skill swiftui-whats-new-* is selected", result.stdout)
+
+    def test_reads_skills_shipped_as_folders(self):
+        folder = self.app / STRINGS / "Skills/translation"
+        (folder / "references").mkdir(parents=True)
+        (folder / "SKILL.md.packaged").write_text("Read references/plurals.md.\n")
+        (folder / "references/plurals.md.packaged").write_text("# plurals\n")
+        template = find_skills(self.app)["translation"]
+        self.assertEqual(
+            skill_files("translation", template),
+            {
+                "SKILL.md": folder / "SKILL.md.packaged",
+                "references/plurals.md": folder / "references/plurals.md.packaged",
+            },
+        )
+
+    def test_ignores_sample_skills_in_the_developer_directory(self):
+        sample = self.app / "Contents/Developer/Templates/Skills/sample-skill"
+        sample.mkdir(parents=True)
+        (sample / "SKILL.md").write_text("sample")
+        self.assertNotIn("sample-skill", find_skills(self.app))
 
     def test_folder_copies_every_file_from_xcode(self):
         result = self.link()
@@ -111,7 +188,7 @@ class XcodeSkillTests(unittest.TestCase):
     def test_reference_xcode_does_not_ship_is_an_error(self):
         (self.resources / "xctrace-ref-overview.md.packaged").unlink()
         with self.assertRaisesRegex(ValueError, "references/overview.md"):
-            skill_files("xctrace", self.resources)
+            skill_files("xctrace", self.resources / "xctrace.idechatprompttemplate")
 
     def test_doctor_accepts_xcode_copies_and_rejects_other_sources(self):
         self.link()

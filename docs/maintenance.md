@@ -137,7 +137,8 @@ to do that work in the target project instead, because the installed folder link
 The Apple skills copied from Xcode aren't part of these updates. They change when Xcode updates. After installing a
 new Xcode, run `npm run bootstrap` to refresh the copies and pick up a newly
 numbered release, and review [`config/xcode-skills.json`](../config/xcode-skills.json) against the skills the new
-Xcode ships.
+Xcode ships. The current list needs Xcode 27.2 or later. If the setup check says Xcode doesn't ship a selected skill,
+update Xcode when it's older than that. Otherwise look for a new name and update the list, or remove the skill from it.
 
 When that list changes, check routing in fresh Codex sessions. For each request below, ask `codex exec` to name the
 skills it would load without using tools, and compare the answer with the expected skills. On November 28, 2026 every

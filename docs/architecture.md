@@ -63,11 +63,13 @@ policy. A globally available skill is not necessarily managed by this repository
 
 Xcode ships Apple-written skills for its built-in coding assistant. Bootstrap links the ones listed in
 [`config/xcode-skills.json`](../config/xcode-skills.json) from the Xcode that `xcode-select` points to, so Codex and
-Claude can use them outside Xcode. `scripts/link_xcode_skills.py` copies each one into an ordinary skill folder under
+Claude can use them outside Xcode. Xcode keeps skills in several frameworks and can move one between releases, so
+`scripts/link_xcode_skills.py` searches the whole app bundle except its developer directory. It copies each selected skill into an ordinary skill folder under
 `~/.agents/xcode-skills` and links that folder into the user skill folder. The files are copies because Codex skips a
 skill whose `SKILL.md` is a symlink. Each folder's `.xcode-source.json` records where its files came from, and
 nothing from Xcode is committed here. After an Xcode update, the setup check fails and the skill ownership audit warns
-until bootstrap refreshes the copies. A name ending in `-*` follows the newest numbered release, so
+until bootstrap refreshes the copies. The setup check also fails when the installed Xcode doesn't ship a selected
+skill. A name ending in `-*` follows the newest numbered release, so
 `swiftui-whats-new-*` moves to the next year's skill when Xcode ships it. Without Xcode, bootstrap links nothing and
 the setup check passes. The audit accepts these folders only when their recorded sources are inside an Xcode bundle.
 The decisions for every bundled skill, including those left out, are in
