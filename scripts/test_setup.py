@@ -176,7 +176,7 @@ class SetupTests(unittest.TestCase):
         }
         available = {path.parent.name for path in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         skills = self.home / ".agents/skills"
-        self.assertTrue(excluded)
+        self.assertLessEqual({"mobilebuildmcp", "swiftui-pro", "run-remote-dev-server"}, excluded)
         self.assertEqual({path.name for path in skills.iterdir()}, available - excluded)
         self.assertTrue(all((path / "SKILL.md").is_file() for path in skills.iterdir()))
         self.assertIn(f"{len(available - excluded)} skills", result.stdout)
@@ -186,6 +186,26 @@ class SetupTests(unittest.TestCase):
         self.assertFalse(self.profile.exists())
         self.assertEqual(self.recorded_calls(), [])
         self.run_script("bootstrap.sh", "--cloud")
+
+    def test_cloud_setup_preserves_settings_and_drops_newly_excluded_links(self):
+        self.codex_home.mkdir()
+        settings = {
+            "config.toml": '[mcp_servers.environment]\ncommand = "keep"\n',
+            "hooks.json": '{"hooks": {"Stop": []}}\n',
+        }
+        for name, content in settings.items():
+            (self.codex_home / name).write_text(content)
+        skills = self.home / ".agents/skills"
+        skills.mkdir(parents=True)
+        stale = skills / "mobilebuildmcp"
+        stale.symlink_to(ROOT / ".agents/skills/mobilebuildmcp")
+        other = skills / "swiftui-pro"
+        other.mkdir()
+        self.run_script("bootstrap.sh", "--cloud")
+        self.assertFalse(stale.is_symlink())
+        self.assertTrue(other.is_dir())
+        for name, content in settings.items():
+            self.assertEqual((self.codex_home / name).read_text(), content)
 
     def test_cloud_setup_keeps_an_existing_instruction_file(self):
         self.codex_home.mkdir()

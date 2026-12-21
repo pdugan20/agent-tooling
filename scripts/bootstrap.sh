@@ -21,7 +21,7 @@ fi
 # this list need a Mac.
 excluded=" "
 if [[ $cloud == true ]]; then
-  while IFS= read -r name; do
+  while IFS= read -r name || [[ -n $name ]]; do
     [[ -z $name || $name == \#* ]] && continue
     if [[ ! -f "$ROOT/.agents/skills/$name/SKILL.md" ]]; then
       echo "config/cloud-excluded-skills.txt names a skill that isn't here: $name" >&2
@@ -65,7 +65,12 @@ fi
 linked=0
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue
-  [[ $excluded == *" ${skill_dir##*/} "* ]] && continue
+  if [[ $excluded == *" ${skill_dir##*/} "* ]]; then
+    # Drop a link this script made before the skill joined the list.
+    old_link="$skills_target/${skill_dir##*/}"
+    if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then unlink "$old_link"; fi
+    continue
+  fi
   link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
   linked=$((linked + 1))
 done

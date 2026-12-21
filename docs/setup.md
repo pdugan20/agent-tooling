@@ -76,7 +76,8 @@ Codex Cloud doesn't sync personal skills or files under `~/.codex` from a Mac. E
 The command links the shared instructions and every skill except those in
 [`config/cloud-excluded-skills.txt`](../config/cloud-excluded-skills.txt), which need a Mac. It leaves settings, hooks,
 plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private skills and
-notes stay on the Mac. Publish the environment again if a new skill is added here, because only existing links update.
+notes stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
+environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
 
 ## Use optional Claude Code support
 

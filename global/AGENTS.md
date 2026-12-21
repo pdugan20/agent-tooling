@@ -10,11 +10,19 @@ organization rules in that organization's repositories and personal notes in
 ## Codex Cloud
 
 These rules also load on Codex Cloud machines, where Patrick's Mac isn't
-available. In a cloud chat, skip the rules about the mini, Tailscale previews,
-the memory guard, Simulators and the OpenCodex proxy. Files under
-`~/.codex/local/` don't exist there, so follow the rest of any rule that
-mentions one. Show running apps through the environment's own preview. Everything
-else applies, including the writing, pull request, review and approval rules.
+available. In a cloud chat, skip the steps that need that Mac, which are its
+memory guard, Tailscale routes, Simulators and OpenCodex proxy. Keep the
+purpose of each rule. A preview still has to be private, load in a browser and
+respond before you share it, so use the environment's own preview. List any
+check that needs a real phone or the Mac as outstanding.
+
+Files under `~/.codex/local/` don't exist there. When a rule depends on one,
+follow the rest of the rule. For the list of repositories Patrick owns, count
+those under `pdugan20` and any whose own `AGENTS.md` on the default branch
+says he owns it. Get explicit authorization before you push, open a pull
+request or merge anywhere else. All other approval, writing, pull request and
+review rules apply unchanged.
+
 Name branches `<type>/<issue-id>-<short-description>`, with a type of feat,
 fix, refactor, chore, docs, ci, test or spike. Never copy private notes or
 credentials into an environment.
