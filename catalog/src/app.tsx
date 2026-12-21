@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   defaultFilters,
   filterItems,
+  formatSnapshotDate,
   loadCatalogs,
   type CatalogFilters,
   type CatalogItem,
@@ -189,6 +190,32 @@ export function App() {
           </Tabs>
         </header>
 
+        {scope === "local" && activePayload?.refresh && (
+          <div
+            role="status"
+            className="shrink-0 space-y-1 border-b px-4 py-3 text-sm"
+          >
+            <p className="font-medium">
+              Refresh incomplete for{" "}
+              {activePayload.refresh.providers.join(", ")}
+            </p>
+            <p>
+              {activePayload.generatedAt && activePayload.providers
+                ? `Last successful refresh on ${formatSnapshotDate(activePayload.generatedAt)}.`
+                : "No verified refresh yet."}{" "}
+              Retry with{" "}
+              <code className="break-words">
+                npm run catalog:snapshot
+                {(activePayload.refresh.includeProjects ||
+                  activePayload.refresh.includeClaude) &&
+                  " --"}
+                {activePayload.refresh.includeProjects &&
+                  " --repos-root /path/to/repositories"}
+                {activePayload.refresh.includeClaude && " --include-claude"}
+              </code>
+            </p>
+          </div>
+        )}
         {scope === "local" && activePayload?.generatedAt && (
           <details className="shrink-0 border-b bg-muted/30 px-4 py-2 text-xs">
             <summary className="cursor-pointer">
@@ -199,10 +226,17 @@ export function App() {
             </summary>
             <div className="space-y-1 py-2 text-muted-foreground">
               <p>
-                User skill folders and CLI plugin reports. Configuration counts
-                only; system/admin skills, nested project skills, plugin skill
-                trees and effective session policy are outside this scan.
+                The scan covers user skill folders, requested project folders,
+                plugin reports and configuration counts. It excludes system
+                skills, nested folders, plugin skill trees and session policies.
               </p>
+              {Object.entries(activePayload.providers ?? {}).map(
+                ([name, result]) => (
+                  <p key={name}>
+                    {name} · {result.count} entries in {result.seconds} s
+                  </p>
+                ),
+              )}
               {activePayload.configuration?.map((record) => (
                 <p key={record.path}>
                   {record.runtime}:{" "}

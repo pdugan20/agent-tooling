@@ -57,6 +57,12 @@ export interface CatalogItem {
 
 export interface CatalogPayload {
   generatedAt?: string;
+  providers?: Record<string, { count: number; seconds: number }>;
+  refresh?: {
+    providers: string[];
+    includeClaude: boolean;
+    includeProjects: boolean;
+  };
   items: CatalogItem[];
   message?: string;
   schemaVersion: number;
@@ -87,32 +93,37 @@ export const defaultFilters: CatalogFilters = {
 
 const baseUrl = import.meta.env.BASE_URL;
 
-async function readPayload(file: string): Promise<CatalogPayload | null> {
+async function readPayload<T = CatalogPayload>(
+  file: string,
+): Promise<T | null> {
   const response = await fetch(`${baseUrl}${file}`, { cache: "no-store" });
-  if (!response.ok) return null;
-  return (await response.json()) as CatalogPayload;
+  if (!response.ok || !response.headers.get("content-type")?.includes("json"))
+    return null;
+  return (await response.json()) as T;
 }
 
 export async function loadCatalogs() {
-  const [canonical, local, localPlaceholder, freshness] = await Promise.all([
-    readPayload("data.json"),
-    readPayload("runtime-data.local.json"),
-    readPayload("runtime-data.json"),
-    fetch(`${baseUrl}skill-freshness.local.json`, { cache: "no-store" })
-      .then(async (response) =>
-        response.ok && response.headers.get("content-type")?.includes("json")
-          ? ((await response.json()) as {
-              checkedAt: string;
-              results: Array<{
-                name: string;
-                status: string;
-                upstreamCommit?: string;
-              }>;
-            })
-          : null,
-      )
-      .catch(() => null),
-  ]);
+  const [canonical, local, localPlaceholder, refresh, freshness] =
+    await Promise.all([
+      readPayload("data.json"),
+      readPayload("runtime-data.local.json"),
+      readPayload("runtime-data.json"),
+      readPayload<CatalogPayload["refresh"]>("runtime-refresh.local.json"),
+      fetch(`${baseUrl}skill-freshness.local.json`, { cache: "no-store" })
+        .then(async (response) =>
+          response.ok && response.headers.get("content-type")?.includes("json")
+            ? ((await response.json()) as {
+                checkedAt: string;
+                results: Array<{
+                  name: string;
+                  status: string;
+                  upstreamCommit?: string;
+                }>;
+              })
+            : null,
+        )
+        .catch(() => null),
+    ]);
 
   if (!canonical) throw new Error("Could not load the canonical catalog.");
 
@@ -130,15 +141,13 @@ export async function loadCatalogs() {
     }
   }
 
-  return {
-    canonical,
-    local: local ??
-      localPlaceholder ?? {
-        items: [],
-        message: "Run npm run catalog:snapshot to inspect this computer.",
-        schemaVersion: canonical.schemaVersion,
-      },
-  };
+  const snapshot = local ??
+    localPlaceholder ?? {
+      items: [],
+      message: "Run npm run catalog:snapshot to inspect this computer.",
+      schemaVersion: canonical.schemaVersion,
+    };
+  return { canonical, local: refresh ? { ...snapshot, refresh } : snapshot };
 }
 
 export function displayName(item: CatalogItem) {
