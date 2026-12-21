@@ -822,6 +822,13 @@ class CatalogGenerationTests(unittest.TestCase):
                     generate_catalog.linked_skill_source(checkout / f"skills/{name}/SKILL.md", name)
                     for name in ("vendored", "authored")
                 )
+                for broken in ("<<<<<<< HEAD", "[]", '{"skills":{"vendored":{"source":"a/b"}}}'):
+                    (checkout / "skills-lock.json").write_text(broken)
+                    with self.subTest(broken):
+                        fallback = generate_catalog.linked_skill_source(
+                            checkout / "skills/vendored/SKILL.md", "vendored"
+                        )
+                        self.assertEqual(fallback["sourceLabel"], "example/workflows")
             apple = generate_catalog.linked_skill_source(root / "xcode-skills/a/SKILL.md", "a")
             unknown = generate_catalog.linked_skill_source(root / "loose/a/SKILL.md", "a")
         self.assertEqual(vendored["sourceLabel"], "Emil Kowalski")
@@ -829,7 +836,7 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertEqual(authored["sourceLabel"], "example/workflows")
         self.assertEqual(
             authored["sourceUrl"],
-            "https://github.com/example/workflows/blob/main/skills/authored/SKILL.md",
+            "https://github.com/example/workflows/blob/HEAD/skills/authored/SKILL.md",
         )
         self.assertEqual(apple, {"sourceLabel": "Apple (Xcode)"})
         self.assertEqual(unknown, {})

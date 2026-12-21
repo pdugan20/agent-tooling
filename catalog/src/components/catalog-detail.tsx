@@ -115,7 +115,7 @@ function DetailBody({ item }: { item: CatalogItem }) {
             </dd>
             {item.verifiedCommit && (
               <>
-                <dt className="text-muted-foreground">Matching commit</dt>
+                <dt className="text-muted-foreground">Commit for lock</dt>
                 <dd className="break-all font-mono text-xs">
                   {item.verifiedCommit}
                 </dd>

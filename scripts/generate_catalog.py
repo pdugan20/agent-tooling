@@ -148,16 +148,17 @@ def linked_skill_source(skill_path: Path, name: str) -> dict[str, Any]:
     if repository is None:
         return {}
     lock_path = repository / "skills-lock.json"
-    locked = load_json(lock_path).get("skills", {}) if lock_path.is_file() else {}
-    if name in locked:
-        source = canonical_source(locked[name]["source"])
-        fields = locked_source_fields(locked[name])
-    elif repository_url := github_repository_url(repository):
+    try:
+        entry = load_json(lock_path)["skills"][name]
+        source, fields = canonical_source(entry["source"]), locked_source_fields(entry)
+    except (OSError, ValueError, KeyError, TypeError):
+        # No usable lock entry. Provenance must not block the inventory, so name the checkout.
+        repository_url = github_repository_url(repository)
+        if not repository_url:
+            return {}
         source = repository_url.removeprefix("https://github.com/")
         relative = skill_path.relative_to(repository).as_posix()
-        fields = {"sourceUrl": github_file_url(repository_url, relative)}
-    else:
-        return {}
+        fields = {"sourceUrl": github_file_url(repository_url, relative, "HEAD")}
     return {
         "sourceLabel": UPSTREAM_SOURCE_LABELS.get(source, source),
         **fields,
