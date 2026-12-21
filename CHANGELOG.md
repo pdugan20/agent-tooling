@@ -37,6 +37,8 @@ version when compatibility requires it.
 
 ### Added
 
+- The maintenance guide has one update path for skills that several apps lock from the same source, with a command that
+  compares their hashes. It also explains how to remove the duplicate `swift-testing-pro` listing (PAT-445).
 - The catalog links each selected upstream skill to a verified commit instead of the moving default branch, and shows
   that commit in its details. **This Mac** also names the owner and source of user skills linked from other
   checkouts or Xcode. Links fall back to the default branch when a skill's lock hash changes (PAT-444).
