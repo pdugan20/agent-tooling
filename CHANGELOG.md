@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The motion review hook no longer starts a review when a patch only changes a PNG export's `scale` inside a
+  `.render({...})` call with `format: "png"`. Other motion on the same line still counts (PAT-458).
 - **This Mac** keeps the last complete skill and plugin inventory when a refresh stalls or returns
   incomplete data. It shows the affected source, the last successful refresh and how to retry.
   Snapshot coverage includes counts and timings for each source.
