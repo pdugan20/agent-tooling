@@ -43,9 +43,8 @@ PUSH_SCOPE_HOOK_MATCHER = r"^(Bash|exec_command|shell|shell_command|functions\.e
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
-# Puts the motion standards in context after an edit that changes motion, and
-# sends a reply back once when that motion was never run through
-# review-animations. See global/hooks/motion_review.py.
+# Puts the motion standards in context after an edit that changes motion.
+# See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
 MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
 # Adds memory pressure and this checkout's running dev servers to a session's context on machines
@@ -306,20 +305,14 @@ def _render_pr_link_hook(hook_path: Path) -> str:
     )
 
 
-def _render_motion_review_hooks(hook_path: Path) -> tuple[str, str]:
+def _render_motion_review_hook(hook_path: Path) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
-    handler = f'type = "command"\ncommand = {json.dumps(command)}\ntimeout = 10\n'
-    post_tool_use = (
+    return (
         "[[hooks.PostToolUse]]\n"
         f"matcher = {json.dumps(MOTION_REVIEW_HOOK_MATCHER)}\n\n"
-        "[[hooks.PostToolUse.hooks]]\n" + handler
+        "[[hooks.PostToolUse.hooks]]\n"
+        f'type = "command"\ncommand = {json.dumps(command)}\ntimeout = 10\n'
     )
-    stop = (
-        "[[hooks.Stop]]\n\n[[hooks.Stop.hooks]]\n"
-        + handler
-        + 'statusMessage = "Checking motion review"\n'
-    )
-    return post_tool_use, stop
 
 
 def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
@@ -356,6 +349,28 @@ def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
     return text.rstrip() + separator + rendered
 
 
+def _remove_hook(text: str, event: str, hook_path: Path) -> str:
+    """Remove a retired managed command for an event, leaving other commands alone."""
+
+    entry_header, handler_header = f"[[hooks.{event}]]", f"[[hooks.{event}.hooks]]"
+    headers = list(HOOK_TABLE_RE.finditer(text))
+    starts = [header.start() for header in headers] + [len(text)]
+    for index, header in enumerate(headers):
+        if header.group(0).strip() != handler_header:
+            continue
+        if hook_path.name not in text[starts[index] : starts[index + 1]]:
+            continue
+        start = starts[index]
+        alone = headers[index - 1].group(0).strip() == entry_header and (
+            index + 1 == len(headers) or headers[index + 1].group(0).strip() != handler_header
+        )
+        if alone:
+            start = starts[index - 1]
+        parts = (text[:start].rstrip(), text[starts[index + 1] :].strip())
+        return "\n\n".join(part for part in parts if part) + "\n"
+    return text
+
+
 def _upsert_push_scope_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "PreToolUse", hook_path, _render_push_scope_hook(hook_path))
 
@@ -364,10 +379,9 @@ def _upsert_pr_link_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "Stop", hook_path, _render_pr_link_hook(hook_path))
 
 
-def _upsert_motion_review_hooks(text: str, hook_path: Path) -> str:
-    post_tool_use, stop = _render_motion_review_hooks(hook_path)
-    text = _upsert_hook(text, "PostToolUse", hook_path, post_tool_use)
-    return _upsert_hook(text, "Stop", hook_path, stop)
+def _upsert_motion_review_hook(text: str, hook_path: Path) -> str:
+    text = _remove_hook(text, "Stop", hook_path)
+    return _upsert_hook(text, "PostToolUse", hook_path, _render_motion_review_hook(hook_path))
 
 
 def _render_mcp_startup_hook(hook_path: Path) -> str:
@@ -442,7 +456,7 @@ def update_config(
     if pr_link_hook is not None:
         updated = _upsert_pr_link_hook(updated, pr_link_hook)
     if motion_review_hook is not None:
-        updated = _upsert_motion_review_hooks(updated, motion_review_hook)
+        updated = _upsert_motion_review_hook(updated, motion_review_hook)
     if mcp_startup_hook is not None:
         updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
     if memory_pressure_hook is not None:

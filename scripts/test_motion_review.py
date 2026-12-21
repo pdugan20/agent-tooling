@@ -221,13 +221,12 @@ class SessionTests(unittest.TestCase):
             }
         )
 
-    def stop(self, message: str, active: bool = False) -> tuple[int, str, str]:
+    def stop(self, message: str) -> tuple[int, str, str]:
         return self.run_hook(
             {
                 "hook_event_name": "Stop",
                 "session_id": "s1",
                 "last_assistant_message": message,
-                "stop_hook_active": active,
             }
         )
 
@@ -243,22 +242,9 @@ class SessionTests(unittest.TestCase):
             motion_review.SHORT_CONTEXT,
         )
 
-    def test_reply_without_review_is_sent_back_once(self) -> None:
+    def test_replies_are_never_held(self) -> None:
         self.edit()
-        code, stdout, stderr = self.stop("The menu now opens on hover. Take a look.")
-        self.assertEqual((code, stdout), (2, ""))
-        self.assertIn("review-animations", stderr)
-        self.assertEqual(self.stop("The menu now opens on hover.", active=True)[0], 0)
-
-    def test_reply_with_review_passes_and_clears_the_session(self) -> None:
-        self.edit()
-        self.assertEqual(self.stop("review-animations findings: none blocking. Approve.")[0], 0)
-        self.assertEqual(self.stop("Unrelated follow-up.")[0], 0)
-        self.edit()
-        self.assertEqual(self.stop("Changed the menu again.")[0], 2)
-
-    def test_session_without_motion_edits_is_never_stopped(self) -> None:
-        self.assertEqual(self.stop("Done.")[0], 0)
+        self.assertEqual(self.stop("The menu now opens on hover."), (0, "", ""))
 
     def test_tracker_checkpoint_does_not_mark_the_session(self) -> None:
         command = (
@@ -276,7 +262,6 @@ class SessionTests(unittest.TestCase):
         )
         self.assertEqual(result, (0, "", ""))
         self.assertFalse(motion_review.state_file("s1").exists())
-        self.assertEqual(self.stop("Batch complete."), (0, "", ""))
 
     def test_png_export_scale_change_leaves_the_session_alone(self) -> None:
         result = self.run_hook(
@@ -289,16 +274,6 @@ class SessionTests(unittest.TestCase):
         )
         self.assertEqual(result, (0, "", ""))
         self.assertFalse(motion_review.state_file("s1").exists())
-        self.assertEqual(self.stop("Exported the sheet at twice the resolution."), (0, "", ""))
-
-    def test_reminder_does_not_demand_a_disclaimer_on_unrelated_replies(self) -> None:
-        self.edit()
-        code, _, reason = self.stop("The menu is ready.")
-        self.assertEqual(code, 2)
-        self.assertNotIn("Otherwise add", reason)
-        self.assertEqual(self.stop("Unrelated follow-up."), (0, "", ""))
-        self.edit()
-        self.assertEqual(self.stop("The menu changed.")[0], 2)
 
     def test_unreadable_input_never_fails_the_turn(self) -> None:
         with mock.patch("sys.stdin", io.StringIO("not json")):

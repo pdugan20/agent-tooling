@@ -410,7 +410,7 @@ class ConfigureCodexTests(unittest.TestCase):
             self.assertTrue(matcher.search(tool), tool)
         self.assertFalse(matcher.search("Read"))
 
-    def test_motion_review_hooks_are_added_once_beside_pr_link(self) -> None:
+    def test_motion_review_hook_is_added_once_and_leaves_stop(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             link = Path("/new/global/hooks/pr_link_check.py")
@@ -420,6 +420,23 @@ class ConfigureCodexTests(unittest.TestCase):
             first = configure_codex.update_config(
                 "", home, pr_link_hook=link, motion_review_hook=old
             )
+            # Earlier versions also registered the hook for Stop.
+            retired = (
+                "[[hooks.Stop]]\n\n[[hooks.Stop.hooks]]\n"
+                f'type = "command"\ncommand = "python3 {old}"\n'
+            )
+            shared = first.replace(
+                "[[hooks.Stop.hooks]]", retired.split("\n\n", 1)[1] + "\n[[hooks.Stop.hooks]]", 1
+            )
+            for earlier in (first + "\n" + retired, retired + "\n" + first, shared):
+                cleaned = configure_codex.update_config(
+                    earlier, home, pr_link_hook=link, motion_review_hook=old
+                )
+                stops = tomllib.loads(cleaned)["hooks"]["Stop"]
+                self.assertEqual(
+                    [hook["command"] for entry in stops for hook in entry["hooks"]],
+                    [f"python3 {link}"],
+                )
             moved = configure_codex.update_config(
                 first, home, pr_link_hook=link, motion_review_hook=new
             )
@@ -434,7 +451,7 @@ class ConfigureCodexTests(unittest.TestCase):
             self.assertEqual(post[0]["matcher"], configure_codex.MOTION_REVIEW_HOOK_MATCHER)
             self.assertEqual(post[0]["hooks"][0]["command"], f"python3 {new}")
             stop_commands = [entry["hooks"][0]["command"] for entry in parsed["hooks"]["Stop"]]
-            self.assertEqual(stop_commands, [f"python3 {link}", f"python3 {new}"])
+            self.assertEqual(stop_commands, [f"python3 {link}"])
             self.assertTrue(configure_codex.MOTION_REVIEW_HOOK.is_file())
 
     def test_renders_tool_allowlist_and_replaces_an_unrestricted_server(self) -> None:
