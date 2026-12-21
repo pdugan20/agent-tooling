@@ -402,6 +402,12 @@ before bootstrapping. The catalog displays the declared ref and CLI content hash
 for selected skills. A moving-branch source link is a source reference, not proof
 of an immutable revision.
 
+When a lock entry names no ref, `config/skill-source-commits.json` can record the
+upstream commit whose skill folder reproduces its hash. The catalog then links to
+that commit. An entry stops applying when the skill's hash changes, and the link
+returns to the default branch. To add one, compute the version 1 hash from the
+upstream folder at the commit and check that it equals the lock's `computedHash`.
+
 After an approved skill change, run `npm run catalog:generate`, `npm run bootstrap`,
 `npm run catalog:snapshot` and `npm run setup:check`; start a new agent task. The
 local runtime snapshot lists machine-installed capabilities separately from the
