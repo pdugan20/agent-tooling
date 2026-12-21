@@ -35,9 +35,8 @@ PUSH_SCOPE_HOOK_TIMEOUT = 30
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
-# Puts the motion standards in context after an edit that changes motion, and
-# sends a reply back once when that motion was never run through
-# review-animations. See global/hooks/motion_review.py.
+# Puts the motion standards in context after an edit that changes motion.
+# See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
 MOTION_REVIEW_HOOK_MATCHER = "Edit|Write|MultiEdit|Bash"
 
@@ -83,9 +82,15 @@ def ensure_pr_link_hook(data: dict[str, object], hook_path: Path) -> None:
     ensure_hook(data, "Stop", None, hook_path, 10)
 
 
-def ensure_motion_review_hooks(data: dict[str, object], hook_path: Path) -> None:
+def ensure_motion_review_hook(data: dict[str, object], hook_path: Path) -> None:
     ensure_hook(data, "PostToolUse", MOTION_REVIEW_HOOK_MATCHER, hook_path, 10)
-    ensure_hook(data, "Stop", None, hook_path, 10)
+    # Earlier versions also held replies at the end of a turn.
+    groups = data["hooks"].get("Stop", [])
+    for group in groups:
+        group["hooks"] = [
+            hook for hook in group["hooks"] if hook_path.name not in str(hook.get("command", ""))
+        ]
+    groups[:] = [group for group in groups if group["hooks"]]
 
 
 def update_settings(
@@ -116,7 +121,7 @@ def update_settings(
     ensure_agents_md_hook(data, agents_md_hook)
     ensure_push_scope_hook(data, push_scope_hook)
     ensure_pr_link_hook(data, pr_link_hook)
-    ensure_motion_review_hooks(data, motion_review_hook)
+    ensure_motion_review_hook(data, motion_review_hook)
     return data
 
 

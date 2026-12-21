@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Hold motion edits to the review that the motion-workflow skill requires.
+"""Put the motion standards in context when an edit changes motion code.
 
 Global AGENTS.md points motion work to the motion-workflow skill, which says to
 load the motion skills before building or changing motion and to run
-review-animations before reporting it.
-Agents read the skills early and then work from memory, or skip the review, so
-this hook acts at the two moments that matter.
+review-animations before reporting it. Agents read the skills early and then
+work from memory, so this hook repeats the standards at the edit itself.
 
-PostToolUse: when an edit touches motion code (transitions, keyframes, easing,
-springs, transforms), it marks the session as having unreviewed motion and
-puts the standards and the review requirement in the agent's context. The
-first motion edit in a session gets the full text, later ones a short line.
-
-Stop: remind once after a motion edit if the reply omits review-animations.
-Leave unrelated replies alone. A new motion edit arms the reminder again.
+The first motion edit in a session gets the full text, later ones a short line.
+It never holds a reply. It used to send one back at the end of a turn, but a
+background agent's edits count against the chat that started it, so unrelated
+replies were interrupted.
 
 Claude and Codex send the same fields used here. Shell commands count only
 when they write a file, so searching for "transition" does not trigger it.
@@ -23,7 +19,6 @@ not read its input or its state.
 
 from __future__ import annotations
 
-import contextlib
 import json
 import os
 import re
@@ -83,13 +78,6 @@ SHORT_CONTEXT = (
     "Another motion edit. Run review-animations on the result and include its findings table "
     "before reporting or asking Patrick to look. In Claude, ask Patrick to run "
     "/review-animations."
-)
-STOP_REASON = (
-    "If this reply reports motion work or asks Patrick to look at it, run "
-    "review-animations on the result now, fix what it blocks, and include its findings table."
-    " In Claude, where review-animations is user-invocable only, ask Patrick to run "
-    "/review-animations on the change instead. If this reply is unrelated or the edit was "
-    "misclassified, leave the reply unchanged. Do not add a motion disclaimer."
 )
 
 
@@ -261,7 +249,7 @@ def on_post_tool_use(payload: dict) -> int:
     seen_before = marker.exists()
     try:
         STATE_DIR.mkdir(parents=True, exist_ok=True)
-        marker.write_text("pending\n", encoding="utf-8")
+        marker.touch()
     except OSError:
         pass
     output = {
@@ -274,27 +262,6 @@ def on_post_tool_use(payload: dict) -> int:
     return 0
 
 
-def on_stop(payload: dict) -> int:
-    marker = state_file(payload.get("session_id"))
-    try:
-        pending = marker.read_text(encoding="utf-8").strip() == "pending"
-    except OSError:
-        return 0
-    if not pending:
-        return 0
-    message = payload.get("last_assistant_message") or ""
-    if "review-animations" in message:
-        with contextlib.suppress(OSError):
-            marker.write_text("reviewed\n", encoding="utf-8")
-        return 0
-    if payload.get("stop_hook_active"):
-        return 0
-    with contextlib.suppress(OSError):
-        marker.write_text("reminded\n", encoding="utf-8")
-    print(STOP_REASON, file=sys.stderr)
-    return 2
-
-
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -302,11 +269,8 @@ def main() -> int:
         return 0
     if not isinstance(payload, dict):
         return 0
-    event = payload.get("hook_event_name")
-    if event == "PostToolUse":
+    if payload.get("hook_event_name") == "PostToolUse":
         return on_post_tool_use(payload)
-    if event == "Stop":
-        return on_stop(payload)
     return 0
 
 

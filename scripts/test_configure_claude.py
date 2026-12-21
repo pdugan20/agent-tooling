@@ -137,12 +137,12 @@ class ConfigureClaudeTests(unittest.TestCase):
         commands = [entry["command"] for group in groups for entry in group["hooks"]]
         self.assertEqual(
             commands,
-            ["python3 /x/simple_english_check.py", f"python3 {link}", f"python3 {motion}"],
+            ["python3 /x/simple_english_check.py", f"python3 {link}"],
         )
         self.assertNotIn("matcher", groups[1])
         self.assertTrue(configure_claude.PR_LINK_HOOK.is_file())
 
-    def test_motion_review_hooks_are_installed_once_for_edits_and_stop(self) -> None:
+    def test_motion_review_hook_is_installed_once_and_leaves_stop(self) -> None:
         agents = Path("/checkout/global/hooks/agents_md_context.py")
         push = Path("/checkout/global/hooks/agent_push_scope.py")
         link = Path("/checkout/global/hooks/pr_link_check.py")
@@ -154,7 +154,10 @@ class ConfigureClaudeTests(unittest.TestCase):
                         "matcher": "Edit",
                         "hooks": [{"type": "command", "command": "python3 /old/motion_review.py"}],
                     }
-                ]
+                ],
+                "Stop": [
+                    {"hooks": [{"type": "command", "command": "python3 /old/motion_review.py"}]},
+                ],
             }
         }
 
@@ -166,7 +169,7 @@ class ConfigureClaudeTests(unittest.TestCase):
         self.assertEqual(post[0]["matcher"], configure_claude.MOTION_REVIEW_HOOK_MATCHER)
         self.assertEqual(post[0]["hooks"][0]["command"], f"python3 {motion}")
         stop_commands = [group["hooks"][0]["command"] for group in updated["hooks"]["Stop"]]
-        self.assertEqual(stop_commands, [f"python3 {link}", f"python3 {motion}"])
+        self.assertEqual(stop_commands, [f"python3 {link}"])
         self.assertTrue(configure_claude.MOTION_REVIEW_HOOK.is_file())
 
 

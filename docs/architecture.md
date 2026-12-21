@@ -112,13 +112,12 @@ are exempt, so copy-paste lists pass. Both tools mark a continued turn with `sto
 let the rewrite through. Codex skips the entry until it is reviewed and trusted in `/hooks`.
 
 Setup also registers `global/hooks/motion_review.py` for both tools, as a `PostToolUse` hook on file edits and shell
-commands and as a `Stop` hook. After an edit that changes motion code (transitions, keyframes, easing, springs,
-transforms), it puts the motion standards and the `review-animations` requirement from the `motion-workflow` skill into the
-agent's context. It checks changed lines per patch file and pairs common shell writes with their destinations.
-Markdown, JSON, YAML, TOML, plain text and log files are excluded. After a motion edit the hook sends back one reply
-if it omits `review-animations`. Unrelated replies need no disclaimer. The next motion edit arms the reminder again.
-State is one file per session under the system temporary directory. Codex skips both
-entries until they are reviewed and trusted in `/hooks`.
+commands. After an edit that changes motion code (transitions, keyframes, easing, springs, transforms), it puts the
+motion standards and the `review-animations` requirement from the `motion-workflow` skill into the agent's context. It
+checks changed lines per patch file and pairs common shell writes with their destinations. Markdown, JSON, YAML, TOML,
+plain text and log files are excluded. It never holds a reply, and setup removes the `Stop` entry that earlier versions
+added. State is one file per session under the system temporary directory. Codex skips the entry until it is reviewed
+and trusted in `/hooks`.
 
 Setup also registers `global/hooks/mcp_startup_check.py` as a Codex `SessionStart` hook. It reads the newest Codex desktop logs and, when a server in the managed manifest last logged `status=failed`, adds a warning with the error to the session's context. It only considers servers switched on for the session's project. It asks Codex for that with `codex mcp list --json` from the session's working directory, so trust and root markers apply exactly as they do for the session, and falls back to reading the nearest `.codex/config.toml` up to the repository root when the CLI is unavailable. When a project file switches a server on and Codex still reports it off, the project folder isn't trusted (trust on a parent folder doesn't carry over), and the hook says so. In a repository with an Xcode project where MobileBuildMCP is still off, and not turned off on purpose, it says how to switch it on. It parses that one key itself so it also runs under the system Python 3.9. It stays silent otherwise and never fails a session. Codex skips a new or changed hook until it is trusted, so trust it once in the CLI's `/hooks` browser after setup registers or updates it.
 

@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The motion review hook no longer interrupts replies. A background agent's edits counted against the chat that started
+  it, so unrelated replies were sent back. Agents still get the motion standards when they edit motion code.
 - Bootstrap finds Apple's bundled skills anywhere in the Xcode app. Xcode 27.3 moved `xctrace` to another framework,
   so it was no longer linked and the setup check still passed. The check now fails when the installed Xcode doesn't
   ship a selected skill (PAT-463).
