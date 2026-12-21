@@ -112,8 +112,8 @@ which has the same guidance and no nested copy:
 npx skills@1.7.4 add https://github.com/twostraws/swift-testing-agent-skill/tree/8a93db551ccc3954658094eb6123fd80fde581eb/swift-testing-pro --agent codex claude-code --skill swift-testing-pro -y
 ```
 
-The lock then names that commit, so weekly updates report newer upstream changes without moving to them. Move the
-pin once upstream drops the nested copy.
+The lock then names that commit. Weekly updates leave it there, and report newer upstream changes when the repository
+commits its skill files. Move the pin once upstream drops the nested copy.
 
 On 2026-11-25, Stageshow was updated to the exact upstream commit
 `299140fafd08df55a9c234e610c3f64af3f45531`, release 1.1.1, using Skills CLI 1.7.4:
@@ -214,21 +214,25 @@ auto-merge first. Merge or move any fix you pushed to an update branch before ru
 ### Skills shared by several apps
 
 Some app repositories lock the same skills from `Prisma-Labs-Dev/apple-skills`. Each app keeps its own lock and its
-own choice of skills, and the weekly run is the one way they're updated. Don't update the shared skills by hand in
-one app. The run handles every app in the same pass under the same rules, so the copies move together.
+own choice of skills, and the weekly run is the one way they're updated. Don't update a shared skill by hand in one
+app.
 
-To see which apps lock which copy, compare the hashes. Every line for one skill should show the same hash:
+The run updates each repository on its own, so the copies can differ for a while. For example, a recent change to a
+skill that only one app locks holds every skill from that source in that app until the seven days pass.
+
+To compare the copies, list the locked hashes in your local checkouts. Pull each app first, and check that every app
+in the private target list appears:
 
 ```bash
 for lock in ~/Documents/Github/*/skills-lock.json; do
   jq -r --arg lock "$lock" '.skills | to_entries[]
     | select(.value.source == "Prisma-Labs-Dev/apple-skills")
-    | [.key, .value.computedHash[0:12], $lock] | @tsv' "$lock"
+    | [.key, .value.computedHash, $lock] | @tsv' "$lock"
 done | sort
 ```
 
-When the hashes differ, an update pull request is usually still open in one app. Merge it, or rerun the updater for
-the apps that are behind. `--only` can be repeated:
+When one skill has two hashes, read the run's notes for the app that is behind. Merge its open update pull request, or
+wait if the notes say the skill is held. Then rerun the updater for the apps that are behind. `--only` can be repeated:
 
 ```bash
 python3 scripts/update_skill_locks.py --only owner/first-app --only owner/second-app
