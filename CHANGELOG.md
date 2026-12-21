@@ -37,6 +37,8 @@ version when compatibility requires it.
 
 ### Added
 
+- `bash scripts/bootstrap.sh --cloud` gives a Codex Cloud environment the shared instructions and every skill that
+  doesn't need a Mac. The instructions now say which rules to skip on a cloud machine (PAT-461).
 - The maintenance guide has one update path for skills that several apps lock from the same source, with a command that
   compares their hashes. It also explains how to remove the duplicate `swift-testing-pro` listing (PAT-445).
 - The catalog links each selected upstream skill to a verified commit instead of the moving default branch, and shows

@@ -11,6 +11,7 @@ The default commands configure Codex. Claude Code has an independent, explicit s
 | --- | --- |
 | `npm run setup` | Bootstraps Codex, installs its selected CLI plugins, and verifies Codex |
 | `npm run bootstrap` | Links Codex instructions and shared skills; applies selected Codex settings |
+| `bash scripts/bootstrap.sh --cloud` | Links Codex instructions and the skills that don't need a Mac on a Codex Cloud machine |
 | `npm run setup:check` | Checks Codex links, CLI plugins, skill overrides, and selected MCP configuration |
 | `npm run setup:claude` | Installs Claude's TypeScript language server if missing, bootstraps Claude, installs its selected plugins, and verifies Claude |
 | `npm run bootstrap:claude` | Links instructions, skills, and output styles into the active Claude profile; configures its settings and context hook |
@@ -60,6 +61,23 @@ if a later step fails. Rerun after resolving the reported conflict.
 Refresh also preserves unselected plugins and marketplaces. It updates marketplace snapshots by selected name,
 refreshes the selected plugin IDs, and reapplies that harness's settings. Retiring old entries requires a separate
 review of their owners; no setup or refresh command removes them automatically.
+
+## Set up a Codex Cloud environment
+
+Codex Cloud doesn't sync personal skills or files under `~/.codex` from a Mac. Each environment needs this setup once.
+
+1. Add `pdugan20/agent-tooling` to the environment's repositories next to the project. Codex refreshes an
+   environment's repositories in the background, and the links point into that checkout, so later changes here can
+   reach new chats without another setup.
+2. In the setup chat, run `bash scripts/bootstrap.sh --cloud` from the agent-tooling checkout as the user that runs
+   Codex. It needs Bash and no packages.
+3. Publish the environment. In a new chat, ask which AGENTS.md files and skills loaded.
+
+The command links the shared instructions and every skill except those in
+[`config/cloud-excluded-skills.txt`](../config/cloud-excluded-skills.txt), which need a Mac. It leaves settings, hooks,
+plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private skills and
+notes stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
+environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
 
 ## Use optional Claude Code support
 

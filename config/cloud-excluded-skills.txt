@@ -1,0 +1,7 @@
+# Skills that "bootstrap.sh --cloud" leaves out, because they need Xcode, a
+# Simulator or Patrick's own Mac.
+integrate-app-intents
+ios-accessibility
+mobilebuildmcp
+run-remote-dev-server
+swiftui-pro

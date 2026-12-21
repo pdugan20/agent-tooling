@@ -7,6 +7,26 @@ teammate names, ticket identifiers, and private notes out of it; put
 organization rules in that organization's repositories and personal notes in
 `~/.codex/local/`, which no repository tracks.
 
+## Codex Cloud
+
+These rules also load on Codex Cloud machines, where Patrick's Mac isn't
+available. In a cloud chat, skip the steps that need that Mac, which are its
+memory guard, Tailscale routes, Simulators and OpenCodex proxy. Keep the
+purpose of each rule. A preview still has to be private, load in a browser and
+respond before you share it, so use the environment's own preview. List any
+check that needs a real phone or the Mac as outstanding.
+
+Files under `~/.codex/local/` don't exist there. When a rule depends on one,
+follow the rest of the rule. For the list of repositories Patrick owns, count
+those under `pdugan20` and any whose own `AGENTS.md` on the default branch
+says he owns it. Get explicit authorization before you push, open a pull
+request or merge anywhere else. All other approval, writing, pull request and
+review rules apply unchanged.
+
+Name branches `<type>/<issue-id>-<short-description>`, with a type of feat,
+fix, refactor, chore, docs, ci, test or spike. Never copy private notes or
+credentials into an environment.
+
 ## Discover existing homes before adding new components
 
 Before proposing or implementing a new tool, integration, automation, service,

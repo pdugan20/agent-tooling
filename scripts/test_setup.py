@@ -84,7 +84,7 @@ class SetupTests(unittest.TestCase):
             "SETUP_CALLS": str(self.calls),
             "SETUP_REPOSITORY": str(ROOT),
         }
-        for name in ("bash", "python3", "git", "dirname", "mkdir", "ln", "readlink", "awk"):
+        for name in ("bash", "python3", "git", "dirname", "mkdir", "ln", "readlink", "rm", "awk"):
             (self.bin / name).symlink_to(shutil.which(name))
         for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
             path = self.bin / name
@@ -163,6 +163,57 @@ class SetupTests(unittest.TestCase):
         first = config.read_bytes()
         self.run_script("bootstrap.sh")
         self.assertEqual(config.read_bytes(), first)
+
+    def test_cloud_setup_links_only_instructions_and_portable_skills(self):
+        for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
+            (self.bin / name).write_text("#!/bin/sh\nexit 97\n")
+        result = self.run_script("bootstrap.sh", "--cloud")
+        self.assertEqual((self.codex_home / "AGENTS.md").readlink(), ROOT / "global/AGENTS.md")
+        excluded = {
+            line
+            for line in (ROOT / "config/cloud-excluded-skills.txt").read_text().splitlines()
+            if line and not line.startswith("#")
+        }
+        available = {path.parent.name for path in (ROOT / ".agents/skills").glob("*/SKILL.md")}
+        skills = self.home / ".agents/skills"
+        self.assertLessEqual({"mobilebuildmcp", "swiftui-pro", "run-remote-dev-server"}, excluded)
+        self.assertEqual({path.name for path in skills.iterdir()}, available - excluded)
+        self.assertTrue(all((path / "SKILL.md").is_file() for path in skills.iterdir()))
+        self.assertIn(f"{len(available - excluded)} skills", result.stdout)
+        # The environment owns settings, hooks and MCP servers.
+        self.assertFalse((self.codex_home / "config.toml").exists())
+        self.assertFalse((self.home / ".agents/xcode-skills").exists())
+        self.assertFalse(self.profile.exists())
+        self.assertEqual(self.recorded_calls(), [])
+        self.run_script("bootstrap.sh", "--cloud")
+
+    def test_cloud_setup_preserves_settings_and_drops_newly_excluded_links(self):
+        self.codex_home.mkdir()
+        settings = {
+            "config.toml": '[mcp_servers.environment]\ncommand = "keep"\n',
+            "hooks.json": '{"hooks": {"Stop": []}}\n',
+        }
+        for name, content in settings.items():
+            (self.codex_home / name).write_text(content)
+        skills = self.home / ".agents/skills"
+        skills.mkdir(parents=True)
+        stale = skills / "mobilebuildmcp"
+        stale.symlink_to(ROOT / ".agents/skills/mobilebuildmcp")
+        other = skills / "swiftui-pro"
+        other.mkdir()
+        self.run_script("bootstrap.sh", "--cloud")
+        self.assertFalse(stale.is_symlink())
+        self.assertTrue(other.is_dir())
+        for name, content in settings.items():
+            self.assertEqual((self.codex_home / name).read_text(), content)
+
+    def test_cloud_setup_keeps_an_existing_instruction_file(self):
+        self.codex_home.mkdir()
+        existing = self.codex_home / "AGENTS.md"
+        existing.write_text("environment rules")
+        result = self.run_script("bootstrap.sh", "--cloud", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(existing.read_text(), "environment rules")
 
     def test_fresh_codex_setup_does_not_create_claude_profile(self):
         # Poison the optional commands: default setup must not even probe their CLIs.
