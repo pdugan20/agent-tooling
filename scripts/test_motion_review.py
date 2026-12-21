@@ -20,6 +20,17 @@ MENU_PATCH = (
     "-  transition: 'transform 260ms cubic-bezier(0.34, 1.25, 0.5, 1)'\n"
     "+  transition: 'transform 150ms var(--motion-ease-out)'\n*** End Patch"
 )
+# A spreadsheet capture that doubles its PNG resolution, from the PAT-442 incident.
+PNG_EXPORT_PATCH = (
+    "*** Begin Patch\n*** Update File: build.mjs\n@@\n"
+    '- const piece = await check.render({sheetName: name, range: r, scale: 1.0, format: "png"});\n'
+    '+ const piece = await check.render({sheetName: name, range: r, scale: 2.0, format: "png"});\n'
+    "*** End Patch"
+)
+
+
+def added_line_patch(path: str, line: str) -> str:
+    return f"*** Begin Patch\n*** Update File: {path}\n@@\n+{line}\n*** End Patch"
 
 
 class TouchesMotionTests(unittest.TestCase):
@@ -143,6 +154,44 @@ class TouchesMotionTests(unittest.TestCase):
             )
         )
 
+    def test_png_export_scale_is_not_motion(self) -> None:
+        self.assertFalse(motion_review.touches_motion("apply_patch", {"command": PNG_EXPORT_PATCH}))
+        for line in (
+            "await sheet.render({ format: 'png', scale: 3 })",
+            'await sheet.render({ "format": "png", scale: .5, range })',
+            'await sheet.render({ scale: 2e0, format: "png" })',
+        ):
+            with self.subTest(line=line):
+                patch = added_line_patch("capture.ts", line)
+                self.assertFalse(motion_review.touches_motion("apply_patch", patch))
+
+    def test_scale_outside_a_png_export_still_counts(self) -> None:
+        for path, line in (
+            ("menu.css", ".menu[data-open] { scale: 0.96; }"),
+            ("menu.js", "gsap.to(menu, { scale: 1, opacity: 1 })"),
+            ("Card.jsx", "<motion.div initial={{ opacity: 0, scale: 0.96 }} />"),
+            ("Card.jsx", "card.render({ scale: 0.96 })"),
+            ("build.mjs", 'await check.render({ format: "png", scale: zoom })'),
+            (
+                "build.mjs",
+                'const shot = sheet.render({ format: "png", scale: 2 }), pop = { scale: 0.9 };',
+            ),
+            ("Card.jsx", "menu.render({ label: 'format: \"png\"', scale: 0.96 })"),
+            ("Card.jsx", 'menu.render({ format: "png" + suffix, scale: 0.96 })'),
+            ("Card.jsx", 'applyFrame({ /* .render({ format: "png", */ scale: 0.96 })'),
+            ("Card.jsx", 'menu.render({ format: "png", scale: 0.96 }, onFrame)'),
+        ):
+            with self.subTest(path=path, line=line):
+                patch = added_line_patch(path, line)
+                self.assertTrue(motion_review.touches_motion("apply_patch", patch))
+
+    def test_png_export_with_real_motion_in_one_patch_counts(self) -> None:
+        patch = PNG_EXPORT_PATCH.replace(
+            "*** End Patch",
+            "*** Update File: menu.css\n@@\n+.menu { transition: scale 150ms; }\n*** End Patch",
+        )
+        self.assertTrue(motion_review.touches_motion("apply_patch", {"command": patch}))
+
 
 class SessionTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -228,6 +277,19 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(result, (0, "", ""))
         self.assertFalse(motion_review.state_file("s1").exists())
         self.assertEqual(self.stop("Batch complete."), (0, "", ""))
+
+    def test_png_export_scale_change_leaves_the_session_alone(self) -> None:
+        result = self.run_hook(
+            {
+                "hook_event_name": "PostToolUse",
+                "session_id": "s1",
+                "tool_name": "apply_patch",
+                "tool_input": {"command": PNG_EXPORT_PATCH},
+            }
+        )
+        self.assertEqual(result, (0, "", ""))
+        self.assertFalse(motion_review.state_file("s1").exists())
+        self.assertEqual(self.stop("Exported the sheet at twice the resolution."), (0, "", ""))
 
     def test_reminder_does_not_demand_a_disclaimer_on_unrelated_replies(self) -> None:
         self.edit()
