@@ -8,6 +8,10 @@ version when compatibility requires it.
 
 ### Fixed
 
+- **This Mac** keeps the last complete skill and plugin inventory when a refresh stalls or returns
+  incomplete data. It shows the affected source, the last successful refresh and how to retry.
+  Snapshot coverage includes counts and timings for each source.
+
 - `npm run lint:claude` checks the shared instructions again. ClaudeLint 0.10.0 found no files in this repository and
   reported success, and 0.13.0 checks `AGENTS.md`. File references in it are no longer checked, since they name
   paths in other repositories.

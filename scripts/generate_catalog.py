@@ -9,7 +9,10 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+import time
 import tomllib
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -762,13 +765,33 @@ def include_runtime_plugin(
 
 
 def run_json_command(command: list[str]) -> Any:
-    completed = subprocess.run(command, check=True, capture_output=True, text=True, timeout=20)
+    # A cold marketplace lookup can take more than two minutes.
+    timeout = 240 if command[0] == "codex" else 20
+    completed = subprocess.run(command, check=True, capture_output=True, text=True, timeout=timeout)
     return json.loads(completed.stdout)
 
 
 def build_runtime_snapshot(
-    repos_root: Path | None = None, *, include_claude: bool = False
+    repos_root: Path | None = None,
+    *,
+    include_claude: bool = False,
+    on_start: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
+    providers = {}
+
+    def start(name: str) -> float:
+        if on_start:
+            on_start(name)
+        return time.monotonic()
+
+    def record(name: str, started: float, count: int, failed: bool = False):
+        providers[name] = {
+            "count": count,
+            "seconds": round(time.monotonic() - started, 3),
+            "failed": failed,
+        }
+
+    started = start("Configuration")
     canonical = build_catalog()
     canonical_skills = [item for item in canonical["items"] if item["type"] == "skill"]
     plugin_metadata = load_json(PLUGIN_METADATA)
@@ -782,26 +805,39 @@ def build_runtime_snapshot(
     configuration, settings = runtime_configuration(
         Path.home(), warnings, include_claude=include_claude
     )
+    record("Configuration", started, len(configuration), bool(warnings))
+    started = start("User skills")
+    prior = len(warnings)
     items = user_skill_items(
         canonical_skills, Path.home(), warnings, settings, include_claude=include_claude
     )
+    record("User skills", started, len(items), len(warnings) != prior)
 
     def plugin_inventory(runtime: str, fallback: Any) -> Any:
+        label = f"{runtime.title()} plugins"
+        started = start(label)
         try:
             data = run_json_command([runtime, "plugin", "list", "--json"])
             if not isinstance(data, type(fallback)):
                 raise ValueError("unexpected inventory shape")
-            rows = data.get("installed", []) if runtime == "codex" else data
+            rows = data.get("installed") if runtime == "codex" else data
             if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
                 raise ValueError("unexpected plugin rows")
+            config_key = "plugins" if runtime == "codex" else "enabledPlugins"
+            if not rows and settings.get(runtime, {}).get(config_key):
+                raise ValueError("configured plugins missing")
             required = ("pluginId", "name") if runtime == "codex" else ("id",)
-            if not all(all(isinstance(row.get(key), str) for key in required) for row in rows):
+            if not all(
+                all(isinstance(row.get(key), str) and row[key].strip() for key in required)
+                and isinstance(row.get("enabled"), bool)
+                for row in rows
+            ):
                 raise ValueError("missing plugin identity")
+            record(label, started, len(rows))
             return data
         except (OSError, ValueError, subprocess.SubprocessError):
-            warnings.append(
-                f"{runtime.title()} CLI plugin inventory unavailable; skills are still shown."
-            )
+            record(label, started, 0, failed=True)
+            warnings.append(f"{runtime.title()} CLI plugin inventory unavailable or empty.")
             return fallback
 
     codex_data = plugin_inventory("codex", {})
@@ -932,10 +968,14 @@ def build_runtime_snapshot(
     items = merge_runtime_plugins(items)
 
     if repos_root is not None:
-        items.extend(project_skill_items(repos_root, include_claude=include_claude))
+        started = start("Project skills")
+        projects = project_skill_items(repos_root, include_claude=include_claude)
+        record("Project skills", started, len(projects), failed=not projects)
+        items.extend(projects)
 
     return {
         "generatedAt": datetime.now(UTC).isoformat(),
+        "providers": providers,
         "items": items,
         "message": (
             "Observed user skill entrypoints and CLI plugin reports; "
@@ -1003,6 +1043,68 @@ def rendered_json(data: dict[str, Any]) -> str:
     return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 
+def write_private_json(path: Path, data: dict[str, Any]) -> None:
+    """Publish only complete files, with private permissions even on the first write."""
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, prefix=".runtime-", suffix=".tmp", delete=False
+    ) as temp:
+        staged = Path(temp.name)
+        try:
+            temp.write(rendered_json(data))
+            temp.close()
+            os.replace(staged, path)
+        finally:
+            staged.unlink(missing_ok=True)
+
+
+def refresh_runtime_snapshot(
+    repos_root: Path | None, *, include_claude: bool, confirm_empty: list[str]
+) -> None:
+    """A failed or interrupted refresh leaves the old data and a separate retry notice."""
+    status = RUNTIME_DATA.with_name("runtime-refresh.local.json")
+    attempt = {
+        "attemptedAt": datetime.now(UTC).isoformat(),
+        "includeClaude": include_claude,
+        "includeProjects": repos_root is not None,
+    }
+
+    def mark(*names: str) -> None:
+        write_private_json(status, {**attempt, "providers": names})
+
+    snapshot = build_runtime_snapshot(repos_root, include_claude=include_claude, on_start=mark)
+    # Zero can be valid on a skill-only machine. A populated provider going
+    # empty is ambiguous, including for snapshots predating provider counts.
+    for runtime in ("codex", "claude"):
+        label = f"{runtime.title()} plugins"
+        current = snapshot["providers"].get(label)
+        if not current or current["count"] or current["failed"] or runtime in confirm_empty:
+            continue
+        if RUNTIME_DATA.exists():
+            previous = load_json(RUNTIME_DATA)
+            current["failed"] = bool(
+                previous.get("providers", {}).get(label, {}).get("count")
+            ) or any(
+                item.get("type") == "plugin" and runtime in item.get("runtimes", [])
+                for item in previous["items"]
+            )
+    failed = []
+    for name, result in snapshot["providers"].items():
+        print(f"{name} · {result['count']} entries in {result['seconds']} s")
+        if result["failed"]:
+            failed.append(name)
+    if not snapshot["items"] and not failed:
+        failed.append("Inventory")
+    if failed:
+        mark(*failed)
+        raise CatalogError(
+            f"{', '.join(failed)} unavailable or incomplete. "
+            "No snapshot written. Retry npm run catalog:snapshot with the same options."
+        )
+    mark("Snapshot publication")
+    write_private_json(RUNTIME_DATA, snapshot)
+    status.unlink(missing_ok=True)
+
+
 def write_or_check_catalog(*, check: bool) -> None:
     expected = rendered_json(build_catalog())
     if check:
@@ -1020,6 +1122,13 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--snapshot-runtime", action="store_true")
     parser.add_argument(
+        "--confirm-empty-plugins",
+        choices=("codex", "claude"),
+        action="append",
+        default=[],
+        help="Accept a verified removal of all plugins from the named client.",
+    )
+    parser.add_argument(
         "--include-claude", action="store_true", help="Include Claude Code in the local snapshot."
     )
     parser.add_argument(
@@ -1033,13 +1142,13 @@ def main() -> None:
         parser.error("--repos-root requires --snapshot-runtime")
 
     try:
-        write_or_check_catalog(check=args.check)
+        if args.check or not args.snapshot_runtime:
+            write_or_check_catalog(check=args.check)
         if args.snapshot_runtime:
-            RUNTIME_DATA.write_text(
-                rendered_json(
-                    build_runtime_snapshot(args.repos_root, include_claude=args.include_claude)
-                ),
-                encoding="utf-8",
+            refresh_runtime_snapshot(
+                args.repos_root,
+                include_claude=args.include_claude,
+                confirm_empty=args.confirm_empty_plugins,
             )
             print(f"Generated local snapshot {RUNTIME_DATA.relative_to(ROOT)}.")
             print("Open /catalog/?runtime=local and choose This Mac to view it.")

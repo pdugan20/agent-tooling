@@ -2,12 +2,173 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import generate_catalog
+
+
+class SnapshotRefreshTests(unittest.TestCase):
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.data = root / "runtime-data.local.json"
+        self.status = root / "runtime-refresh.local.json"
+        self.previous = json.dumps(
+            {
+                "generatedAt": "2026-01-01T00:00:00Z",
+                "items": [{"name": "original", "type": "plugin", "runtimes": ["codex", "claude"]}],
+            }
+        )
+        self.data.write_text(self.previous)
+        self.enterContext(mock.patch.dict(os.environ, {}, clear=True))
+        self.enterContext(mock.patch.object(Path, "home", return_value=root))
+        self.enterContext(mock.patch.object(generate_catalog, "RUNTIME_DATA", self.data))
+        self.enterContext(mock.patch.object(generate_catalog, "ROOT", root))
+        self.enterContext(
+            mock.patch.object(generate_catalog, "build_catalog", return_value={"items": []})
+        )
+        self.enterContext(mock.patch.object(generate_catalog, "write_or_check_catalog"))
+        self.enterContext(mock.patch("sys.argv", ["catalog", "--snapshot-runtime"]))
+        self.enterContext(mock.patch("builtins.print"))
+        self.command = generate_catalog.run_json_command
+        self.run = self.enterContext(mock.patch.object(generate_catalog, "run_json_command"))
+        self.good = {"installed": [{"pluginId": "demo@example", "name": "demo", "enabled": True}]}
+
+    def test_failed_empty_or_partial_provider_never_overwrites_last_success(self):
+        for response in (
+            subprocess.TimeoutExpired("private-command", 10),
+            subprocess.CalledProcessError(1, "private-command"),
+            FileNotFoundError(),
+            {},
+            {"installed": []},
+            {"installed": [{}]},
+            {"installed": "private"},
+        ):
+            with self.subTest(response=response):
+                self.run.side_effect = [response]
+                with self.assertRaisesRegex(SystemExit, "Codex plugins") as exc:
+                    generate_catalog.main()
+                self.assertEqual(self.data.read_text(), self.previous)
+                self.assertIn("Codex plugins", json.loads(self.status.read_text())["providers"])
+                self.assertNotIn("private", str(exc.exception) + self.status.read_text())
+
+    def test_interruption_and_recovery(self):
+        self.run.side_effect = [KeyboardInterrupt(), self.good]
+        with self.assertRaises(KeyboardInterrupt):
+            generate_catalog.main()
+        self.assertEqual(self.data.read_text(), self.previous)
+        self.assertEqual(json.loads(self.status.read_text())["providers"], ["Codex plugins"])
+        generate_catalog.main()
+        self.assertFalse(self.status.exists())
+        result = json.loads(self.data.read_text())
+        self.assertEqual(result["items"][0]["name"], "demo")
+        self.assertEqual(result["providers"]["Codex plugins"]["count"], 1)
+        self.assertGreaterEqual(result["providers"]["Codex plugins"]["seconds"], 0)
+        self.assertEqual(self.data.stat().st_mode & 0o777, 0o600)
+
+    def test_failure_on_optional_provider_keeps_complete_snapshot_and_retry_scope(self):
+        self.run.side_effect = [self.good, []]
+        with (
+            mock.patch("sys.argv", ["catalog", "--snapshot-runtime", "--include-claude"]),
+            self.assertRaisesRegex(SystemExit, "Claude plugins"),
+        ):
+            generate_catalog.main()
+        self.assertEqual(self.data.read_text(), self.previous)
+        status = json.loads(self.status.read_text())
+        self.assertEqual(status["providers"], ["Claude plugins"])
+        self.assertTrue(status["includeClaude"])
+
+    def test_no_previous_result_does_not_publish_empty_success(self):
+        self.data.unlink()
+        self.run.return_value = {"installed": []}
+        with self.assertRaises(SystemExit):
+            generate_catalog.main()
+        self.assertFalse(self.data.exists())
+        self.assertTrue(self.status.exists())
+
+    def test_skill_only_installation_can_report_a_legitimately_empty_plugin_list(self):
+        self.data.unlink()
+        self.run.return_value = {"installed": []}
+        skills = [{"name": "example", "type": "skill"}]
+        with mock.patch.object(generate_catalog, "user_skill_items", return_value=skills):
+            generate_catalog.main()
+            generate_catalog.main()
+        self.assertEqual(json.loads(self.data.read_text())["items"], skills)
+        self.assertFalse(self.status.exists())
+
+    def test_missing_installed_key_is_never_an_empty_list(self):
+        self.data.unlink()
+        self.run.return_value = {}
+        with (
+            mock.patch.object(
+                generate_catalog,
+                "user_skill_items",
+                return_value=[{"name": "example", "type": "skill"}],
+            ),
+            self.assertRaisesRegex(SystemExit, "Codex plugins"),
+        ):
+            generate_catalog.main()
+        self.assertFalse(self.data.exists())
+
+    def test_confirming_removal_only_accepts_a_valid_empty_response(self):
+        self.run.side_effect = [{}, {"installed": []}]
+        with (
+            mock.patch(
+                "sys.argv", ["catalog", "--snapshot-runtime", "--confirm-empty-plugins", "codex"]
+            ),
+            mock.patch.object(
+                generate_catalog,
+                "user_skill_items",
+                return_value=[{"name": "example", "type": "skill"}],
+            ),
+        ):
+            with self.assertRaisesRegex(SystemExit, "Codex plugins"):
+                generate_catalog.main()
+            self.assertEqual(self.data.read_text(), self.previous)
+            generate_catalog.main()
+        self.assertEqual(
+            json.loads(self.data.read_text())["providers"]["Codex plugins"]["count"], 0
+        )
+
+    def test_requested_empty_project_scan_cannot_replace_the_last_inventory(self):
+        self.run.return_value = self.good
+        with (
+            mock.patch(
+                "sys.argv", ["catalog", "--snapshot-runtime", "--repos-root", str(self.data.parent)]
+            ),
+            self.assertRaisesRegex(SystemExit, "Project skills"),
+        ):
+            generate_catalog.main()
+        self.assertEqual(self.data.read_text(), self.previous)
+        status = json.loads(self.status.read_text())
+        self.assertEqual(status["providers"], ["Project skills"])
+        self.assertTrue(status["includeProjects"])
+        self.assertNotIn(str(self.data.parent), self.status.read_text())
+
+    def test_interrupted_replace_preserves_snapshot_and_removes_temp_file(self):
+        self.run.return_value = self.good
+        replace = os.replace
+
+        def fail_snapshot(source, dest):
+            if Path(dest) == self.data:
+                raise OSError("write failed")
+            replace(source, dest)
+
+        with mock.patch("os.replace", side_effect=fail_snapshot), self.assertRaises(SystemExit):
+            generate_catalog.main()
+        self.assertEqual(self.data.read_text(), self.previous)
+        self.assertEqual(set(self.data.parent.iterdir()), {self.status, self.data})
+
+    def test_plugin_discovery_timeout_is_finite_and_allows_slow_success(self):
+        with mock.patch("subprocess.run") as run:
+            run.return_value.stdout = json.dumps(self.good)
+            self.command(["codex", "plugin", "list", "--json"])
+            self.assertEqual(run.call_args.kwargs["timeout"], 240)
+            self.command(["claude", "plugin", "list", "--json"])
+            self.assertEqual(run.call_args.kwargs["timeout"], 20)
 
 
 class CatalogGenerationTests(unittest.TestCase):

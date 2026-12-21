@@ -89,7 +89,7 @@ npm run catalog
 
 The development server binds to `127.0.0.1:4173` with route `/catalog/`; it is loopback-only by default.
 To compare installed state, run `npm run catalog:snapshot`, open `/catalog/?runtime=local`, and choose **This Mac**.
-The generated `catalog/runtime-data.local.json` is ignored by Git.
+The snapshot and its refresh status stay in ignored files. Reload the page after each refresh.
 
 To include canonical skills from immediate child primary repositories, pass your repository collection directory:
 
@@ -103,9 +103,17 @@ Claude profile's `skills` folder. Links resolving to the same entrypoint share a
 name remain separate. External entries are observations, not additions to the selected inventory.
 
 The local snapshot also summarizes configuration presence and MCP/hook/skill-override counts without copying
-commands, URLs, environment values, or credentials. Missing CLI inventories produce notices rather than hiding
-observed skills. Expand **Snapshot coverage** for those notices. System/admin skills, plugin skill trees, nested
-project skill directories, and effective project or managed policy remain outside the scan.
+commands, URLs, environment values, or credentials. Expand **Snapshot coverage** for counts and elapsed time
+by source. Plugin discovery allows up to four minutes for Codex and 20 seconds for optional Claude discovery.
+Pass `--include-claude` to request both. A timeout, malformed response, unexpected empty plugin list, empty requested
+project scan or interrupted write leaves the previous snapshot intact. **This Mac** shows the incomplete
+source and last verified refresh. Check the named source, then repeat the command with the same options.
+The notice clears after a complete refresh. A machine with skills and no plugins can report zero plugins.
+If you deliberately removed all previously listed plugins, verify that with the client and pass
+`--confirm-empty-plugins codex` or `--confirm-empty-plugins claude` for that refresh. Configuration still
+listing plugins, a failed read or a malformed response always blocks publication.
+System/admin skills, plugin skill trees, nested project skill
+directories, and effective project or managed policy remain outside the scan.
 
 Skill details distinguish declared Codex and Claude invocation policies and show observed local overrides. Automatic
 eligibility is not a promise that a runtime will invoke the skill, and file presence does not prove session availability.
