@@ -37,7 +37,8 @@ universal validators. See [authoring](authoring.md).
 
 Renovate owns npm and GitHub Actions update PRs under [`renovate.json`](../renovate.json).
 Dependabot's retained configuration sets its update PR limits to zero. Reviewed Renovate rules permit selected
-minor and patch updates to merge after required checks; major and other exceptional changes need dashboard approval.
+minor and patch updates to merge after required checks. GitHub Actions pins and packages with platform-specific
+lockfile entries need review, and major and other exceptional changes need dashboard approval.
 This does not authorize automatic instruction, plugin, or skill updates.
 
 GitHub Actions use full commit pins. Exact tool versions and checksums live in the configuration and installer files
