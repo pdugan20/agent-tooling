@@ -51,6 +51,7 @@ export interface CatalogItem {
   type: CapabilityType;
   version: string;
   lockedRef?: string | null;
+  verifiedCommit?: string | null;
   contentHash?: string;
   freshness?: { checkedAt: string; status: string; upstreamCommit?: string };
 }

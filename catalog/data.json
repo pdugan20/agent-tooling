@@ -2,6 +2,7 @@
   "generatedFrom": [
     ".agents/skills/*/SKILL.md",
     "skills-lock.json",
+    "config/skill-source-commits.json",
     "config/codex-plugins.txt",
     "config/codex-managed-plugins.txt",
     "config/claude-plugins.txt",
@@ -36,6 +37,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/feature-delivery/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -66,6 +68,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/code-native-ui-ideation/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -96,6 +99,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/bootstrap-repository/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -126,6 +130,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/scaffold-mintlify-site/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -156,6 +161,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/review-mintlify-docs/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -186,6 +192,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/generate-mintlify-reference/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -216,6 +223,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/write-mintlify-changelog/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -246,6 +254,7 @@
       "sourceUrl": "https://github.com/getsentry/MobileBuildMCP/blob/v2.7.1/skills/mobilebuildmcp/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -276,6 +285,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/tune-mobile-client-performance/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -306,6 +316,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/integrate-app-intents/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -336,6 +347,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/run-remote-dev-server/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -366,6 +378,7 @@
       "sourceUrl": "https://github.com/twostraws/swiftui-agent-skill/blob/f2920b63995263f57b3e198674e89a602efba6d2/swiftui-pro/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "2.0.0"
     },
     {
@@ -393,9 +406,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/apple-design",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/apple-design/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -423,9 +437,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/animate-expo",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/animate-expo/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animate-expo/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -453,9 +468,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/review-animations",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/review-animations/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/review-animations/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -483,9 +499,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/find-animation-opportunities",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/find-animation-opportunities/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/find-animation-opportunities/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -513,9 +530,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/animation-vocabulary",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/animation-vocabulary/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animation-vocabulary/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -543,9 +561,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/emil-design-eng",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/emil-design-eng/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -573,9 +592,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/pick-ui-library",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/pick-ui-library/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/pick-ui-library/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -603,9 +623,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/improve-animations",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/improve-animations/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/improve-animations/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -633,9 +654,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/animation-performance",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/animation-performance/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animation-performance/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -663,9 +685,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/choreograph",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/choreograph/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/choreograph/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -693,9 +716,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/gestures",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/gestures/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/gestures/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -723,9 +747,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/remove-animations",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/remove-animations/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/remove-animations/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -753,9 +778,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/break-ui",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/break-ui/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/break-ui/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -783,9 +809,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/mobile-native",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/mobile-native/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/mobile-native/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -813,9 +840,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/learn-taste",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/learn-taste/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/learn-taste/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -843,9 +871,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/ui-research",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/ea0f5d899893ac08b4ca2e6d7742366844f86882/skills/ui-research/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "ea0f5d899893ac08b4ca2e6d7742366844f86882",
       "version": "Git"
     },
     {
@@ -873,9 +902,10 @@
       "skillsShUrl": "https://skills.sh/addyosmani/web-quality-skills/accessibility",
       "source": "third-party",
       "sourceLabel": "Addy Osmani",
-      "sourceUrl": "https://github.com/addyosmani/web-quality-skills/blob/main/skills/accessibility/SKILL.md",
+      "sourceUrl": "https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/accessibility/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
       "version": "2.0"
     },
     {
@@ -906,6 +936,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/align-ui-to-design-system/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -936,6 +967,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/analyze-ui-video/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -963,9 +995,10 @@
       "skillsShUrl": "https://skills.sh/emilkowalski/skills/animate",
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/main/skills/animate/SKILL.md",
+      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animate/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "version": "Git"
     },
     {
@@ -996,6 +1029,7 @@
       "sourceUrl": "https://github.com/ast-grep/agent-skill/blob/0613dc7f82bbfb3b557380b54726b92f73358460/ast-grep/skills/ast-grep/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1026,6 +1060,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/audit-design-system-health/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1056,6 +1091,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/compare-ui-pixels/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1086,6 +1122,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/feature-spike/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1116,6 +1153,7 @@
       "sourceUrl": "https://github.com/vercel-labs/skills/blob/d6b37f62ae23c3825b0ed16c73e123eee0a41fdc/skills/find-skills/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1146,6 +1184,7 @@
       "sourceUrl": "https://github.com/pdugan20/skills/blob/v3.8.2/skills/hunt-bug-classes/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1173,9 +1212,10 @@
       "skillsShUrl": "https://skills.sh/dadederk/ios-accessibility-agent-skill/ios-accessibility",
       "source": "third-party",
       "sourceLabel": "Daniel Devesa Derksen-Staats",
-      "sourceUrl": "https://github.com/dadederk/ios-accessibility-agent-skill/blob/main/ios-accessibility/SKILL.md",
+      "sourceUrl": "https://github.com/dadederk/ios-accessibility-agent-skill/blob/dcc3a36ce1d0099341d545c1af4eb5a8c989bf66/ios-accessibility/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "dcc3a36ce1d0099341d545c1af4eb5a8c989bf66",
       "version": "Git"
     },
     {
@@ -1203,9 +1243,10 @@
       "skillsShUrl": "https://skills.sh/currents-dev/playwright-best-practices-skill/playwright-best-practices",
       "source": "third-party",
       "sourceLabel": "Currents",
-      "sourceUrl": "https://github.com/currents-dev/playwright-best-practices-skill/blob/main/playwright-best-practices/SKILL.md",
+      "sourceUrl": "https://github.com/currents-dev/playwright-best-practices-skill/blob/0b75b5835a87de1fdd202ba965f3bc5a27738fdf/playwright-best-practices/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
       "version": "1.2"
     },
     {
@@ -1236,6 +1277,7 @@
       "sourceUrl": "https://github.com/shadcn-ui/ui/blob/4233ed1caded8c38f4bc14b14afe1f93ebcaf966/skills/shadcn/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1266,6 +1308,7 @@
       "sourceUrl": "https://github.com/benjitaylor/skills/blob/299140fafd08df55a9c234e610c3f64af3f45531/stageshow/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "1.1.1"
     },
     {
@@ -1296,6 +1339,7 @@
       "sourceUrl": "https://github.com/onewave-ai/claude-skills/blob/b2267d9171af4f56848d82992381b20b89b44056/technical-writer/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "Git"
     },
     {
@@ -1326,6 +1370,7 @@
       "sourceUrl": "https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/composition-patterns/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "1.0.0"
     },
     {
@@ -1356,6 +1401,7 @@
       "sourceUrl": "https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/react-best-practices/SKILL.md",
       "state": "Configured",
       "type": "skill",
+      "verifiedCommit": null,
       "version": "1.0.0"
     },
     {

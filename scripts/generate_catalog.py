@@ -25,8 +25,11 @@ CODEX_RUNTIME_MARKETPLACES = {"openai-bundled", "openai-primary-runtime"}
 HIDDEN_RUNTIME_PLUGIN_IDS = {"codex-app-tools@openai-bundled"}
 PLUGIN_METADATA = CATALOG_ROOT / "plugin-metadata.json"
 SKILLS_LOCK = ROOT / "skills-lock.json"
+SOURCE_COMMITS = ROOT / "config/skill-source-commits.json"
 AGENT_TOOLING_REPOSITORY = "https://github.com/pdugan20/agent-tooling"
 PATRICK_SKILLS_SOURCE = "pdugan20/skills"
+# Renamed GitHub repositories that locks can still name. GitHub redirects each old name.
+SOURCE_ALIASES = {"emilkowalski/skill": "emilkowalski/skills"}
 
 UPSTREAM_SOURCE_LABELS = {
     "shadcn-ui/ui": "shadcn/ui",
@@ -99,6 +102,69 @@ def github_file_url(repository_url: str, path: str, ref: str = "main") -> str:
     return f"{repository_url.rstrip('/')}/blob/{ref}/{path.lstrip('/')}"
 
 
+def canonical_source(source: str | None) -> str | None:
+    """Return the current name of a lock entry's source repository."""
+    return SOURCE_ALIASES.get(source, source) if source else None
+
+
+def verified_source_commit(lock_entry: dict[str, Any]) -> str | None:
+    """Return the upstream commit checked against this exact lock entry, if it names no ref."""
+    if lock_entry.get("ref"):
+        return None
+    identity = (
+        canonical_source(lock_entry.get("source")),
+        lock_entry.get("skillPath"),
+        lock_entry.get("computedHash"),
+    )
+    for entry in load_json(SOURCE_COMMITS)["commits"]:
+        if (entry["source"], entry["skillPath"], entry["computedHash"]) == identity:
+            return entry["commit"]
+    return None
+
+
+def locked_source_fields(lock_entry: dict[str, Any]) -> dict[str, Any]:
+    """Return the upstream link and revision evidence for one skills-lock.json entry."""
+    verified_commit = verified_source_commit(lock_entry)
+    return {
+        "sourceUrl": github_file_url(
+            f"https://github.com/{canonical_source(lock_entry['source'])}",
+            lock_entry["skillPath"],
+            lock_entry.get("ref") or verified_commit or "main",
+        ),
+        "lockedRef": lock_entry.get("ref"),
+        "verifiedCommit": verified_commit,
+        "contentHash": lock_entry.get("computedHash"),
+    }
+
+
+def linked_skill_source(skill_path: Path, name: str) -> dict[str, Any]:
+    """Name the owner of a user skill linked from another checkout or from Xcode.
+
+    The checkout's lock names a vendored skill's upstream. Otherwise its origin owns the skill.
+    """
+    if skill_path.parent.parent.name == "xcode-skills":
+        return {"sourceLabel": "Apple (Xcode)"}
+    repository = next((path for path in skill_path.parents if (path / ".git").exists()), None)
+    if repository is None:
+        return {}
+    lock_path = repository / "skills-lock.json"
+    locked = load_json(lock_path).get("skills", {}) if lock_path.is_file() else {}
+    if name in locked:
+        source = canonical_source(locked[name]["source"])
+        fields = locked_source_fields(locked[name])
+    elif repository_url := github_repository_url(repository):
+        source = repository_url.removeprefix("https://github.com/")
+        relative = skill_path.relative_to(repository).as_posix()
+        fields = {"sourceUrl": github_file_url(repository_url, relative)}
+    else:
+        return {}
+    return {
+        "sourceLabel": UPSTREAM_SOURCE_LABELS.get(source, source),
+        **fields,
+        **provenance_fields(source="local", source_url=fields["sourceUrl"]),
+    }
+
+
 def github_repository_url(repository: Path) -> str | None:
     """Resolve a checkout's origin to an HTTPS GitHub repository URL."""
     completed = subprocess.run(
@@ -109,6 +175,8 @@ def github_repository_url(repository: Path) -> str | None:
         text=True,
     )
     remote = completed.stdout.strip()
+    # An SSH config can alias github.com per account, such as git@github-work:owner/repository.git.
+    remote = re.sub(r"^git@github-[\w-]+:", "git@github.com:", remote)
     if remote.startswith("git@github.com:"):
         remote = f"https://github.com/{remote.removeprefix('git@github.com:')}"
     elif remote.startswith("ssh://git@github.com/"):
@@ -380,6 +448,7 @@ def user_skill_items(
                             "type": "skill",
                             "version": "Unverified",
                             "invocationByRuntime": policies,
+                            **linked_skill_source(resolved, name),
                         }
                     )
                     item.update(
@@ -514,7 +583,9 @@ def project_skill_items(repos_root: Path, *, include_claude: bool = False) -> li
             )
             policies = invocation_policies(skill_root, frontmatter)
             lock_entry = locked_skills.get(name, {})
-            upstream_source = lock_entry.get("source") if isinstance(lock_entry, dict) else None
+            upstream_source = (
+                canonical_source(lock_entry.get("source")) if isinstance(lock_entry, dict) else None
+            )
             source = (
                 "personal"
                 if upstream_source == PATRICK_SKILLS_SOURCE
@@ -529,14 +600,9 @@ def project_skill_items(repos_root: Path, *, include_claude: bool = False) -> li
             )
             repository_url = github_repository_url(repository)
             relative_skill_path = f".agents/skills/{name}/SKILL.md"
-            source_url = None
-            if upstream_source:
-                source_url = github_file_url(
-                    f"https://github.com/{upstream_source}",
-                    lock_entry["skillPath"],
-                    lock_entry.get("ref", "main"),
-                )
-            elif repository_url:
+            lock_fields = locked_source_fields(lock_entry) if upstream_source else {}
+            source_url = lock_fields.get("sourceUrl")
+            if not upstream_source and repository_url:
                 source_url = github_file_url(repository_url, relative_skill_path)
             claude_skill = repository / ".claude/skills" / name / "SKILL.md"
             runtimes = ["codex"]
@@ -563,6 +629,7 @@ def project_skill_items(repos_root: Path, *, include_claude: bool = False) -> li
                     "state": "Installed",
                     "type": "skill",
                     "version": read_skill_version(skill_path),
+                    **lock_fields,
                     **provenance_fields(
                         source=source,
                         source_url=source_url,
@@ -634,26 +701,22 @@ def build_catalog() -> dict[str, Any]:
         )
     for path in upstream_paths:
         lock_entry = locked_skills[path.parent.name]
-        source = lock_entry.get("source")
+        source = canonical_source(lock_entry.get("source"))
         source_label = UPSTREAM_SOURCE_LABELS.get(source)
         if not source_label:
             raise CatalogError(f"no catalog source label for locked skill source {source!r}")
         is_patrick_skill = source == PATRICK_SKILLS_SOURCE
+        lock_fields = locked_source_fields(lock_entry)
         skill_items.append(
             skill_item(
                 path,
                 source="personal" if is_patrick_skill else "third-party",
                 source_label=source_label,
-                source_url=github_file_url(
-                    f"https://github.com/{source}",
-                    lock_entry["skillPath"],
-                    lock_entry.get("ref", "main"),
-                ),
+                source_url=lock_fields["sourceUrl"],
             )
         )
 
-        skill_items[-1]["lockedRef"] = lock_entry.get("ref")
-        skill_items[-1]["contentHash"] = lock_entry["computedHash"]
+        skill_items[-1].update(lock_fields)
 
     plugin_groups: dict[str, list[dict[str, Any]]] = {}
     for runtime in ("codex", "claude"):
@@ -710,6 +773,7 @@ def build_catalog() -> dict[str, Any]:
         "generatedFrom": [
             ".agents/skills/*/SKILL.md",
             "skills-lock.json",
+            "config/skill-source-commits.json",
             "config/codex-plugins.txt",
             "config/codex-managed-plugins.txt",
             "config/claude-plugins.txt",

@@ -36,7 +36,10 @@ function DetailBody({ item }: { item: CatalogItem }) {
     },
     item.sourceUrl &&
       item.sourceUrl !== item.repositoryUrl && {
-        detail: "Pinned source used by this catalog",
+        detail:
+          item.type === "skill" && !item.lockedRef && !item.verifiedCommit
+            ? "Default branch, which can move past the installed copy"
+            : "Pinned source used by this catalog",
         icon: FileTextIcon,
         label: item.type === "skill" ? "SKILL.md source" : "Plugin source",
         url: item.sourceUrl,
@@ -110,6 +113,14 @@ function DetailBody({ item }: { item: CatalogItem }) {
             <dd className="break-all font-mono text-xs">
               {item.lockedRef || "Default branch snapshot"}
             </dd>
+            {item.verifiedCommit && (
+              <>
+                <dt className="text-muted-foreground">Matching commit</dt>
+                <dd className="break-all font-mono text-xs">
+                  {item.verifiedCommit}
+                </dd>
+              </>
+            )}
             <dt className="text-muted-foreground">Content hash</dt>
             <dd className="break-all font-mono text-xs">{item.contentHash}</dd>
           </>

@@ -37,6 +37,9 @@ version when compatibility requires it.
 
 ### Added
 
+- The catalog links each selected upstream skill to a verified commit instead of the moving default branch, and shows
+  that commit in its details. **This Mac** also names the owner and source of user skills linked from other
+  checkouts or Xcode. Links fall back to the default branch when a skill's lock hash changes (PAT-444).
 - Added Emil Kowalski's `ui-research` for requested UI research. It can draw on Mobbin references and leaves
   runnable comparisons to `code-native-ui-ideation`.
 - Setup registers `global/hooks/memory_pressure_check.py` as a Codex `SessionStart` hook. When the machine's memory

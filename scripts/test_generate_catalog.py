@@ -260,7 +260,12 @@ class CatalogGenerationTests(unittest.TestCase):
     def test_upstream_skills_keep_their_provenance(self) -> None:
         items = generate_catalog.build_catalog()["items"]
         upstream = {
-            item["name"]: (item["sourceLabel"], item["path"], item["sourceUrl"])
+            item["name"]: (
+                item["sourceLabel"],
+                item["path"],
+                # Verified commits change with each skill update. Their own tests cover them.
+                item["sourceUrl"].replace(item["verifiedCommit"] or "main", "main"),
+            )
             for item in items
             if item["type"] == "skill" and item["source"] == "third-party"
         }
@@ -750,6 +755,84 @@ class CatalogGenerationTests(unittest.TestCase):
             items[0]["skillsShUrl"],
             "https://skills.sh/emilkowalski/skills/apple-design",
         )
+
+    def test_verified_commit_applies_only_to_the_exact_lock_entry(self) -> None:
+        entry = {
+            "source": "emilkowalski/skills",
+            "skillPath": "skills/animate/SKILL.md",
+            "computedHash": "a" * 64,
+        }
+        evidence = {"commits": [{**entry, "commit": "c" * 40}]}
+        pinned = "https://github.com/emilkowalski/skills/blob/" + "c" * 40
+        moving = "https://github.com/emilkowalski/skills/blob/main"
+        cases = (
+            ("exact", {}, pinned, "c" * 40),
+            ("renamed repository", {"source": "emilkowalski/skill"}, pinned, "c" * 40),
+            ("updated skill", {"computedHash": "b" * 64}, moving, None),
+            ("other path", {"skillPath": "skills/x/SKILL.md"}, moving, None),
+            ("declared ref", {"ref": "v1"}, moving.replace("main", "v1"), None),
+        )
+        with mock.patch.object(generate_catalog, "load_json", return_value=evidence):
+            for label, change, prefix, commit in cases:
+                with self.subTest(label):
+                    fields = generate_catalog.locked_source_fields({**entry, **change})
+                    self.assertTrue(fields["sourceUrl"].startswith(prefix + "/skills/"))
+                    self.assertEqual(fields["verifiedCommit"], commit)
+
+    def test_source_commit_evidence_is_complete_and_unambiguous(self) -> None:
+        commits = generate_catalog.load_json(generate_catalog.SOURCE_COMMITS)["commits"]
+        identities = {(e["source"], e["skillPath"], e["computedHash"]) for e in commits}
+        self.assertEqual(len(identities), len(commits))
+        for entry in commits:
+            self.assertRegex(entry["commit"], r"^[0-9a-f]{40}$")
+            self.assertRegex(entry["computedHash"], r"^[0-9a-f]{64}$")
+            self.assertNotIn(entry["source"], generate_catalog.SOURCE_ALIASES)
+
+    def test_linked_user_skills_name_their_owner(self) -> None:
+        remote = mock.Mock(stdout="git@github-work:example/workflows.git\n")
+        with mock.patch.object(generate_catalog.subprocess, "run", return_value=remote):
+            self.assertEqual(
+                generate_catalog.github_repository_url(Path("/x")),
+                "https://github.com/example/workflows",
+            )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkout = root / "workflows"
+            (checkout / ".git").mkdir(parents=True)
+            (checkout / "skills-lock.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "skills": {
+                            "vendored": {
+                                "source": "emilkowalski/skill",
+                                "skillPath": "skills/vendored/SKILL.md",
+                                "computedHash": "d" * 64,
+                            }
+                        },
+                    }
+                )
+            )
+            with mock.patch.object(
+                generate_catalog,
+                "github_repository_url",
+                return_value="https://github.com/example/workflows",
+            ):
+                vendored, authored = (
+                    generate_catalog.linked_skill_source(checkout / f"skills/{name}/SKILL.md", name)
+                    for name in ("vendored", "authored")
+                )
+            apple = generate_catalog.linked_skill_source(root / "xcode-skills/a/SKILL.md", "a")
+            unknown = generate_catalog.linked_skill_source(root / "loose/a/SKILL.md", "a")
+        self.assertEqual(vendored["sourceLabel"], "Emil Kowalski")
+        self.assertEqual(vendored["repositoryUrl"], "https://github.com/emilkowalski/skills")
+        self.assertEqual(authored["sourceLabel"], "example/workflows")
+        self.assertEqual(
+            authored["sourceUrl"],
+            "https://github.com/example/workflows/blob/main/skills/authored/SKILL.md",
+        )
+        self.assertEqual(apple, {"sourceLabel": "Apple (Xcode)"})
+        self.assertEqual(unknown, {})
 
 
 if __name__ == "__main__":
