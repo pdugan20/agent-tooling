@@ -57,14 +57,28 @@
       "automerge": true
     },
     {
-      "description": "Stable GitHub Actions patch and minor updates",
+      "description": "Stable GitHub Actions patch and minor updates open for manual review",
       "matchManagers": ["github-actions"],
       "matchCurrentVersion": "/^v?[1-9]\\d*\\.\\d+\\.\\d+$/",
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "github actions",
       "minimumReleaseAge": "14 days",
       "dependencyDashboardApproval": false,
-      "automerge": true
+      "automerge": false
+    },
+    {
+      "description": "Packages with platform-specific lockfile entries require manual review",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "@tailwindcss/vite",
+        "tailwindcss",
+        "typescript",
+        "vite"
+      ],
+      "matchUpdateTypes": ["patch", "minor"],
+      "groupName": "native lockfile packages",
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "Pre-1.0 minor updates require exception handling",
