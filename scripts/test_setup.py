@@ -84,7 +84,7 @@ class SetupTests(unittest.TestCase):
             "SETUP_CALLS": str(self.calls),
             "SETUP_REPOSITORY": str(ROOT),
         }
-        for name in ("bash", "python3", "git", "dirname", "mkdir", "ln", "readlink", "awk"):
+        for name in ("bash", "python3", "git", "dirname", "mkdir", "ln", "readlink", "rm", "awk"):
             (self.bin / name).symlink_to(shutil.which(name))
         for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
             path = self.bin / name

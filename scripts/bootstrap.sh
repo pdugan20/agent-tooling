@@ -68,7 +68,7 @@ for skill_dir in "$ROOT"/.agents/skills/*; do
   if [[ $excluded == *" ${skill_dir##*/} "* ]]; then
     # Drop a link this script made before the skill joined the list.
     old_link="$skills_target/${skill_dir##*/}"
-    if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then unlink "$old_link"; fi
+    if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then rm "$old_link"; fi
     continue
   fi
   link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
