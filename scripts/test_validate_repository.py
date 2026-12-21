@@ -61,12 +61,20 @@ class RepositoryValidationTests(unittest.TestCase):
                 ),
             ),
             (
-                "pre-1.0 minor automerge",
+                "Actions automerge",
+                lambda value: value["packageRules"][3].__setitem__("automerge", True),
+            ),
+            (
+                "native lockfile automerge",
                 lambda value: value["packageRules"][4].__setitem__("automerge", True),
             ),
             (
-                "major automerge",
+                "pre-1.0 minor automerge",
                 lambda value: value["packageRules"][5].__setitem__("automerge", True),
+            ),
+            (
+                "major automerge",
+                lambda value: value["packageRules"][6].__setitem__("automerge", True),
             ),
             (
                 "unsafe terminal gate removed",
@@ -124,6 +132,10 @@ class RepositoryValidationTests(unittest.TestCase):
             "/^v?[1-9]\\d*\\.\\d+\\.\\d+$/",
         )
         self.assertEqual(rules[3]["matchUpdateTypes"], ["patch", "minor"])
+        self.assertEqual(
+            [rule["automerge"] for rule in rules[:7]],
+            [False, True, True, False, False, False, False],
+        )
         self.assertEqual(
             rules[-2],
             {
