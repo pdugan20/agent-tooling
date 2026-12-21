@@ -4,13 +4,31 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 runtime=codex
+cloud=false
 if (($#)); then
   if [[ $# == 1 && $1 == --claude ]]; then
     runtime=claude
+  elif [[ $# == 1 && $1 == --cloud ]]; then
+    cloud=true
   else
-    echo "Usage: $0 [--claude]" >&2
+    echo "Usage: $0 [--claude | --cloud]" >&2
     exit 2
   fi
+fi
+
+# A Codex Cloud machine gets the instructions and the portable skills only. Its
+# settings, hooks and MCP servers belong to the environment, and the skills in
+# this list need a Mac.
+excluded=" "
+if [[ $cloud == true ]]; then
+  while IFS= read -r name; do
+    [[ -z $name || $name == \#* ]] && continue
+    if [[ ! -f "$ROOT/.agents/skills/$name/SKILL.md" ]]; then
+      echo "config/cloud-excluded-skills.txt names a skill that isn't here: $name" >&2
+      exit 1
+    fi
+    excluded+="$name "
+  done <"$ROOT/config/cloud-excluded-skills.txt"
 fi
 
 claude_config_dir=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
@@ -44,10 +62,18 @@ else
   skills_target="$HOME/.agents/skills"
 fi
 
+linked=0
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue
+  [[ $excluded == *" ${skill_dir##*/} "* ]] && continue
   link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
+  linked=$((linked + 1))
 done
+
+if [[ $cloud == true ]]; then
+  echo "Codex Cloud setup linked $codex_home/AGENTS.md and $linked skills in $skills_target."
+  exit 0
+fi
 
 python3 "$ROOT/scripts/link_xcode_skills.py" --target "$skills_target"
 

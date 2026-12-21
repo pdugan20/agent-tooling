@@ -7,6 +7,18 @@ teammate names, ticket identifiers, and private notes out of it; put
 organization rules in that organization's repositories and personal notes in
 `~/.codex/local/`, which no repository tracks.
 
+## Codex Cloud
+
+These rules also load on Codex Cloud machines, where Patrick's Mac isn't
+available. In a cloud chat, skip the rules about the mini, Tailscale previews,
+the memory guard, Simulators and the OpenCodex proxy. Files under
+`~/.codex/local/` don't exist there, so follow the rest of any rule that
+mentions one. Show running apps through the environment's own preview. Everything
+else applies, including the writing, pull request, review and approval rules.
+Name branches `<type>/<issue-id>-<short-description>`, with a type of feat,
+fix, refactor, chore, docs, ci, test or spike. Never copy private notes or
+credentials into an environment.
+
 ## Discover existing homes before adding new components
 
 Before proposing or implementing a new tool, integration, automation, service,
