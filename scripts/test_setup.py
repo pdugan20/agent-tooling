@@ -207,6 +207,18 @@ class SetupTests(unittest.TestCase):
         for name, content in settings.items():
             self.assertEqual((self.codex_home / name).read_text(), content)
 
+    def test_cloud_setup_links_skill_folders_from_other_checkouts(self):
+        extra = self.home / "other repo/skills/house-rules"
+        extra.mkdir(parents=True)
+        (extra / "SKILL.md").write_text("---\nname: house-rules\n---\n")
+        self.run_script("bootstrap.sh", "--cloud", str(extra))
+        self.run_script("bootstrap.sh", "--cloud", str(extra))
+        link = self.home / ".agents/skills/house-rules"
+        self.assertEqual(link.resolve(), extra.resolve())
+        missing = self.run_script("bootstrap.sh", "--cloud", str(extra.parent), check=False)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("Not a skill folder", missing.stderr)
+
     def test_cloud_setup_keeps_an_existing_instruction_file(self):
         self.codex_home.mkdir()
         existing = self.codex_home / "AGENTS.md"
