@@ -73,10 +73,14 @@ Codex Cloud doesn't sync personal skills or files under `~/.codex` from a Mac. E
    Codex. It needs Bash and no packages.
 3. Publish the environment. In a new chat, ask which AGENTS.md files and skills loaded.
 
+To add skills from another repository in the environment, pass their folders, as in
+`bash scripts/bootstrap.sh --cloud ../other-repo/skills/example`. Keep that repository in the environment, because the
+links point into it.
+
 The command links the shared instructions and every skill except those in
 [`config/cloud-excluded-skills.txt`](../config/cloud-excluded-skills.txt), which need a Mac. It leaves settings, hooks,
-plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private skills and
-notes stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
+plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private notes
+stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
 environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
 
 ## Use optional Claude Code support

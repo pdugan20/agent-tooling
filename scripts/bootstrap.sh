@@ -5,13 +5,23 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 runtime=codex
 cloud=false
+extra_skills=()
 if (($#)); then
   if [[ $# == 1 && $1 == --claude ]]; then
     runtime=claude
-  elif [[ $# == 1 && $1 == --cloud ]]; then
+  elif [[ $1 == --cloud ]]; then
     cloud=true
+    shift
+    # Skill folders from other checkouts in the same environment.
+    for folder in "$@"; do
+      if [[ ! -f $folder/SKILL.md ]]; then
+        echo "Not a skill folder: $folder" >&2
+        exit 1
+      fi
+      extra_skills+=("$(cd "$folder" && pwd)")
+    done
   else
-    echo "Usage: $0 [--claude | --cloud]" >&2
+    echo "Usage: $0 [--claude | --cloud [skill folder ...]]" >&2
     exit 2
   fi
 fi
@@ -76,6 +86,10 @@ for skill_dir in "$ROOT"/.agents/skills/*; do
 done
 
 if [[ $cloud == true ]]; then
+  for skill_dir in ${extra_skills[@]+"${extra_skills[@]}"}; do
+    link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
+    linked=$((linked + 1))
+  done
   echo "Codex Cloud setup linked $codex_home/AGENTS.md and $linked skills in $skills_target."
   exit 0
 fi
