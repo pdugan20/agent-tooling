@@ -64,6 +64,18 @@ class TouchesMotionTests(unittest.TestCase):
         )
         self.assertFalse(motion_review.touches_motion("apply_patch", {"command": patch}))
 
+    def test_python_and_shell_scripts_are_ignored(self) -> None:
+        # A Python trial script that named the animation-vocabulary skill, December 21, 2026.
+        line = '("animation-vocabulary", "What is it called when a list snaps back?"),'
+        for path in ("work/trial.py", "scripts/run.sh", "scripts/run.zsh"):
+            with self.subTest(path=path):
+                patch = added_line_patch(path, line)
+                self.assertFalse(motion_review.touches_motion("apply_patch", {"command": patch}))
+        for path in ("styles/menu.css", "components/Nav.tsx", "Views/Card.swift"):
+            with self.subTest(path=path):
+                patch = added_line_patch(path, line)
+                self.assertTrue(motion_review.touches_motion("apply_patch", {"command": patch}))
+
     def test_other_tools_are_ignored(self) -> None:
         self.assertFalse(motion_review.touches_motion("Read", {"file_path": "/repo/motion.css"}))
 

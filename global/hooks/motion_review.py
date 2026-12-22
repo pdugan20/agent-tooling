@@ -54,10 +54,10 @@ PNG_FORMAT_RE = re.compile(r"""[{,]\s*(["']?)format\1\s*:\s*(["'])png\2\s*[,}]""
 NUMERIC_SCALE_RE = re.compile(
     r"([{,]\s*)scale\s*:\s*(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?=\s*[,}])"
 )
-# Files that describe motion without running it.
+# Files that describe motion without running it, and scripts that don't hold UI code. The
+# scripts include this detector and its tests, which contain literal UI examples.
 PROSE_SUFFIXES = (".md", ".mdx", ".txt", ".json", ".yml", ".yaml", ".toml", ".log")
-# The detector and its regression fixtures contain literal UI examples.
-DETECTOR_FILES = ("global/hooks/motion_review.py", "scripts/test_motion_review.py")
+SCRIPT_SUFFIXES = (".py", ".sh", ".bash", ".zsh")
 
 FULL_CONTEXT = (
     "This edit changes motion. The motion-workflow skill applies now. Load"
@@ -85,7 +85,7 @@ def code_target(path: str) -> bool:
     return (
         bool(path)
         and path != "/dev/null"
-        and not path.lower().endswith(PROSE_SUFFIXES + DETECTOR_FILES)
+        and not path.lower().endswith(PROSE_SUFFIXES + SCRIPT_SUFFIXES)
     )
 
 
