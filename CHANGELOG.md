@@ -91,6 +91,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- The working agreement gives agents standing permission to add and update unit tests in any repository. They no longer
+  ask first, including where a repository allows new unit tests only on request.
 - `claude-code-lint` is upgraded from 0.13.0 to 0.18.0, which adds checks for Codex hooks, inline hooks and MCP
   servers in `.codex/config.toml`, scripts in a skill's `scripts/` folder, and cache fixes for added and
   referenced files. `npm run lint:claude` still checks the two `AGENTS.md` files and reports nothing new.

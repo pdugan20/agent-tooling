@@ -274,6 +274,8 @@ A pending check is not a pass: report merge and CI results per job with their fi
 
 A regression test counts only once you have seen it fail without the fix and pass with it.
 
+Patrick's standing direction: agents never need his permission to add or update unit tests, in any repository. Write the ones that protect the behavior you change, and don't ask first or list them as a decision for him. A repository rule that allows new unit tests only when the user asks for them is satisfied by this direction. Follow the test patterns in the nearest files, and leave out tests that only restate the code.
+
 A subagent's report of success is a claim: read its diff and rerun its checks before repeating the result.
 
 A ready pull request is not an approved one: before recommending a merge or a merge order, check each pull request's review decision against the branch's required approvals. The author's own review comments don't count. Until a pull request has the approvals it needs, its next step is getting reviewed.
