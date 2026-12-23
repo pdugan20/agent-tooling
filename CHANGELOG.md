@@ -106,6 +106,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- Updated Patrick Skills to 3.9.1. `bootstrap-repository` suggests skills and plugins for a new repository, and
+  `code-native-ui-ideation` has agents check every option before sharing it (PAT-497).
 - The shared working agreement went from 403 lines to about 90. Procedures moved word for word to `global/reference/`, which
   bootstrap links to `~/.codex/reference`, and agents open one only when its task comes up. CI now runs ClaudeLint and fails
   when `global/AGENTS.md` reaches 8,000 characters. Run `npm run bootstrap` on each machine to add the link.

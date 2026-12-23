@@ -220,7 +220,7 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertTrue(
             all(
                 item["path"].startswith(".agents/skills/")
-                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.8.2/")
+                and item["sourceUrl"].startswith("https://github.com/pdugan20/skills/blob/v3.9.1/")
                 for item in items
                 if item["type"] == "skill" and item["name"] in managed
             )

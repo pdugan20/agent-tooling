@@ -9,14 +9,14 @@
     },
     "align-ui-to-design-system": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/align-ui-to-design-system/SKILL.md",
       "computedHash": "5882aa4ead051c39f84ebbf24337aab4e0ba81317d3e4f3f191dd9f3f2aa172e"
     },
     "analyze-ui-video": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/analyze-ui-video/SKILL.md",
       "computedHash": "41c14846cc072807435d7a0c7cc3b58a41d8388eaa8e9b8c7e206487b9bc84f6"
@@ -41,17 +41,17 @@
     },
     "audit-design-system-health": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/audit-design-system-health/SKILL.md",
       "computedHash": "f22c4eb98c3d92919c4a7f7310c3004c6836794a583d48eb82ee38ff6c7a6671"
     },
     "bootstrap-repository": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/bootstrap-repository/SKILL.md",
-      "computedHash": "de5cfda1adfa7692d751974d91ef321fa220d6a95abe337a9788d4d62a70628e"
+      "computedHash": "8e26b2593acfd23c09b8edeedcbcb889925a0b7be317aff9c7de8a18455d7a3c"
     },
     "break-ui": {
       "source": "emilkowalski/skills",
@@ -67,28 +67,28 @@
     },
     "code-native-ui-ideation": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/code-native-ui-ideation/SKILL.md",
-      "computedHash": "ad07a276ad8ad55414337dd259f6a8726e34c883d9f65485ed7766a98a3b23f5"
+      "computedHash": "73eb20edd2f522ff50773021d1a1a4464c0bdbe2a811ea11b3303a8273c6a98b"
     },
     "compare-ui-pixels": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/compare-ui-pixels/SKILL.md",
       "computedHash": "c7e2343174c6d2963f07508ae665e2912e4531f8ca0e80f09d99ea138cfe3bce"
     },
     "feature-delivery": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/feature-delivery/SKILL.md",
       "computedHash": "87233b6bc9b369cc7001053b2bd22453ff5076261d2e1b24f3380b16d9fc1be5"
     },
     "feature-spike": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/feature-spike/SKILL.md",
       "computedHash": "a25ac43da2e7f33a65d4d46dd86e6c0ec4b2b8348bdbb0ed1b01015442a9f04e"
@@ -108,7 +108,7 @@
     },
     "generate-mintlify-reference": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/generate-mintlify-reference/SKILL.md",
       "computedHash": "86508679b7f00f111fa450a16fb5f12313adfb567f76bc0b9ce6c981fe3be606"
@@ -121,7 +121,7 @@
     },
     "hunt-bug-classes": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/hunt-bug-classes/SKILL.md",
       "computedHash": "a73d318c6c199b82f7f90067b28dc07a0ae13eb3384741e8231d17523d3d65bc"
@@ -134,7 +134,7 @@
     },
     "integrate-app-intents": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/integrate-app-intents/SKILL.md",
       "computedHash": "f79f4424a4992c3f85d86076e1352aacaf2c6cce75d585ee65d46d8b10eb2797"
@@ -190,21 +190,21 @@
     },
     "review-mintlify-docs": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/review-mintlify-docs/SKILL.md",
       "computedHash": "ee6e320ef68de3908b77032ce665574092a5255b7dd4a438cc93d91fb67fcd0a"
     },
     "run-remote-dev-server": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/run-remote-dev-server/SKILL.md",
       "computedHash": "ae4620fdb0ff4300669f786e8c93d3145593d11d9cbb20bc4394559a5afdce94"
     },
     "scaffold-mintlify-site": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/scaffold-mintlify-site/SKILL.md",
       "computedHash": "ce1f98216ccedf33e899ea687cd1f7a7bda6659792a619f354c0897b71a2d801"
@@ -239,7 +239,7 @@
     },
     "tune-mobile-client-performance": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/tune-mobile-client-performance/SKILL.md",
       "computedHash": "60338da832665436d6770873cf86af5620df87d676dde4e289adad84455fe9c7"
@@ -259,7 +259,7 @@
     },
     "write-mintlify-changelog": {
       "source": "pdugan20/skills",
-      "ref": "v3.8.2",
+      "ref": "v3.9.1",
       "sourceType": "github",
       "skillPath": "skills/write-mintlify-changelog/SKILL.md",
       "computedHash": "052084a8435b24c5cab4d537b37f5f57a20daaf4d230d6e8c0150df74bc9399f"
