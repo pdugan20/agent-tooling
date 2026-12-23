@@ -4,8 +4,10 @@ import importlib.util
 import json
 import os
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
 SPEC = importlib.util.spec_from_file_location("mcp_startup_check", MODULE_PATH)
@@ -190,6 +192,70 @@ class McpStartupCheckTests(unittest.TestCase):
         for text, expected in forms.items():
             with self.subTest(text=text):
                 self.assertEqual(mcp_startup_check.toml_enabled(text, "mobilebuildmcp"), expected)
+
+    def write_real_spec(self) -> dict:
+        spec = {
+            "command": "npx",
+            "args": ["--yes", "mobilebuildmcp@2.7.1", "mcp"],
+            "enabled": False,
+            "env": {"MOBILEBUILDMCP_SENTRY_DISABLED": "true"},
+            "startup_timeout_sec": 120,
+        }
+        self.manifest.write_text(json.dumps({"mobilebuildmcp": spec}))
+        return spec
+
+    def test_switch_hint_gives_a_block_that_needs_no_global_entry(self) -> None:
+        spec = self.write_real_spec()
+        (self.repo / "App.xcodeproj").mkdir()
+        block = mcp_startup_check.project_block(spec)
+
+        self.assertIn(block, self.check(effective={"mobilebuildmcp": False}) or "")
+        self.assertEqual(
+            tomllib.loads(block)["mcp_servers"]["mobilebuildmcp"],
+            {
+                "command": "/bin/zsh",
+                "args": ["-lc", "exec npx --yes mobilebuildmcp@2.7.1 mcp"],
+                "enabled": True,
+                "env": {"MOBILEBUILDMCP_SENTRY_DISABLED": "true"},
+                "startup_timeout_sec": 120,
+            },
+        )
+
+    def test_complete_project_block_is_silent(self) -> None:
+        self.write_project_config(mcp_startup_check.project_block(self.write_real_spec()))
+
+        self.assertIsNone(self.check(effective={"mobilebuildmcp": True}))
+
+    def test_project_block_without_a_command_is_reported(self) -> None:
+        self.write_real_spec()
+        self.write_project_config("[mcp_servers.mobilebuildmcp]\nenabled = true\n")
+
+        context = self.check(effective={"mobilebuildmcp": True}) or ""
+
+        self.assertIn("has no command", context)
+        self.assertIn('command = "/bin/zsh"', context)
+
+    def test_older_branch_is_silent_once_the_default_branch_has_the_block(self) -> None:
+        fixed = mcp_startup_check.project_block(self.write_real_spec())
+        short = "[mcp_servers.mobilebuildmcp]\nenabled = true\n"
+        self.write_project_config(short)
+
+        for merged, silent in ((fixed, True), (short, False)):
+            with (
+                self.subTest(silent=silent),
+                mock.patch.object(
+                    mcp_startup_check, "default_branch_config_text", return_value=merged
+                ),
+            ):
+                self.assertIs(self.check(effective={"mobilebuildmcp": True}) is None, silent)
+
+    def test_project_block_on_another_version_is_reported(self) -> None:
+        block = mcp_startup_check.project_block(self.write_real_spec())
+        self.write_project_config(block.replace("2.7.1", "2.6.0"))
+
+        self.assertIn(
+            "pins a different version", self.check(effective={"mobilebuildmcp": True}) or ""
+        )
 
 
 if __name__ == "__main__":

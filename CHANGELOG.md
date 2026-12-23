@@ -14,6 +14,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The MCP startup hook gives Apple projects a complete MobileBuildMCP block. The short one it suggested before stopped
+  Codex from loading any settings on a machine without the global entry. It also flags a project whose block is
+  incomplete or pins another version (PAT-499).
 - The Codex setup check no longer reports plugins as off when it runs from a project whose list turns them off
   (PAT-498).
 - Bootstrap no longer links skills that Codex loads from plugin groups, which would have loaded them in every
