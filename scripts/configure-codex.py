@@ -364,11 +364,16 @@ def _follow_project_defaults(
     """
     headers = {f'[plugins."{plugin}"]': False for plugin in plugins}
     headers |= {f'[plugins."{plugin}"]': True for plugin in project_only or []}
+    settings = tomllib.loads(text).get("plugins", {})
     kept = []
     turn_off = None
     for line in text.splitlines(keepends=True):
         if line.lstrip().startswith("["):
-            turn_off = headers.get(line.split("#", 1)[0].strip())
+            header = line.split("#", 1)[0].strip()
+            turn_off = headers.get(header)
+            name = header.removeprefix('[plugins."').removesuffix('"]')
+            if turn_off and "enabled" not in settings.get(name, {}):
+                line = line.rstrip("\n") + "\nenabled = false\n"
         elif turn_off is not None and re.match(r"\s*enabled\s*=\s*true\b", line):
             if not turn_off:
                 continue

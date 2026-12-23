@@ -506,6 +506,12 @@ class ProjectDefaultTests(unittest.TestCase):
             text, Path("/nowhere"), project_only_plugins=["expo@market"]
         )
         self.assertIs(tomllib.loads(project_only)["plugins"]["expo@market"]["enabled"], False)
+        no_setting = '[plugins."expo@market"]\n\n[other]\nkey = 1\n'
+        for _ in range(2):
+            no_setting = configure_codex.update_config(
+                no_setting, Path("/nowhere"), project_only_plugins=["expo@market"]
+            )
+        self.assertEqual(tomllib.loads(no_setting)["plugins"], {"expo@market": {"enabled": False}})
         self.assertEqual(
             updated["plugins"],
             {
