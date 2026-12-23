@@ -252,7 +252,7 @@ UPSTREAM_SKILLS = {
     ),
     "technical-writer": ("onewave-ai/claude-skills", "technical-writer/SKILL.md"),
 }
-PATRICK_SKILLS_REF = "v3.8.2"
+PATRICK_SKILLS_REF = "v3.9.1"
 MOBILEBUILDMCP_REF = "v2.7.1"
 STAGESHOW_REF = "299140fafd08df55a9c234e610c3f64af3f45531"
 

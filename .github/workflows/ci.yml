@@ -47,6 +47,9 @@ jobs:
       - name: Verify repository
         run: bash scripts/verify-repo.sh
 
+      - name: Check project skills
+        uses: ./actions/project-skills
+
       - name: Set up supported Node.js 24
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
