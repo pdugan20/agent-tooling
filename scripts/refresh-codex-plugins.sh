@@ -34,7 +34,7 @@ while IFS= read -r plugin; do
 done <"$ROOT/config/codex-plugins.txt"
 
 python3 "$ROOT/scripts/configure-codex.py" --config "${CODEX_HOME:-$HOME/.codex}/config.toml" \
-  --codex-home "${CODEX_HOME:-$HOME/.codex}"
+  --codex-home "${CODEX_HOME:-$HOME/.codex}" --plugins "$ROOT/config/codex-plugins.txt"
 
 # An up-to-date marketplace can keep its old last_updated timestamp.
 python3 - "${CODEX_HOME:-$HOME/.codex}/local/marketplace-checks.json" "$marketplaces" <<'PYTHON'

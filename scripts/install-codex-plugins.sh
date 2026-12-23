@@ -31,5 +31,9 @@ while IFS= read -r plugin; do
   codex plugin add "$plugin"
 done <"$ROOT/config/codex-plugins.txt"
 
+# Installing a plugin turns it on in a way a project can't turn off.
+python3 "$ROOT/scripts/configure-codex.py" --config "${CODEX_HOME:-$HOME/.codex}/config.toml" \
+  --codex-home "${CODEX_HOME:-$HOME/.codex}" --plugins "$ROOT/config/codex-plugins.txt"
+
 echo "Marketplace-installed Codex plugin set is installed."
 echo "Verify config/codex-managed-plugins.txt in the Codex Plugins tab and complete any connector authentication there."

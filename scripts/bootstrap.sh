@@ -81,13 +81,27 @@ for old_link in "$skills_target"/*; do
   fi
 done
 
+# Codex can load skills as plugin groups that a project turns off, installed by a private script that
+# keeps a link to each source here. A second link in the skills folder would load them everywhere.
+groups="$codex_home/local/skill-groups"
+in_group() {
+  [[ $runtime == codex && $cloud == false && -L $groups/sources/$1 && $(readlink "$groups/sources/$1") == "$2" ]]
+}
+
 linked=0
+grouped=0
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue
   if [[ $excluded == *" ${skill_dir##*/} "* ]]; then
     # Drop a link this script made before the skill joined the list.
     old_link="$skills_target/${skill_dir##*/}"
     if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then rm "$old_link"; fi
+    continue
+  fi
+  if in_group "${skill_dir##*/}" "$skill_dir"; then
+    old_link="$skills_target/${skill_dir##*/}"
+    if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then rm "$old_link"; fi
+    grouped=$((grouped + 1))
     continue
   fi
   link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
@@ -103,7 +117,9 @@ if [[ $cloud == true ]]; then
   exit 0
 fi
 
-python3 "$ROOT/scripts/link_xcode_skills.py" --target "$skills_target"
+xcode_options=(--target "$skills_target")
+if [[ $runtime == codex ]]; then xcode_options+=(--groups "$groups/sources"); fi
+python3 "$ROOT/scripts/link_xcode_skills.py" "${xcode_options[@]}"
 
 if [[ $runtime == claude ]]; then
   python3 "$ROOT/scripts/configure-claude.py" --settings "$claude_config_dir/settings.json"
@@ -111,7 +127,14 @@ else
   python3 "$ROOT/scripts/configure-codex.py" \
     --config "$codex_home/config.toml" \
     --codex-home "$codex_home" \
-    --mcp-servers "$ROOT/config/codex-mcp-servers.json"
+    --mcp-servers "$ROOT/config/codex-mcp-servers.json" \
+    --plugins "$ROOT/config/codex-plugins.txt"
+  # Codex copies a plugin when it installs it, so pick up the skills that just changed.
+  if [[ -f $groups/installed.json ]]; then
+    script=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["script"])' "$groups/installed.json")
+    python3 "$script" apply
+    echo "$grouped skills load from skill groups."
+  fi
 fi
 
 echo "$runtime links and routing settings are configured."

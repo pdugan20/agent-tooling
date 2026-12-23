@@ -14,6 +14,10 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Bootstrap no longer links skills that Codex loads from plugin groups, which would have loaded them in every
+  project again. It refreshes the groups, and the setup check fails when a skill loads twice or a group is out of
+  date (PAT-498).
+- Installing or refreshing a Codex plugin no longer overrides a project that turns it off (PAT-498).
 - New chats get the naming instructions on the first turn. Where the app supports it, the agent checks that
   the title stuck and retries once if the original automatic title remains. Titles you choose stay as written.
 - The motion review hook no longer interrupts replies. A background agent's edits counted against the chat that started

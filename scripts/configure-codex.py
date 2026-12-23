@@ -349,6 +349,14 @@ def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
     return text.rstrip() + separator + rendered
 
 
+def _follow_project_defaults(text: str, plugins: list[str]) -> str:
+    """Drop "enabled = true" for each plugin. It stays on, and a project can then turn it off."""
+    for plugin in plugins:
+        header = re.escape(f'[plugins."{plugin}"]')
+        text = re.sub(rf"(?m)^({header}\n)enabled = true\n", r"\1", text)
+    return text
+
+
 def _remove_hook(text: str, event: str, hook_path: Path) -> str:
     """Remove a retired managed command for an event, leaving other commands alone."""
 
@@ -440,10 +448,11 @@ def update_config(
     motion_review_hook: Path | None = None,
     mcp_startup_hook: Path | None = None,
     memory_pressure_hook: Path | None = None,
+    open_plugins: list[str] | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
-    updated = _insert_root_fallback(text)
+    updated = _follow_project_defaults(_insert_root_fallback(text), open_plugins or [])
     selected_home = codex_home or home / ".codex"
     updated = _repair_computer_use_command(updated, selected_home)
     updated = _disable_product_design_image_ideation(updated, selected_home)
@@ -471,6 +480,7 @@ def main() -> None:
     parser.add_argument("--home", type=Path, default=Path.home())
     parser.add_argument("--disable-skill", type=Path, action="append", default=[])
     parser.add_argument("--mcp-servers", type=Path)
+    parser.add_argument("--plugins", type=Path, help="Plugins that a project's list can turn off.")
     args = parser.parse_args()
 
     args.config.parent.mkdir(parents=True, exist_ok=True)
@@ -492,6 +502,7 @@ def main() -> None:
         MOTION_REVIEW_HOOK,
         MCP_STARTUP_HOOK,
         MEMORY_PRESSURE_HOOK,
+        args.plugins.read_text().split() if args.plugins else [],
     )
     if updated == original:
         return

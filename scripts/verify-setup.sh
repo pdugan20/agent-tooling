@@ -58,12 +58,34 @@ else
   skills_target="$HOME/.agents/skills"
 fi
 
+groups="$codex_home/local/skill-groups"
+xcode_options=(--target "$skills_target" --check)
+if [[ $runtime == codex ]]; then xcode_options+=(--groups "$groups/sources"); fi
+
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue
-  check_link "$skill_dir" "$skills_target/${skill_dir##*/}"
+  name=${skill_dir##*/}
+  if [[ $runtime == codex && -L $groups/sources/$name && $(readlink "$groups/sources/$name") == "$skill_dir" ]]; then
+    if [[ -e $skills_target/$name || -L $skills_target/$name ]]; then
+      fail "$name loads twice, from its skill group and from $skills_target/$name"
+    else
+      pass "$name loads from a skill group"
+    fi
+    continue
+  fi
+  check_link "$skill_dir" "$skills_target/$name"
 done
 
-if ! python3 "$ROOT/scripts/link_xcode_skills.py" --target "$skills_target" --check; then
+if [[ $runtime == codex && -f $groups/installed.json ]]; then
+  script=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["script"])' "$groups/installed.json")
+  if python3 "$script" check; then
+    pass "Skill groups are current"
+  else
+    fail "Skill groups are out of date; rerun bootstrap"
+  fi
+fi
+
+if ! python3 "$ROOT/scripts/link_xcode_skills.py" "${xcode_options[@]}"; then
   failures=$((failures + 1))
 fi
 
