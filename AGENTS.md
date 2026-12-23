@@ -22,6 +22,8 @@ npm run lint:markdown
 
 ## Changes
 
+- Keep `global/AGENTS.md` under 8,000 characters. ClaudeLint fails CI at that size. Put procedures in
+  `global/reference/`, and rules without exceptions in a hook.
 - Author Patrick-owned skills in [Skills](https://github.com/pdugan20/skills). Update
   snapshots under `.agents/skills/` through the Skills CLI and `skills-lock.json`, and
   never edit them here.

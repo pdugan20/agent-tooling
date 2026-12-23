@@ -91,6 +91,9 @@ version when compatibility requires it.
 
 ### Changed
 
+- The shared working agreement went from 403 lines to about 90. Procedures moved word for word to `global/reference/`, which
+  bootstrap links to `~/.codex/reference`, and agents open one only when its task comes up. CI now runs ClaudeLint and fails
+  when `global/AGENTS.md` reaches 8,000 characters. Run `npm run bootstrap` on each machine to add the link.
 - The working agreement gives agents standing permission to add and update unit tests in any repository. They no longer
   ask first, including where a repository allows new unit tests only on request.
 - `claude-code-lint` is upgraded from 0.13.0 to 0.18.0, which adds checks for Codex hooks, inline hooks and MCP

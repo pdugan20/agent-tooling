@@ -7,6 +7,17 @@
       "rules": {
         "claude-md-file-reference-invalid": "off"
       }
+    },
+    {
+      "files": ["global/AGENTS.md"],
+      "rules": {
+        "claude-md-size": {
+          "severity": "error",
+          "options": {
+            "maxSize": 8000
+          }
+        }
+      }
     }
   ]
 }
