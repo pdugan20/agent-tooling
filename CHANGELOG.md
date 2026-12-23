@@ -56,6 +56,8 @@ version when compatibility requires it.
 
 ### Added
 
+- Added the Resend and Railway plugins for Codex. They're installed but off, and load only in a project whose list
+  turns them on. `config/codex-project-plugins.txt` names plugins that work this way (PAT-485).
 - `scripts/project_skills.py` suggests a project's skills and plugins from its stack and saves the list in its
   `.codex/config.toml`. A startup hook says when something on the list is missing, an installed skill was edited,
   or the project has no list. The `actions/project-skills` action runs the check in CI (PAT-497, PAT-498).

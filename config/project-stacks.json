@@ -148,6 +148,21 @@
       "needs": ["cloudflare@cloudflare"]
     },
     {
+      "name": "Resend",
+      "packages": ["resend"],
+      "needs": ["resend@claude-plugins-official"]
+    },
+    {
+      "name": "Railway",
+      "files": [
+        "railway.json",
+        "railway.toml",
+        "*/railway.json",
+        "*/railway.toml"
+      ],
+      "needs": ["railway@claude-plugins-official"]
+    },
+    {
       "name": "OpenAI",
       "packages": ["openai", "@openai/agents"],
       "needs": ["openai-developers@openai-curated-remote"]

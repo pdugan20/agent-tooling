@@ -58,6 +58,8 @@ MOTION_REVIEW_HOOK_MATCHER = (
     r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
     r"|apply_patch|functions\.apply_patch|Edit|Write)$"
 )
+# Plugins that stay off except in a project that lists them.
+PROJECT_ONLY_PLUGINS = Path(__file__).resolve().parents[1] / "config/codex-project-plugins.txt"
 HOOK_TABLE_RE = re.compile(r"(?m)^\[\[?([^\]\n]+)\]\]?\s*$")
 
 
@@ -352,16 +354,25 @@ def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
     return text.rstrip() + separator + rendered
 
 
-def _follow_project_defaults(text: str, plugins: list[str]) -> str:
-    """Drop "enabled = true" for each plugin. It stays on, and a project can then turn it off."""
-    headers = {f'[plugins."{plugin}"]' for plugin in plugins}
+def _follow_project_defaults(
+    text: str, plugins: list[str], project_only: list[str] | None = None
+) -> str:
+    """Let a project's list decide which plugins load.
+
+    Dropping "enabled = true" keeps a plugin on until a project turns it off. A project-only plugin
+    gets "enabled = false" instead, so it stays off until a project turns it on.
+    """
+    headers = {f'[plugins."{plugin}"]': False for plugin in plugins}
+    headers |= {f'[plugins."{plugin}"]': True for plugin in project_only or []}
     kept = []
-    listed = False
+    turn_off = None
     for line in text.splitlines(keepends=True):
         if line.lstrip().startswith("["):
-            listed = line.split("#", 1)[0].strip() in headers
-        elif listed and re.match(r"\s*enabled\s*=\s*true\b", line):
-            continue
+            turn_off = headers.get(line.split("#", 1)[0].strip())
+        elif turn_off is not None and re.match(r"\s*enabled\s*=\s*true\b", line):
+            if not turn_off:
+                continue
+            line = line.replace("true", "false", 1)
         kept.append(line)
     return "".join(kept)
 
@@ -473,10 +484,13 @@ def update_config(
     memory_pressure_hook: Path | None = None,
     open_plugins: list[str] | None = None,
     project_skills_hook: Path | None = None,
+    project_only_plugins: list[str] | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
-    updated = _follow_project_defaults(_insert_root_fallback(text), open_plugins or [])
+    updated = _follow_project_defaults(
+        _insert_root_fallback(text), open_plugins or [], project_only_plugins
+    )
     selected_home = codex_home or home / ".codex"
     updated = _repair_computer_use_command(updated, selected_home)
     updated = _disable_product_design_image_ideation(updated, selected_home)
@@ -530,6 +544,7 @@ def main() -> None:
         MEMORY_PRESSURE_HOOK,
         args.plugins.read_text().split() if args.plugins else [],
         PROJECT_SKILLS_HOOK,
+        PROJECT_ONLY_PLUGINS.read_text().split() if args.plugins else [],
     )
     if updated == original:
         return

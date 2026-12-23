@@ -11,6 +11,7 @@ optional. The [setup guide](setup.md) documents the default Codex commands and e
 | Patrick-owned skill content | [Skills](https://github.com/pdugan20/skills) releases | Locked snapshots selected here |
 | Selected standalone skills | `.agents/skills/*` and `skills-lock.json` | User-level skill links |
 | CLI-managed Codex plugin selection | `config/codex-plugins.txt` | Configured marketplaces and installed plugins |
+| Codex plugins that load only where a project lists them | `config/codex-project-plugins.txt` | Installed, off by default |
 | Desired desktop-managed plugins | `config/codex-managed-plugins.txt` | Signed-in account or workspace plugin state |
 | Selected standalone Codex MCP servers | `config/codex-mcp-servers.json` | Named tables in `~/.codex/config.toml` |
 | Optional Claude plugins and settings | `config/claude-plugins.txt`, `scripts/configure-claude.py` | Active Claude profile |

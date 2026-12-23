@@ -502,6 +502,10 @@ class ProjectDefaultTests(unittest.TestCase):
                 text, Path("/nowhere"), open_plugins=["expo@market", "firebase@market"]
             )
         )
+        project_only = configure_codex.update_config(
+            text, Path("/nowhere"), project_only_plugins=["expo@market"]
+        )
+        self.assertIs(tomllib.loads(project_only)["plugins"]["expo@market"]["enabled"], False)
         self.assertEqual(
             updated["plugins"],
             {

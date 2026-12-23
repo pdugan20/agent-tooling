@@ -31,7 +31,7 @@ while IFS= read -r plugin; do
   [[ -n $plugin ]] || continue
   echo "Refreshing $plugin"
   codex plugin add "$plugin"
-done <"$ROOT/config/codex-plugins.txt"
+done < <(cat "$ROOT/config/codex-plugins.txt" "$ROOT/config/codex-project-plugins.txt")
 
 python3 "$ROOT/scripts/configure-codex.py" --config "${CODEX_HOME:-$HOME/.codex}/config.toml" \
   --codex-home "${CODEX_HOME:-$HOME/.codex}" --plugins "$ROOT/config/codex-plugins.txt"
