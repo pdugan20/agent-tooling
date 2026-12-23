@@ -415,37 +415,6 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "9bcd72cb7364f5b8c2e3ff65f705e802f2f7850876dea9cf42e9ec5ac7b856cd",
-      "description": "Build animations in React Native and Expo, making the decisions in the order that determines whether they feel right \u2014 should it animate, which thread it runs on, which properties, spring or timing, how the gesture hands off, how it degrades. Writes the implementation with Reanimated, Gesture Handler, Expo Router and expo-haptics. Use when animating anything in an Expo app, adding gestures, sheets, screen transitions, press feedback or haptics, or fixing motion that stutters on device. For web animation use `animate`.",
-      "displayName": "Animate Expo",
-      "featured": 14,
-      "id": "skill:animate-expo",
-      "invocation": "Automatic",
-      "invocationByRuntime": {
-        "claude": "Automatic",
-        "codex": "Automatic"
-      },
-      "lockedRef": null,
-      "name": "animate-expo",
-      "ownerAvatarUrl": "https://github.com/emilkowalski.png?size=96",
-      "path": ".agents/skills/animate-expo/SKILL.md",
-      "repositoryUrl": "https://github.com/emilkowalski/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": "https://skills.sh/emilkowalski/skills/animate-expo",
-      "source": "third-party",
-      "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animate-expo/SKILL.md",
-      "state": "Configured",
-      "type": "skill",
-      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
-      "version": "Git"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
       "contentHash": "5ff2799f778472c996f548b240cea5a519980f8fe41ffe9e92e17db655c596b2",
       "description": "Reviews animation and motion code against a high craft bar derived from Emil Kowalski's design engineering philosophy. Default to flagging; approval is earned.",
       "displayName": "Review Animations",
@@ -500,68 +469,6 @@
       "source": "third-party",
       "sourceLabel": "Emil Kowalski",
       "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/find-animation-opportunities/SKILL.md",
-      "state": "Configured",
-      "type": "skill",
-      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
-      "version": "Git"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
-      "contentHash": "26f1367f61573455767f2b2cc1663923f636ad79a0e9e3e5234b80d00861ffbf",
-      "description": "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a popover opens\" \u2192 Pop in; \"the iOS rubber-band scroll\" \u2192 Rubber-banding). Use when the user asks \"what's it called when\u2026\", or describes a motion effect without knowing its name and wants the right word to prompt an AI or designer with. For naming an effect, not designing or building one.",
-      "displayName": "Animation Vocabulary",
-      "featured": 17,
-      "id": "skill:animation-vocabulary",
-      "invocation": "Automatic",
-      "invocationByRuntime": {
-        "claude": "Automatic",
-        "codex": "Automatic"
-      },
-      "lockedRef": null,
-      "name": "animation-vocabulary",
-      "ownerAvatarUrl": "https://github.com/emilkowalski.png?size=96",
-      "path": ".agents/skills/animation-vocabulary/SKILL.md",
-      "repositoryUrl": "https://github.com/emilkowalski/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": "https://skills.sh/emilkowalski/skills/animation-vocabulary",
-      "source": "third-party",
-      "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/animation-vocabulary/SKILL.md",
-      "state": "Configured",
-      "type": "skill",
-      "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
-      "version": "Git"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
-      "contentHash": "479c09fe9e574178112bbbcd8473c60064539b9687a3c1a6ebd36e1c2370898e",
-      "description": "Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make software feel great. Use when building or reviewing a UI component's interactions and polish (press and hover states, popover origin, tooltip timing, transitions vs keyframes, clip-path techniques, drag details) and no narrower skill fits.",
-      "displayName": "Emil Design ENG",
-      "featured": 18,
-      "id": "skill:emil-design-eng",
-      "invocation": "Automatic",
-      "invocationByRuntime": {
-        "claude": "Automatic",
-        "codex": "Automatic"
-      },
-      "lockedRef": null,
-      "name": "emil-design-eng",
-      "ownerAvatarUrl": "https://github.com/emilkowalski.png?size=96",
-      "path": ".agents/skills/emil-design-eng/SKILL.md",
-      "repositoryUrl": "https://github.com/emilkowalski/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": "https://skills.sh/emilkowalski/skills/emil-design-eng",
-      "source": "third-party",
-      "sourceLabel": "Emil Kowalski",
-      "sourceUrl": "https://github.com/emilkowalski/skills/blob/0f2e23b32bb1265e84cff8d3e75785fec953fb1b/skills/emil-design-eng/SKILL.md",
       "state": "Configured",
       "type": "skill",
       "verifiedCommit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
@@ -1004,37 +911,6 @@
     {
       "availability": "Global",
       "brand": null,
-      "contentHash": "55ab409e6afd238ebab8f29d9a5230d513b6d0102e0eb9f71c554a95d1344bd6",
-      "description": "Guide for writing ast-grep rules to perform structural code search and analysis. Use when users need to search codebases using Abstract Syntax Tree (AST) patterns, find specific code structures, or perform complex code queries that go beyond simple text search. This skill should be used when users ask to search for code patterns, find specific language constructs, or locate code with particular structural characteristics.",
-      "displayName": "AST Grep",
-      "featured": 50,
-      "id": "skill:ast-grep",
-      "invocation": "Automatic",
-      "invocationByRuntime": {
-        "claude": "Automatic",
-        "codex": "Automatic"
-      },
-      "lockedRef": "0613dc7f82bbfb3b557380b54726b92f73358460",
-      "name": "ast-grep",
-      "ownerAvatarUrl": "https://github.com/ast-grep.png?size=96",
-      "path": ".agents/skills/ast-grep/SKILL.md",
-      "repositoryUrl": "https://github.com/ast-grep/agent-skill",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": "https://skills.sh/ast-grep/agent-skill/ast-grep",
-      "source": "third-party",
-      "sourceLabel": "ast-grep",
-      "sourceUrl": "https://github.com/ast-grep/agent-skill/blob/0613dc7f82bbfb3b557380b54726b92f73358460/ast-grep/skills/ast-grep/SKILL.md",
-      "state": "Configured",
-      "type": "skill",
-      "verifiedCommit": null,
-      "version": "Git"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
       "contentHash": "f22c4eb98c3d92919c4a7f7310c3004c6836794a583d48eb82ee38ff6c7a6671",
       "description": "Find design drift and consolidation opportunities",
       "displayName": "Audit Design-System Health",
@@ -1341,37 +1217,6 @@
       "type": "skill",
       "verifiedCommit": null,
       "version": "Git"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
-      "contentHash": "f98931159fa9c7fed043bcd18a891a46dcf89ababa38df13a4c5b7b30dc0ce07",
-      "description": "",
-      "displayName": "Vercel Composition Patterns",
-      "featured": 50,
-      "id": "skill:vercel-composition-patterns",
-      "invocation": "Automatic",
-      "invocationByRuntime": {
-        "claude": "Automatic",
-        "codex": "Automatic"
-      },
-      "lockedRef": "063bee94c3f4df8453406c830b0a7df0f2860278",
-      "name": "vercel-composition-patterns",
-      "ownerAvatarUrl": "https://github.com/vercel-labs.png?size=96",
-      "path": ".agents/skills/vercel-composition-patterns/SKILL.md",
-      "repositoryUrl": "https://github.com/vercel-labs/agent-skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": "https://skills.sh/vercel-labs/agent-skills/vercel-composition-patterns",
-      "source": "third-party",
-      "sourceLabel": "Vercel Labs",
-      "sourceUrl": "https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/composition-patterns/SKILL.md",
-      "state": "Configured",
-      "type": "skill",
-      "verifiedCommit": null,
-      "version": "1.0.0"
     },
     {
       "availability": "Global",

@@ -138,7 +138,8 @@ class SetupTests(unittest.TestCase):
         )
         ideate.parent.mkdir(parents=True)
         ideate.write_text("fixture")
-        # Installation preserves unrelated broken links; its final doctor reports them.
+        # Setup drops its own link to a removed skill. It keeps unrelated broken links, which the
+        # final doctor reports.
         result = self.run_script("setup-new-machine.sh", check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("broken-link", result.stdout)
@@ -156,7 +157,7 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(settings.read_text(), '{"untouched": true}\n')
         self.assertEqual(list(self.profile.iterdir()), [settings])
         self.assertEqual(retained.readlink(), self.base / "external-owner")
-        self.assertTrue(retired.is_symlink())
+        self.assertFalse(retired.is_symlink())
         self.assertEqual(cached.read_text(), "preserved")
         self.assertFalse((self.home / ".codex").exists())
         self.assertEqual({call[0] for call in self.recorded_calls()}, {"codex"})

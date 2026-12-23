@@ -95,12 +95,6 @@
     },
     {
       "source": "emilkowalski/skills",
-      "skillPath": "skills/animate-expo/SKILL.md",
-      "computedHash": "9bcd72cb7364f5b8c2e3ff65f705e802f2f7850876dea9cf42e9ec5ac7b856cd",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
-    },
-    {
-      "source": "emilkowalski/skills",
       "skillPath": "skills/animate/SKILL.md",
       "computedHash": "e0199f58d8defdebaf36a507165e4da0b6a45ee7f54c7c77376c87cd2c3df78a",
       "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
@@ -109,12 +103,6 @@
       "source": "emilkowalski/skills",
       "skillPath": "skills/animation-performance/SKILL.md",
       "computedHash": "5212a9ef4ef917f643056db71f961453344296b38a52431b6a1c74f0559caae0",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
-    },
-    {
-      "source": "emilkowalski/skills",
-      "skillPath": "skills/animation-vocabulary/SKILL.md",
-      "computedHash": "26f1367f61573455767f2b2cc1663923f636ad79a0e9e3e5234b80d00861ffbf",
       "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
     },
     {
@@ -133,12 +121,6 @@
       "source": "emilkowalski/skills",
       "skillPath": "skills/choreograph/SKILL.md",
       "computedHash": "01ac79c1e42400e9cf6a52ba65dbccbedee615db4736f6748425a333af07839d",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
-    },
-    {
-      "source": "emilkowalski/skills",
-      "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "479c09fe9e574178112bbbcd8473c60064539b9687a3c1a6ebd36e1c2370898e",
       "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
     },
     {

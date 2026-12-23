@@ -56,9 +56,9 @@
       "id": "ast-grep",
       "maintainer": "ast-grep/agent-skill",
       "sourcePath": "ast-grep/skills/ast-grep/SKILL.md",
-      "status": "selected",
+      "status": "removed",
       "recommendedScope": "structural-code-search-projects",
-      "decision": "Selected in skills-lock.json at the recorded upstream commit on 2026-11-27; the unmanaged user copies were retired.",
+      "decision": "Removed on 2026-12-23. The ast-grep tool is not installed and no project uses it.",
       "comparison": {
         "checkedOn": "2026-10-21",
         "evidence": "separate-global-lock-declaration-not-content-verification"

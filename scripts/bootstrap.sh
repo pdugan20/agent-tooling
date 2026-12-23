@@ -74,6 +74,13 @@ else
   skills_target="$HOME/.agents/skills"
 fi
 
+# Drop links this script made for skills that are no longer here.
+for old_link in "$skills_target"/*; do
+  if [[ -L $old_link && ! -e $old_link && $(readlink "$old_link") == "$ROOT/.agents/skills/"* ]]; then
+    rm "$old_link"
+  fi
+done
+
 linked=0
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue

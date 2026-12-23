@@ -27,36 +27,17 @@
       "skillPath": "skills/animate/SKILL.md",
       "computedHash": "e0199f58d8defdebaf36a507165e4da0b6a45ee7f54c7c77376c87cd2c3df78a"
     },
-    "animate-expo": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "skillPath": "skills/animate-expo/SKILL.md",
-      "computedHash": "9bcd72cb7364f5b8c2e3ff65f705e802f2f7850876dea9cf42e9ec5ac7b856cd"
-    },
     "animation-performance": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/animation-performance/SKILL.md",
       "computedHash": "5212a9ef4ef917f643056db71f961453344296b38a52431b6a1c74f0559caae0"
     },
-    "animation-vocabulary": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "skillPath": "skills/animation-vocabulary/SKILL.md",
-      "computedHash": "26f1367f61573455767f2b2cc1663923f636ad79a0e9e3e5234b80d00861ffbf"
-    },
     "apple-design": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/apple-design/SKILL.md",
       "computedHash": "cb864bd97f86d9ca5578274fb77dfc70d9ab278a22e3788b23e0b2d951f4e5b5"
-    },
-    "ast-grep": {
-      "source": "ast-grep/agent-skill",
-      "ref": "0613dc7f82bbfb3b557380b54726b92f73358460",
-      "sourceType": "github",
-      "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
-      "computedHash": "55ab409e6afd238ebab8f29d9a5230d513b6d0102e0eb9f71c554a95d1344bd6"
     },
     "audit-design-system-health": {
       "source": "pdugan20/skills",
@@ -97,12 +78,6 @@
       "sourceType": "github",
       "skillPath": "skills/compare-ui-pixels/SKILL.md",
       "computedHash": "c7e2343174c6d2963f07508ae665e2912e4531f8ca0e80f09d99ea138cfe3bce"
-    },
-    "emil-design-eng": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "479c09fe9e574178112bbbcd8473c60064539b9687a3c1a6ebd36e1c2370898e"
     },
     "feature-delivery": {
       "source": "pdugan20/skills",
@@ -274,13 +249,6 @@
       "sourceType": "github",
       "skillPath": "skills/ui-research/SKILL.md",
       "computedHash": "fe3eaec7d8ba629411015e73514b20e29c47def0a98d11a15a301bbb92e22fea"
-    },
-    "vercel-composition-patterns": {
-      "source": "vercel-labs/agent-skills",
-      "ref": "063bee94c3f4df8453406c830b0a7df0f2860278",
-      "sourceType": "github",
-      "skillPath": "skills/composition-patterns/SKILL.md",
-      "computedHash": "f98931159fa9c7fed043bcd18a891a46dcf89ababa38df13a4c5b7b30dc0ce07"
     },
     "vercel-react-best-practices": {
       "source": "vercel-labs/agent-skills",
