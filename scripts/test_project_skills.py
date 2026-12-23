@@ -125,6 +125,19 @@ class ProjectSkillsTests(unittest.TestCase):
         self.assertIn("[other]\nenabled = true\n", text)
         self.assertEqual(text.count("figma@"), 1)
 
+    def test_first_setup_keeps_choices_that_were_already_made(self):
+        self.packages("firebase")
+        (self.repo / ".codex").mkdir()
+        config = self.repo / ".codex/config.toml"
+        config.write_text('[plugins._default]\n\n[plugins."firebase@firebase"]\nenabled = false\n')
+        self.write()
+        settings = self.project().settings
+        self.assertIs(settings["_default"], False)
+        self.assertIs(settings["firebase@firebase"], False)
+        self.assertEqual(config.read_text().count("[plugins._default]"), 1)
+        self.write(extra=["firebase"])
+        self.assertIs(self.project().settings["firebase@firebase"], True)
+
     def test_an_unknown_plugin_is_refused(self):
         with self.assertRaises(ValueError):
             self.write(extra=["firebsae"])

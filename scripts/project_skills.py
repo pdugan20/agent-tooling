@@ -417,6 +417,8 @@ def write(project: Project, extra: list[str], declined: list[str], everything: b
         for stack in project.detect():
             wanted.update(dict.fromkeys(stack["needs"] + stack.get("also", [])))
         wanted = {} if everything else {**dict.fromkeys(stacks["everyProject"]), **wanted}
+        # A choice someone already wrote down stands, unless --with or --without names it.
+        wanted = {name: None for name in wanted if name in extra or name not in project.settings}
     else:
         for names in project.missing_picks(project.detect()).values():
             wanted.update(dict.fromkeys(names))
@@ -424,8 +426,6 @@ def write(project: Project, extra: list[str], declined: list[str], everything: b
 
     path = project.root / CONFIG
     text = read(path)
-    if everything and project.is_set_up:
-        choices["_default"] = True
     added = []
     for name, on in choices.items():
         updated = set_plugin(text, name, on)
@@ -434,14 +434,18 @@ def write(project: Project, extra: list[str], declined: list[str], everything: b
         else:
             text = updated
     blocks = []
-    if not project.is_set_up:
+    if everything or not project.is_set_up:
         about = (
             "# Load every plugin here. This project's owner chose not to keep a list.\n"
             if everything
             else "# Load only the plugins this project uses. Connections such as Linear and GitHub "
             "stay available.\n"
         )
-        blocks.append(f"{about}[plugins._default]\nenabled = {str(everything).lower()}\n")
+        updated = set_plugin(text, "_default", everything)
+        if updated is None:
+            blocks.append(f"{about}[plugins._default]\nenabled = {str(everything).lower()}\n")
+        else:
+            text = updated
     local = [name for name in added if name.endswith(f"@{GROUPS}")]
     shared = [name for name in added if name not in local]
     blocks += [table(name, choices[name], stacks["names"].get(name)) for name in shared]
