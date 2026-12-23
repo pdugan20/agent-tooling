@@ -46,6 +46,8 @@ check_link() {
   fi
 }
 
+check_link "$ROOT/global/reference" "$codex_home/reference"
+
 if [[ $runtime == claude ]]; then
   check_link "$ROOT/global/AGENTS.md" "$claude_config_dir/CLAUDE.md"
   check_command sourcekit-lsp "install Xcode or the Swift toolchain"

@@ -60,6 +60,8 @@ link_path() {
   ln -s "$source" "$target"
 }
 
+link_path "$ROOT/global/reference" "$codex_home/reference"
+
 if [[ $runtime == claude ]]; then
   link_path "$ROOT/global/AGENTS.md" "$claude_config_dir/CLAUDE.md"
   for style in "$ROOT"/global/output-styles/*.md; do

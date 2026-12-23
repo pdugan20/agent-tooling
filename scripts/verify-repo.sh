@@ -27,6 +27,7 @@ fi
 
 npm test
 npm run catalog:check
+npm run lint:claude
 node scripts/check_skill_snapshots.mjs
 
 repository_files=()

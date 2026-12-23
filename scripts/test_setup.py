@@ -169,6 +169,7 @@ class SetupTests(unittest.TestCase):
             (self.bin / name).write_text("#!/bin/sh\nexit 97\n")
         result = self.run_script("bootstrap.sh", "--cloud")
         self.assertEqual((self.codex_home / "AGENTS.md").readlink(), ROOT / "global/AGENTS.md")
+        self.assertEqual((self.codex_home / "reference").readlink(), ROOT / "global/reference")
         excluded = {
             line
             for line in (ROOT / "config/cloud-excluded-skills.txt").read_text().splitlines()
