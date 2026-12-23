@@ -39,6 +39,9 @@ PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check
 # See global/hooks/motion_review.py.
 MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
 MOTION_REVIEW_HOOK_MATCHER = "Edit|Write|MultiEdit|Bash"
+# Says when a project's skills are missing or it was never set up.
+# See global/hooks/project_skills_check.py.
+PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
 
 
 def ensure_hook(
@@ -99,6 +102,7 @@ def update_settings(
     push_scope_hook: Path = PUSH_SCOPE_HOOK,
     pr_link_hook: Path = PR_LINK_HOOK,
     motion_review_hook: Path = MOTION_REVIEW_HOOK,
+    project_skills_hook: Path = PROJECT_SKILLS_HOOK,
 ) -> dict[str, object]:
     existing_plugins = data.get("enabledPlugins", {})
     if isinstance(existing_plugins, dict) and existing_plugins.get(OFFICIAL_SUPERPOWERS) is True:
@@ -122,6 +126,7 @@ def update_settings(
     ensure_push_scope_hook(data, push_scope_hook)
     ensure_pr_link_hook(data, pr_link_hook)
     ensure_motion_review_hook(data, motion_review_hook)
+    ensure_hook(data, "SessionStart", "startup", project_skills_hook, 10)
     return data
 
 

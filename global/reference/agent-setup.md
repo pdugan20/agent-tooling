@@ -20,6 +20,18 @@ Treat `AGENTS.md` as the canonical cross-agent instruction file. A repository ma
 
 Claude Code 2.1.277 and later reads a repository's `AGENTS.md` natively when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the working directory or above it; `~/.claude/CLAUDE.md` does not count. The shared `SessionStart` hook from `agent-tooling` supplies `AGENTS.md` only when that native loading does not apply (older version, or a project Claude file present), so the file is never injected twice. Do not add `CLAUDE.md` or hidden, git-excluded `CLAUDE.local.md` shims to a repository only to load `AGENTS.md`. If a session shows no repository instructions, check the installed version and the hook before adding a file. When native loading applies, Claude also reads a subdirectory's `AGENTS.md` as it opens files there, unless that subdirectory has its own `CLAUDE.md`, so nested instructions need no shim either. Codex loads `AGENTS.md` files only from the project root down to its working directory, and Claude sessions without native loading don't load nested ones, so in those sessions read nested `AGENTS.md` files before editing in their directories.
 
+## A project's skills and plugins
+
+Each project's list is in its `.codex/config.toml`. Everything is off except what the list turns on, and
+a plugin listed as off was turned down. Use `scripts/project_skills.py` in the `agent-tooling` checkout,
+usually `~/Documents/Github/agent-tooling`.
+
+- `show <project>` prints the stacks it found, the list, and what to add or drop.
+- `write <project>` saves those suggestions. `--with` adds a plugin and `--without` turns one down.
+
+Show Patrick the picks before you write them. When a new chat reports a problem with the list, tell him
+and wait for his answer.
+
 ## Skills you cannot invoke
 
 - In Claude, two independent gates control skill invocation: `skillOverrides`, and the
