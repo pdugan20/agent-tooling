@@ -490,5 +490,27 @@ class ConfigureCodexTests(unittest.TestCase):
                 )
 
 
+class ProjectDefaultTests(unittest.TestCase):
+    def test_listed_plugins_follow_a_project_and_others_are_untouched(self) -> None:
+        text = (
+            '[plugins."expo@market"]\nenabled = true\n\n'
+            '[plugins."firebase@market"]\nenabled = false\n\n'
+            '[plugins."other@market"]\nenabled = true\n'
+        )
+        updated = tomllib.loads(
+            configure_codex.update_config(
+                text, Path("/nowhere"), open_plugins=["expo@market", "firebase@market"]
+            )
+        )
+        self.assertEqual(
+            updated["plugins"],
+            {
+                "expo@market": {},
+                "firebase@market": {"enabled": False},
+                "other@market": {"enabled": True},
+            },
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

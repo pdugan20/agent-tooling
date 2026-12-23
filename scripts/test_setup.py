@@ -355,6 +355,31 @@ class SetupTests(unittest.TestCase):
             any("disable" in call or "uninstall" in call for call in self.recorded_calls())
         )
 
+    def test_setup_leaves_grouped_skills_to_their_plugin(self):
+        """A private script installs some skills as plugin groups and links each source."""
+        self.run_script("setup-new-machine.sh")
+        link = self.home / ".agents/skills/feature-delivery"
+        self.assertTrue(link.is_symlink())
+        groups = self.codex_home / "local/skill-groups"
+        (groups / "sources").mkdir(parents=True)
+        source = ROOT / ".agents/skills/feature-delivery"
+        (groups / "sources/feature-delivery").symlink_to(source)
+        applied = self.base / "applied"
+        script = self.base / "groups.py"
+        script.write_text(f"import sys\nopen({str(applied)!r}, 'a').write(sys.argv[1] + ' ')\n")
+        (groups / "installed.json").write_text(json.dumps({"script": str(script)}))
+
+        self.run_script("bootstrap.sh")
+        self.assertFalse(link.is_symlink())
+        self.assertTrue((self.home / ".agents/skills/feature-spike").is_symlink())
+        result = self.run_script("verify-setup.sh")
+        self.assertIn("feature-delivery loads from a skill group", result.stdout)
+        self.assertEqual(applied.read_text(), "apply check ")
+
+        link.symlink_to(source)
+        result = self.run_script("verify-setup.sh", check=False)
+        self.assertIn("feature-delivery loads twice", result.stderr)
+
     def test_conflicting_selected_link_is_preserved(self):
         skills = self.home / ".agents/skills"
         skills.mkdir(parents=True)

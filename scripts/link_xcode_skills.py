@@ -184,12 +184,18 @@ def links_into(target: Path, cache: Path) -> dict[str, Path]:
     }
 
 
+def is_grouped(groups: Path | None, folder: Path) -> bool:
+    """Whether Codex loads this skill from a plugin group, so a link would load it twice."""
+    return groups is not None and (groups / folder.name).resolve() == folder.resolve()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--target", type=Path, required=True, help="User skill folder to link into."
     )
     parser.add_argument("--cache", type=Path, default=Path.home() / ".agents/xcode-skills")
+    parser.add_argument("--groups", type=Path, help="Sources of skills installed as plugin groups.")
     parser.add_argument("--check", action="store_true", help="Report without changing anything.")
     args = parser.parse_args()
     # Links store this path, so it must not depend on the working directory.
@@ -216,9 +222,10 @@ def main() -> int:
                 current = recorded == expected and not stale_files(folder)
             except (OSError, ValueError, KeyError):
                 current = False
-            linked = (args.target / name).is_symlink() and Path(
-                os.readlink(args.target / name)
-            ) == folder
+            link = args.target / name
+            linked = link.is_symlink() and Path(os.readlink(link)) == folder
+            if is_grouped(args.groups, folder):
+                linked = not link.exists()
             if current and linked:
                 print(f"PASS Xcode skill {name}")
             else:
@@ -236,7 +243,12 @@ def main() -> int:
     for name in names:
         build_folder(args.cache / name, skill_files(name, available[name]))
         link = args.target / name
-        if link.is_symlink() and Path(os.readlink(link)) == args.cache / name:
+        ours_already = link.is_symlink() and Path(os.readlink(link)) == args.cache / name
+        if is_grouped(args.groups, args.cache / name):
+            if ours_already:
+                link.unlink()
+            continue
+        if ours_already:
             continue
         if link.exists() or link.is_symlink():
             print(f"Refusing to replace existing path: {link}", file=sys.stderr)
