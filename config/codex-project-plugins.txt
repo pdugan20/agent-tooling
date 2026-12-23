@@ -1,0 +1,2 @@
+resend@claude-plugins-official
+railway@claude-plugins-official

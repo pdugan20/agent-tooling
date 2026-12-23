@@ -177,15 +177,15 @@ class ProjectSkillsTests(unittest.TestCase):
         with mock.patch("builtins.print"):
             self.assertEqual(project_skills.check(self.project()), 0)
 
-    def test_a_listed_plugin_is_off_or_not_installed(self):
+    def test_a_listed_plugin_is_not_installed(self):
         self.packages("firebase")
         self.write()
         self.assertIn("aren't installed", self.report())
         self.install()
+        # A project's list wins over personal settings, so a plugin can be off everywhere else.
         trust = self.config.read_text()
         self.config.write_text(trust + '[plugins."firebase@firebase"]\nenabled = false\n')
-        self.assertIn("turned off in personal settings: firebase", self.report())
-        self.assertEqual(self.report(codex=False), "")
+        self.assertEqual(self.report(), "")
 
     def test_personal_settings_override_the_list(self):
         self.ready("next")

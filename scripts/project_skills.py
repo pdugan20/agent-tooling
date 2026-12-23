@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STACKS = ROOT / "config/project-stacks.json"
-MANAGED = ROOT / "config/codex-plugins.txt"
+MANAGED = ("config/codex-plugins.txt", "config/codex-project-plugins.txt")
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 CONFIG = ".codex/config.toml"
 SNAPSHOTS = "config/skill-snapshot-hashes.json"
@@ -253,13 +253,7 @@ def machine_problems(project: Project) -> list[str]:
         names = labels(project, absent)
         problems.append(f"Listed plugins aren't installed: {names}. Offer to install them.")
     personal = plugin_settings(config)
-    off = sorted(name for name in project.picked if personal.get(name) is False)
-    if off:
-        problems.append(
-            f"Listed plugins are turned off in personal settings: {labels(project, off)}. "
-            "Offer to turn them on."
-        )
-    managed = {line.strip() for line in read(MANAGED).splitlines() if "@" in line}
+    managed = {name for path in MANAGED for name in read(ROOT / path).split() if "@" in name}
     forced = sorted(
         name
         for name, on in personal.items()

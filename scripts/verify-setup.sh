@@ -136,6 +136,21 @@ raise SystemExit(0 if any(item.get("pluginId") == target and item.get("enabled")
     fi
   done <"$ROOT/config/codex-plugins.txt"
 
+  # These load only in a project that lists them, so they should be installed and off.
+  while IFS= read -r plugin; do
+    [[ -n $plugin ]] || continue
+    if PLUGIN_ID="$plugin" python3 -c '
+import json, os, sys
+data = json.load(sys.stdin)
+target = os.environ["PLUGIN_ID"]
+raise SystemExit(0 if any(item.get("pluginId") == target and not item.get("enabled") for item in data.get("installed", [])) else 1)
+' <<<"$codex_plugins"; then
+      pass "Codex plugin $plugin is installed for the projects that list it"
+    else
+      fail "Codex plugin $plugin should be installed and off by default; rerun setup"
+    fi
+  done <"$ROOT/config/codex-project-plugins.txt"
+
   echo "INFO Codex-managed plugin installation is verified in the Plugins tab, not by the CLI:"
   while IFS= read -r plugin; do
     [[ -n $plugin && $plugin != \#* ]] || continue

@@ -25,15 +25,19 @@ if runtime == "npm":
     target.symlink_to(Path(sys.argv[0]).with_name("sourcekit-lsp"))
     sys.exit(0)
 root = Path(os.environ["SETUP_REPOSITORY"])
+def selected():
+    names = [f"{runtime}-plugins.txt"] + ["codex-project-plugins.txt"] * (runtime == "codex")
+    return [line for n in names for line in (root / "config" / n).read_text().splitlines() if line]
 if args == ["plugin", "list", "--json"]:
     # A project list can turn plugins off, so setup has to ask from outside one.
     assert runtime == "claude" or Path.cwd() == Path("/")
-    ids = (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines()
+    ids = selected()
+    off = set(ids) - set((root / "config" / f"{runtime}-plugins.txt").read_text().splitlines())
     state = Path(os.environ["SETUP_CALLS"]).with_name(runtime + "-added.json")
     added = json.loads(state.read_text()) if state.exists() else []
     ids = [item for item in ids if item != ids[0] or item in added]
     rows = [{("pluginId" if runtime == "codex" else "id"): item,
-             "enabled": True, "scope": "user", "version": "1.0.0"}
+             "enabled": item not in off, "scope": "user", "version": "1.0.0"}
             for item in [*ids, "external-extra@outside", "mintlify-docs@patrick-tools"]
             if item and not item.startswith("#")]
     print(json.dumps({"installed": rows} if runtime == "codex" else rows))
@@ -47,9 +51,9 @@ elif args[:3] in (["plugin", "marketplace", "upgrade"], ["plugin", "marketplace"
                 (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines() if line}
     assert args[3] in expected
 elif args[:2] == ["plugin", "update"]:
-    assert args[2] in (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines()
+    assert args[2] in selected()
 elif args[:2] in (["plugin", "add"], ["plugin", "install"]):
-    assert args[2] in (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines()
+    assert args[2] in selected()
     state = Path(os.environ["SETUP_CALLS"]).with_name(runtime + "-added.json")
     added = json.loads(state.read_text()) if state.exists() else []
     state.write_text(json.dumps([*added, args[2]]))
@@ -86,7 +90,18 @@ class SetupTests(unittest.TestCase):
             "SETUP_CALLS": str(self.calls),
             "SETUP_REPOSITORY": str(ROOT),
         }
-        for name in ("bash", "python3", "git", "dirname", "mkdir", "ln", "readlink", "rm", "awk"):
+        for name in (
+            "bash",
+            "cat",
+            "python3",
+            "git",
+            "dirname",
+            "mkdir",
+            "ln",
+            "readlink",
+            "rm",
+            "awk",
+        ):
             (self.bin / name).symlink_to(shutil.which(name))
         for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
             path = self.bin / name
@@ -333,6 +348,9 @@ class SetupTests(unittest.TestCase):
         self.assertEqual({call[0] for call in claude_calls}, {"claude"})
         for runtime, calls in (("codex", codex_calls), ("claude", claude_calls)):
             selected = set((ROOT / f"config/{runtime}-plugins.txt").read_text().splitlines())
+            if runtime == "codex":
+                extra = ROOT / "config/codex-project-plugins.txt"
+                selected |= set(extra.read_text().splitlines())
             refreshed = {
                 call[3]
                 for call in calls

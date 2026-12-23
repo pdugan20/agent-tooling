@@ -654,6 +654,7 @@ def validate_repository() -> None:
     plugin_manifests: dict[str, list[str]] = {}
     for manifest_path in (
         ROOT / "config/codex-plugins.txt",
+        ROOT / "config/codex-project-plugins.txt",
         ROOT / "config/codex-managed-plugins.txt",
         ROOT / "config/claude-plugins.txt",
     ):
