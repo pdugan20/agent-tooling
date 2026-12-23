@@ -144,10 +144,6 @@ CUSTOM_SKILLS = {
 UPSTREAM_SKILLS = {
     "shadcn": ("shadcn-ui/ui", "skills/shadcn/SKILL.md"),
     "accessibility": ("addyosmani/web-quality-skills", "skills/accessibility/SKILL.md"),
-    "vercel-composition-patterns": (
-        "vercel-labs/agent-skills",
-        "skills/composition-patterns/SKILL.md",
-    ),
     "vercel-react-best-practices": (
         "vercel-labs/agent-skills",
         "skills/react-best-practices/SKILL.md",
@@ -225,8 +221,6 @@ UPSTREAM_SKILLS = {
         "skills/write-mintlify-changelog/SKILL.md",
     ),
     "animate": ("emilkowalski/skills", "skills/animate/SKILL.md"),
-    "animate-expo": ("emilkowalski/skills", "skills/animate-expo/SKILL.md"),
-    "animation-vocabulary": ("emilkowalski/skills", "skills/animation-vocabulary/SKILL.md"),
     "animation-performance": (
         "emilkowalski/skills",
         "skills/animation-performance/SKILL.md",
@@ -234,7 +228,6 @@ UPSTREAM_SKILLS = {
     "apple-design": ("emilkowalski/skills", "skills/apple-design/SKILL.md"),
     "break-ui": ("emilkowalski/skills", "skills/break-ui/SKILL.md"),
     "choreograph": ("emilkowalski/skills", "skills/choreograph/SKILL.md"),
-    "emil-design-eng": ("emilkowalski/skills", "skills/emil-design-eng/SKILL.md"),
     "find-animation-opportunities": (
         "emilkowalski/skills",
         "skills/find-animation-opportunities/SKILL.md",
@@ -257,7 +250,6 @@ UPSTREAM_SKILLS = {
         "getsentry/MobileBuildMCP",
         "skills/mobilebuildmcp/SKILL.md",
     ),
-    "ast-grep": ("ast-grep/agent-skill", "ast-grep/skills/ast-grep/SKILL.md"),
     "technical-writer": ("onewave-ai/claude-skills", "technical-writer/SKILL.md"),
 }
 PATRICK_SKILLS_REF = "v3.8.2"

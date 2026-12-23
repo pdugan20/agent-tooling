@@ -176,7 +176,7 @@ class CatalogGenerationTests(unittest.TestCase):
         catalog = generate_catalog.build_catalog()
         items = catalog["items"]
 
-        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 45)
+        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 40)
         self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 23)
         self.assertEqual(len({item["id"] for item in items}), len(items))
         self.assertEqual({item["availability"] for item in items}, {"Global"})
@@ -283,11 +283,6 @@ class CatalogGenerationTests(unittest.TestCase):
                     ".agents/skills/accessibility/SKILL.md",
                     "https://github.com/addyosmani/web-quality-skills/blob/main/skills/accessibility/SKILL.md",
                 ),
-                "vercel-composition-patterns": (
-                    "Vercel Labs",
-                    ".agents/skills/vercel-composition-patterns/SKILL.md",
-                    "https://github.com/vercel-labs/agent-skills/blob/063bee94c3f4df8453406c830b0a7df0f2860278/skills/composition-patterns/SKILL.md",
-                ),
                 "playwright-best-practices": (
                     "Currents",
                     ".agents/skills/playwright-best-practices/SKILL.md",
@@ -303,16 +298,6 @@ class CatalogGenerationTests(unittest.TestCase):
                     ".agents/skills/animate/SKILL.md",
                     "https://github.com/emilkowalski/skills/blob/main/skills/animate/SKILL.md",
                 ),
-                "animate-expo": (
-                    "Emil Kowalski",
-                    ".agents/skills/animate-expo/SKILL.md",
-                    "https://github.com/emilkowalski/skills/blob/main/skills/animate-expo/SKILL.md",
-                ),
-                "animation-vocabulary": (
-                    "Emil Kowalski",
-                    ".agents/skills/animation-vocabulary/SKILL.md",
-                    "https://github.com/emilkowalski/skills/blob/main/skills/animation-vocabulary/SKILL.md",
-                ),
                 "animation-performance": (
                     "Emil Kowalski",
                     ".agents/skills/animation-performance/SKILL.md",
@@ -322,11 +307,6 @@ class CatalogGenerationTests(unittest.TestCase):
                     "Emil Kowalski",
                     ".agents/skills/apple-design/SKILL.md",
                     "https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md",
-                ),
-                "emil-design-eng": (
-                    "Emil Kowalski",
-                    ".agents/skills/emil-design-eng/SKILL.md",
-                    "https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md",
                 ),
                 "find-animation-opportunities": (
                     "Emil Kowalski",
@@ -382,12 +362,6 @@ class CatalogGenerationTests(unittest.TestCase):
                     "Emil Kowalski",
                     ".agents/skills/ui-research/SKILL.md",
                     "https://github.com/emilkowalski/skills/blob/main/skills/ui-research/SKILL.md",
-                ),
-                "ast-grep": (
-                    "ast-grep",
-                    ".agents/skills/ast-grep/SKILL.md",
-                    "https://github.com/ast-grep/agent-skill/blob/"
-                    "0613dc7f82bbfb3b557380b54726b92f73358460/ast-grep/skills/ast-grep/SKILL.md",
                 ),
                 "technical-writer": (
                     "OneWave AI",

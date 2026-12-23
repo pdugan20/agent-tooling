@@ -6,6 +6,12 @@ version when compatibility requires it.
 
 ## [Unreleased]
 
+### Removed
+
+- Removed five skills: `animate-expo`, `animation-vocabulary`, `ast-grep`, `emil-design-eng` and
+  `vercel-composition-patterns`. The Expo plugin has nearly the same skill as `animate-expo`. The others
+  overlap with skills that stay, or cover tools and advice no project needs (PAT-486).
+
 ### Fixed
 
 - New chats get the naming instructions on the first turn. Where the app supports it, the agent checks that
