@@ -14,6 +14,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The Codex setup check no longer reports plugins as off when it runs from a project whose list turns them off
+  (PAT-498).
 - Bootstrap no longer links skills that Codex loads from plugin groups, which would have loaded them in every
   project again. It refreshes the groups, and the setup check fails when a skill loads twice or a group is out of
   date (PAT-498).

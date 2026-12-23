@@ -26,6 +26,8 @@ if runtime == "npm":
     sys.exit(0)
 root = Path(os.environ["SETUP_REPOSITORY"])
 if args == ["plugin", "list", "--json"]:
+    # A project list can turn plugins off, so setup has to ask from outside one.
+    assert runtime == "claude" or Path.cwd() == Path("/")
     ids = (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines()
     state = Path(os.environ["SETUP_CALLS"]).with_name(runtime + "-added.json")
     added = json.loads(state.read_text()) if state.exists() else []

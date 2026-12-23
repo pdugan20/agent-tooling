@@ -120,7 +120,8 @@ PY
     fail "Managed Codex MCP servers drifted; rerun bootstrap"
   fi
 
-  codex_plugins=$(codex plugin list --json)
+  # Ask from outside any project, because a project list can turn these off.
+  codex_plugins=$(cd / && codex plugin list --json)
   while IFS= read -r plugin; do
     [[ -n $plugin ]] || continue
     if PLUGIN_ID="$plugin" python3 -c '
