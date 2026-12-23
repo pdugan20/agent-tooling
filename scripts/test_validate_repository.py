@@ -493,7 +493,8 @@ jobs:
             )
             self.assertTrue((claude_profile / "skills/code-native-ui-ideation").is_symlink())
             self.assertTrue((home / ".agents/skills/production-hardening").is_symlink())
-            self.assertTrue((claude_profile / "skills/production-hardening").is_symlink())
+            # Claude setup drops its own link to a removed skill and leaves Codex's folder alone.
+            self.assertFalse((claude_profile / "skills/production-hardening").is_symlink())
             self.assertFalse((home / ".claude").exists())
 
     def test_release_tag_must_match_repository_version(self) -> None:
