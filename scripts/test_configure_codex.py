@@ -493,7 +493,7 @@ class ConfigureCodexTests(unittest.TestCase):
 class ProjectDefaultTests(unittest.TestCase):
     def test_listed_plugins_follow_a_project_and_others_are_untouched(self) -> None:
         text = (
-            '[plugins."expo@market"]\nenabled = true\n\n'
+            '[plugins."expo@market"] # apps\n# For Expo\n  enabled=true # on\n\n'
             '[plugins."firebase@market"]\nenabled = false\n\n'
             '[plugins."other@market"]\nenabled = true\n'
         )

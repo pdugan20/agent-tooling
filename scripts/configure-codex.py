@@ -354,10 +354,16 @@ def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
 
 def _follow_project_defaults(text: str, plugins: list[str]) -> str:
     """Drop "enabled = true" for each plugin. It stays on, and a project can then turn it off."""
-    for plugin in plugins:
-        header = re.escape(f'[plugins."{plugin}"]')
-        text = re.sub(rf"(?m)^({header}\n)enabled = true\n", r"\1", text)
-    return text
+    headers = {f'[plugins."{plugin}"]' for plugin in plugins}
+    kept = []
+    listed = False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith("["):
+            listed = line.split("#", 1)[0].strip() in headers
+        elif listed and re.match(r"\s*enabled\s*=\s*true\b", line):
+            continue
+        kept.append(line)
+    return "".join(kept)
 
 
 def _remove_hook(text: str, event: str, hook_path: Path) -> str:
