@@ -249,6 +249,43 @@ class McpStartupCheckTests(unittest.TestCase):
             ):
                 self.assertIs(self.check(effective={"mobilebuildmcp": True}) is None, silent)
 
+    def test_a_comment_or_another_server_does_not_hide_a_missing_command(self) -> None:
+        self.write_real_spec()
+        self.write_project_config(
+            '[mcp_servers.other]\ncommand = "npx"\nargs = ["mobilebuildmcp@2.7.1"]\n\n'
+            "[mcp_servers.mobilebuildmcp]\n# use mobilebuildmcp@2.7.1\nenabled = true\n"
+        )
+
+        self.assertIn("has no command", self.check(effective={"mobilebuildmcp": True}) or "")
+
+    def test_a_version_that_starts_the_same_is_still_different(self) -> None:
+        block = mcp_startup_check.project_block(self.write_real_spec())
+        self.write_project_config(block.replace("2.7.1", "2.7.10"))
+
+        self.assertIn(
+            "pins a different version", self.check(effective={"mobilebuildmcp": True}) or ""
+        )
+
+    def test_the_file_that_sets_the_switch_is_the_one_checked(self) -> None:
+        block = mcp_startup_check.project_block(self.write_real_spec())
+        nested = self.repo / "ios"
+        (nested / ".codex").mkdir(parents=True)
+
+        def check() -> str | None:
+            return mcp_startup_check.check(
+                self.manifest,
+                self.logs,
+                nested,
+                lambda _cwd: {"mobilebuildmcp": True},
+                self.codex_config,
+            )
+
+        (nested / ".codex/config.toml").write_text(block)
+        self.assertIsNone(check())
+        self.write_project_config(block)
+        (nested / ".codex/config.toml").write_text(block.replace("2.7.1", "2.6.0"))
+        self.assertIn(str(nested / ".codex/config.toml"), check() or "")
+
     def test_project_block_on_another_version_is_reported(self) -> None:
         block = mcp_startup_check.project_block(self.write_real_spec())
         self.write_project_config(block.replace("2.7.1", "2.6.0"))

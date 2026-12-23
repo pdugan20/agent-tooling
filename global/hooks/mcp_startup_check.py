@@ -193,8 +193,8 @@ def toml_enabled(text: str, name: str) -> bool | None:
     return None
 
 
-def project_enabled(cwd: Path, name: str) -> bool | None:
-    """Return the nearest project config's `enabled` value for a server, or None."""
+def project_switch(cwd: Path, name: str) -> tuple[bool, Path] | None:
+    """Return the nearest project config's `enabled` value for a server and that file, or None."""
 
     root = repository_root(cwd)
     for directory in (cwd, *cwd.parents):
@@ -205,7 +205,7 @@ def project_enabled(cwd: Path, name: str) -> bool | None:
             except (OSError, UnicodeDecodeError):
                 value = None
             if value is not None:
-                return value
+                return value, config
         if directory == root:
             break
     return None
@@ -238,34 +238,50 @@ def project_block(spec: dict) -> str:
     return "\n".join(lines)
 
 
+def server_settings(text: str, name: str) -> str:
+    """Return only a server's own lines from TOML text, without comments."""
+
+    server_key = f"mcp_servers.{name}"
+    table = ""
+    lines = []
+    for line in text.splitlines():
+        stripped = line.split("#", 1)[0].strip()
+        if stripped.startswith("["):
+            table = dotted_key(stripped.strip("[]"))
+            continue
+        key = stripped.partition("=")[0]
+        full_key = dotted_key(f"{table}.{key}" if table else key)
+        if f"{full_key}.".startswith(f"{server_key}."):
+            lines.append(stripped)
+    return "\n".join(lines)
+
+
 def block_problem(text: str, spec: dict) -> str | None:
     """Say what is wrong with a project's copy of the block, or None when it is fine."""
 
     package = next((arg for arg in spec.get("args", []) if "@" in arg), None)
-    if package is None or package in text:
+    if package is None:
         return None
-    if f"{package.rsplit('@', 1)[0]}@" in text:
+    settings = server_settings(text, APPLE_SERVER)
+    if not re.search(r"\bcommand\s*=", settings):
+        return (
+            "has no command, so Codex loads no settings at all on a machine without the shared "
+            "setup, such as a cloud environment"
+        )
+    name = package.rsplit("@", 1)[0]
+    pinned = re.findall(rf"{re.escape(name)}@[\w.+-]+", settings)
+    if pinned and package not in pinned:
         return "pins a different version from the shared setup"
-    return (
-        "has no command, so Codex loads no settings at all on a machine without the shared "
-        "setup, such as a cloud environment"
-    )
+    return None
 
 
-def project_config_text(cwd: Path) -> str:
-    try:
-        return (repository_root(cwd) / ".codex/config.toml").read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return ""
-
-
-def default_branch_config_text(cwd: Path) -> str | None:
+def default_branch_config_text(config: Path) -> str | None:
     """Read the config from the fetched default branch, or None when git can't."""
 
     try:
         result = subprocess.run(
-            ["git", "show", "origin/HEAD:.codex/config.toml"],
-            cwd=cwd,
+            ["git", "show", "origin/HEAD:./.codex/config.toml"],
+            cwd=config.parent.parent,
             capture_output=True,
             text=True,
             timeout=CODEX_TIMEOUT_SECONDS,
@@ -287,9 +303,9 @@ def apple_switch_hint(root: Path, spec: dict) -> str:
     )
 
 
-def block_warning(root: Path, spec: dict, problem: str) -> str:
+def block_warning(config: Path, spec: dict, problem: str) -> str:
     return (
-        f"The `mobilebuildmcp` block in {root}/.codex/config.toml {problem}. Tell Patrick, and "
+        f"The `mobilebuildmcp` block in {config} {problem}. Tell Patrick, and "
         "when he wants it fixed, replace the block with this one.\n\n"
         f"```toml\n{project_block(spec)}\n```"
     )
@@ -345,7 +361,8 @@ def check(
     specs = json.loads(manifest.read_text(encoding="utf-8"))
     cwd = cwd or Path.cwd()
     effective = effective_config(cwd)
-    project_switches = {name: project_enabled(cwd, name) for name in specs}
+    switches = {name: project_switch(cwd, name) for name in specs}
+    project_switches = {name: switch and switch[0] for name, switch in switches.items()}
     enabled = {}
     for name, spec in specs.items():
         if effective is not None:
@@ -373,13 +390,15 @@ def check(
         and is_apple_project(cwd)
     ):
         parts.append(apple_switch_hint(repository_root(cwd), specs[APPLE_SERVER]))
-    if APPLE_SERVER in specs and project_switches[APPLE_SERVER]:
-        problem = block_problem(project_config_text(cwd), specs[APPLE_SERVER])
-        merged = default_branch_config_text(cwd) if problem else None
+    switch = switches.get(APPLE_SERVER)
+    if switch and switch[0]:
+        spec, config = specs[APPLE_SERVER], switch[1]
+        problem = block_problem(config.read_text(encoding="utf-8"), spec)
+        merged = default_branch_config_text(config) if problem else None
         # An older branch picks the fix up when it's updated, so it needs no warning.
-        fixed = merged is not None and block_problem(merged, specs[APPLE_SERVER]) is None
+        fixed = merged is not None and block_problem(merged, spec) is None
         if problem and not fixed:
-            parts.append(block_warning(repository_root(cwd), specs[APPLE_SERVER], problem))
+            parts.append(block_warning(config, spec, problem))
     return "\n\n".join(parts) or None
 
 
