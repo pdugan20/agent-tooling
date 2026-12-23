@@ -102,6 +102,26 @@ repository-context hook. That hook checks whether Claude loads `AGENTS.md` nativ
 Claude's `swift-lsp` and `typescript-lsp` plugins are harness-specific. Their declarations do not add language-server
 tools to Codex. See [plugin compatibility](architecture.md#plugins-and-compatibility).
 
+## Project skills and plugins
+
+A project's list is in its `.codex/config.toml`. Everything is off except what the list turns on. A plugin
+written there with `enabled = false` was turned down, so it isn't suggested again.
+
+```bash
+python3 scripts/project_skills.py show ../some-project
+python3 scripts/project_skills.py write ../some-project --without figma
+```
+
+`show` reads the project's packages and files, looks them up in `config/project-stacks.json` and prints what to add
+or drop. `write` saves the suggestions. To load everything in a project and stop the reminders, use
+`write --everything`.
+
+A startup hook runs the same checks when a chat opens, in Codex and Claude Code. In CI, the
+`actions/project-skills` action fails when a listed skill is missing. Add a tool to `config/project-stacks.json` to
+have it suggested.
+
+Claude Code doesn't read this list. There, the hook covers missing and edited skills and projects without a list.
+
 ## Browse the catalog
 
 ```bash

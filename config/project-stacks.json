@@ -1,0 +1,198 @@
+{
+  "owners": ["pdugan20", "nxt-up", "clickwheel-fm"],
+  "ignoredFolders": [
+    "node_modules",
+    "vendor",
+    "fixtures",
+    "__fixtures__",
+    "__tests__",
+    "tests",
+    "examples",
+    "assets",
+    "templates",
+    "evals",
+    ".agents",
+    ".claude"
+  ],
+  "everyProject": [
+    "coderabbit@openai-curated-remote",
+    "cloud-environment@openai-curated-remote",
+    "plugin-management@openai-curated-remote",
+    "visualize@openai-curated-remote",
+    "every-project@skill-groups"
+  ],
+  "stacks": [
+    {
+      "name": "Next.js",
+      "packages": ["next"],
+      "needs": [
+        "vercel@openai-curated-remote",
+        "react@skill-groups",
+        "web-app@skill-groups"
+      ],
+      "also": [
+        "app-69fdb9081018819193707354f21b366e@openai-curated-remote",
+        "product-design@openai-curated-remote",
+        "interface@skill-groups",
+        "motion-rules@skill-groups",
+        "web-motion@skill-groups"
+      ]
+    },
+    {
+      "name": "Vercel",
+      "packages": ["@vercel/*"],
+      "files": ["vercel.json"],
+      "needs": ["vercel@openai-curated-remote"]
+    },
+    {
+      "name": "Expo",
+      "packages": ["expo"],
+      "needs": ["expo@claude-plugins-official", "apple-builds@skill-groups"],
+      "also": [
+        "app-69fdb9081018819193707354f21b366e@openai-curated-remote",
+        "product-design@openai-curated-remote",
+        "interface@skill-groups",
+        "motion-rules@skill-groups",
+        "mobile-performance@skill-groups"
+      ]
+    },
+    {
+      "name": "Xcode",
+      "files": ["*.xcodeproj/project.pbxproj", "project.yml"],
+      "needs": ["apple-builds@skill-groups", "mac-tools@skill-groups"]
+    },
+    {
+      "name": "SwiftUI",
+      "text": [
+        {
+          "pattern": "^import SwiftUI",
+          "files": ["*.swift"]
+        }
+      ],
+      "needs": ["swiftui@skill-groups"],
+      "also": ["interface@skill-groups"]
+    },
+    {
+      "name": "iOS",
+      "text": [
+        {
+          "pattern": "IPHONEOS_DEPLOYMENT_TARGET|\\.iOS\\(",
+          "files": ["*.pbxproj", "project.yml", "Package.swift"]
+        }
+      ],
+      "needs": [],
+      "also": [
+        "app-69fdb9081018819193707354f21b366e@openai-curated-remote",
+        "product-design@openai-curated-remote",
+        "ios@skill-groups",
+        "mobile-performance@skill-groups",
+        "motion-rules@skill-groups"
+      ]
+    },
+    {
+      "name": "App Intents",
+      "text": [
+        {
+          "pattern": "^import AppIntents",
+          "files": ["*.swift"]
+        }
+      ],
+      "needs": ["app-intents@skill-groups"]
+    },
+    {
+      "name": "Firebase",
+      "packages": [
+        "firebase",
+        "firebase-admin",
+        "firebase-functions",
+        "@firebase/*",
+        "@react-native-firebase/*"
+      ],
+      "files": ["firebase.json"],
+      "text": [
+        {
+          "pattern": "firebase-ios-sdk",
+          "files": ["*Package.resolved", "*.pbxproj", "*Package.swift"]
+        }
+      ],
+      "needs": ["firebase@firebase"]
+    },
+    {
+      "name": "Supabase",
+      "packages": ["@supabase/*"],
+      "needs": ["supabase@openai-curated-remote"]
+    },
+    {
+      "name": "Sentry",
+      "packages": ["@sentry/*"],
+      "text": [
+        {
+          "pattern": "sentry-cocoa",
+          "files": ["*Package.resolved", "*.pbxproj", "*Package.swift"]
+        }
+      ],
+      "needs": [
+        "sentry@claude-plugins-official",
+        "sentry@openai-curated-remote"
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "packages": ["wrangler"],
+      "files": [
+        "wrangler.toml",
+        "wrangler.json*",
+        "*/wrangler.toml",
+        "*/wrangler.json*"
+      ],
+      "needs": ["cloudflare@cloudflare"]
+    },
+    {
+      "name": "OpenAI",
+      "packages": ["openai", "@openai/agents"],
+      "needs": ["openai-developers@openai-curated-remote"]
+    },
+    {
+      "name": "Mintlify",
+      "text": [
+        {
+          "pattern": "mintlify\\.com/(docs|schema)\\.json",
+          "files": ["docs.json", "*/docs.json"]
+        }
+      ],
+      "needs": ["mintlify@mintlify-marketplace", "mintlify-docs@skill-groups"]
+    },
+    {
+      "name": "Figma plugin",
+      "packages": ["@figma/plugin-typings"],
+      "needs": ["figma@openai-curated-remote"],
+      "also": ["interface@skill-groups"]
+    },
+    {
+      "name": "shadcn",
+      "files": ["components.json"],
+      "needs": ["shadcn@skill-groups"]
+    },
+    {
+      "name": "Playwright",
+      "packages": ["@playwright/test"],
+      "needs": ["playwright@skill-groups"]
+    },
+    {
+      "name": "CircleCI",
+      "files": [".circleci/config.yml"],
+      "needs": ["circleci@openai-curated-remote"]
+    }
+  ],
+  "extras": [
+    "notion@openai-curated-remote",
+    "portfolio-extras@skill-groups",
+    "photo-repair@skill-groups",
+    "design-system@skill-groups",
+    "new-work@skill-groups"
+  ],
+  "names": {
+    "app-69fdb9081018819193707354f21b366e@openai-curated-remote": "Mobbin",
+    "app-69250fb6281c819195b52a1556b0060c@openai-curated-remote": "Ramp"
+  }
+}

@@ -68,8 +68,12 @@ class ConfigureClaudeTests(unittest.TestCase):
 
         session_start = updated["hooks"]["SessionStart"]
         commands = [entry["command"] for group in session_start for entry in group["hooks"]]
-        self.assertEqual(commands, ["echo unrelated", f"python3 {hook}"])
-        self.assertEqual(session_start[-1]["matcher"], "startup|clear|compact")
+        project_skills = f"python3 {configure_claude.PROJECT_SKILLS_HOOK}"
+        self.assertEqual(commands, ["echo unrelated", f"python3 {hook}", project_skills])
+        self.assertEqual(
+            [group.get("matcher") for group in session_start[1:]],
+            ["startup|clear|compact", "startup"],
+        )
         self.assertIn("Stop", updated["hooks"])
 
     def test_agents_md_hook_command_quotes_paths_with_spaces(self) -> None:

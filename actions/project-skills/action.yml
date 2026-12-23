@@ -1,0 +1,10 @@
+name: Project skills
+description: >-
+  Fail when a skill the project lists is missing, and note stacks its skill and plugin list doesn't
+  cover. Run it after actions/checkout.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/../../scripts/project_skills.py" check "$GITHUB_WORKSPACE"

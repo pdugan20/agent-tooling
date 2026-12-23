@@ -51,6 +51,9 @@ MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_start
 # that run memory-guard, and tells a running chat about a new alert after its shell commands.
 # See global/hooks/memory_pressure_check.py.
 MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memory_pressure_check.py"
+# Says when a project's skills or plugins are missing or wrong. See
+# global/hooks/project_skills_check.py.
+PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
 MOTION_REVIEW_HOOK_MATCHER = (
     r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
     r"|apply_patch|functions\.apply_patch|Edit|Write)$"
@@ -351,10 +354,16 @@ def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
 
 def _follow_project_defaults(text: str, plugins: list[str]) -> str:
     """Drop "enabled = true" for each plugin. It stays on, and a project can then turn it off."""
-    for plugin in plugins:
-        header = re.escape(f'[plugins."{plugin}"]')
-        text = re.sub(rf"(?m)^({header}\n)enabled = true\n", r"\1", text)
-    return text
+    headers = {f'[plugins."{plugin}"]' for plugin in plugins}
+    kept = []
+    listed = False
+    for line in text.splitlines(keepends=True):
+        if line.lstrip().startswith("["):
+            listed = line.split("#", 1)[0].strip() in headers
+        elif listed and re.match(r"\s*enabled\s*=\s*true\b", line):
+            continue
+        kept.append(line)
+    return "".join(kept)
 
 
 def _remove_hook(text: str, event: str, hook_path: Path) -> str:
@@ -409,6 +418,20 @@ def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
 
 
+def _upsert_project_skills_hook(text: str, hook_path: Path) -> str:
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    rendered = (
+        "[[hooks.SessionStart]]\n"
+        'matcher = "startup"\n\n'
+        "[[hooks.SessionStart.hooks]]\n"
+        'type = "command"\n'
+        f"command = {json.dumps(command)}\n"
+        "timeout = 10\n"
+        'statusMessage = "Checking project skills"\n'
+    )
+    return _upsert_hook(text, "SessionStart", hook_path, rendered)
+
+
 def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
     command = f"python3 {shlex.quote(str(hook_path))}"
     session_start = (
@@ -449,6 +472,7 @@ def update_config(
     mcp_startup_hook: Path | None = None,
     memory_pressure_hook: Path | None = None,
     open_plugins: list[str] | None = None,
+    project_skills_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -470,6 +494,8 @@ def update_config(
         updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
     if memory_pressure_hook is not None:
         updated = _upsert_memory_pressure_hook(updated, memory_pressure_hook)
+    if project_skills_hook is not None:
+        updated = _upsert_project_skills_hook(updated, project_skills_hook)
     return updated
 
 
@@ -503,6 +529,7 @@ def main() -> None:
         MCP_STARTUP_HOOK,
         MEMORY_PRESSURE_HOOK,
         args.plugins.read_text().split() if args.plugins else [],
+        PROJECT_SKILLS_HOOK,
     )
     if updated == original:
         return

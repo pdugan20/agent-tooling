@@ -54,6 +54,9 @@ version when compatibility requires it.
 
 ### Added
 
+- `scripts/project_skills.py` suggests a project's skills and plugins from its stack and saves the list in its
+  `.codex/config.toml`. A startup hook says when something on the list is missing, an installed skill was edited,
+  or the project has no list. The `actions/project-skills` action runs the check in CI (PAT-497, PAT-498).
 - `bash scripts/bootstrap.sh --cloud` gives a Codex Cloud environment the shared instructions and every skill that
   doesn't need a Mac. The instructions now say which rules to skip on a cloud machine. Add skills from another checkout
   by passing their folders (PAT-461).
