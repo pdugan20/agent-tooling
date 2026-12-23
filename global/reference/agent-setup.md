@@ -167,18 +167,6 @@ Name branches `<type>/<issue-id>-<short-description>`, with a type of feat,
 fix, refactor, chore, docs, ci, test or spike. Never copy private notes or
 credentials into an environment.
 
-## Chat titles
-
-Name every new chat or session with a short lowercase slug of one to three
-hyphenated words: the project or surface first, then the task when it adds
-meaning. Examples: `sony-tv-polish`, `listening-page-polish`, `inflight-eval`,
-`opencodex-setup`, `calendar-setup`. Avoid sentences, title case, articles,
-dates, ticket noise, and prefixes such as `codex/`. In the Codex app, set the
-title with `set_thread_title` once the task is clear in the first turn, and
-retitle only when the task changes substantially. In other runtimes, use the
-equivalent rename command when one is available. Keep a title Patrick set
-himself unless he asks for a new one.
-
 ## Exploration (default)
 
 Use for visual design, UI variants, motion tuning, prototypes, copy changes, and quick experiments.

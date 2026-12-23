@@ -27,7 +27,14 @@ reference file, a hook or a skill.
   `~/.codex/local/writing-voice.md`.
 - Link each pull request once per reply as a pair,
   `[#1](https://github.com/OWNER/REPO/pull/1) · [Linear review](https://linear.review/OWNER/REPO/pull/1)`.
-- Name each new chat with one to three lowercase hyphenated words.
+- Keep titles Patrick chose unless he asks for a change. For a new chat, put the project
+  or surface first and use one to three lowercase words joined by hyphens, like `calendar-setup`.
+- In the first turn, once the task is clear, call `set_thread_title`. Before finishing,
+  use `read_thread` with the returned thread ID and `includeTurns: false` to check the saved
+  title. If the original automatic title remains, retry once and check again. Leave any
+  other edit alone. Retitle only when the task changes substantially.
+- Use equivalent tools where available. If a runtime lacks them or the change doesn't
+  stick, leave it for the scheduled title check.
 
 ## Needs his approval first
 
