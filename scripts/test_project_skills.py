@@ -108,6 +108,23 @@ class ProjectSkillsTests(unittest.TestCase):
         self.write()
         self.assertEqual(config.read_text(), again)
 
+    def test_any_valid_spelling_of_a_choice_is_updated(self):
+        (self.repo / ".codex").mkdir()
+        config = self.repo / ".codex/config.toml"
+        config.write_text(
+            "[plugins._default]\nenabled=false\n"
+            '[plugins."firebase@firebase"] # why\n# kept\n  enabled=true # on\n'
+            '[plugins."figma@openai-curated-remote"]\n[other]\nenabled = true\n'
+        )
+        self.write(extra=["figma"], without=["firebase"])
+        settings = self.project().settings
+        self.assertIs(settings["firebase@firebase"], False)
+        self.assertIs(settings["figma@openai-curated-remote"], True)
+        text = config.read_text()
+        self.assertIn("  enabled=false # on\n", text)
+        self.assertIn("[other]\nenabled = true\n", text)
+        self.assertEqual(text.count("figma@"), 1)
+
     def test_an_unknown_plugin_is_refused(self):
         with self.assertRaises(ValueError):
             self.write(extra=["firebsae"])
@@ -116,6 +133,13 @@ class ProjectSkillsTests(unittest.TestCase):
     def test_an_owner_can_choose_to_keep_no_list(self):
         self.packages("firebase")
         self.write(everything=True)
+        self.assertEqual(self.report(), "")
+
+    def test_a_project_with_a_list_can_drop_it(self):
+        self.ready("next")
+        self.write(everything=True)
+        self.packages("next", "firebase")
+        self.assertIs(self.project().settings["_default"], True)
         self.assertEqual(self.report(), "")
 
     def test_a_listed_skill_is_missing(self):

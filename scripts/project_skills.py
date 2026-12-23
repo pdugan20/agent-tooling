@@ -67,6 +67,28 @@ def plugin_settings(text: str) -> dict[str, bool]:
     return settings
 
 
+def set_plugin(text: str, name: str, on: bool) -> str | None:
+    """Change a plugin's enabled value, or return None when the text has no table for it."""
+    lines = text.splitlines()
+    value = str(on).lower()
+    header = None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("["):
+            if header is not None:
+                break
+            table = TABLE.match(stripped)
+            if table and name in table.groups():
+                header = index
+        elif header is not None and ENABLED.match(stripped):
+            lines[index] = re.sub(r"true|false", value, line, count=1)
+            return "\n".join(lines) + "\n"
+    if header is None:
+        return None
+    lines.insert(header + 1, f"enabled = {value}")
+    return "\n".join(lines) + "\n"
+
+
 class Project:
     def __init__(self, root: Path, stacks: dict) -> None:
         self.root = root
@@ -402,13 +424,15 @@ def write(project: Project, extra: list[str], declined: list[str], everything: b
 
     path = project.root / CONFIG
     text = read(path)
+    if everything and project.is_set_up:
+        choices["_default"] = True
     added = []
     for name, on in choices.items():
-        if name in project.settings:
-            pattern = rf'(\[plugins\."{re.escape(name)}"\]\s*\nenabled = )(?:true|false)'
-            text = re.sub(pattern, rf"\g<1>{str(on).lower()}", text)
-        else:
+        updated = set_plugin(text, name, on)
+        if updated is None:
             added.append(name)
+        else:
+            text = updated
     blocks = []
     if not project.is_set_up:
         about = (
