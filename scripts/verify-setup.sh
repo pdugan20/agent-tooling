@@ -226,10 +226,17 @@ PY
 
 fi
 
-if python3 "$ROOT/scripts/check_skill_ownership.py" "$@"; then
-  pass "User skill sources and private recovery bindings"
+broken=()
+for root in "$skills_target" "$codex_home/skills"; do
+  [[ -d $root ]] || continue
+  for link in "$root"/*; do
+    if [[ -L $link && ! -e $link ]]; then broken+=("$link"); fi
+  done
+done
+if ((${#broken[@]})); then
+  fail "Skill links point at nothing: ${broken[*]}"
 else
-  fail "User skill ownership audit failed; run npm run skills:doctor -- $*"
+  pass "Every skill link points at a real folder"
 fi
 
 if ((failures)); then

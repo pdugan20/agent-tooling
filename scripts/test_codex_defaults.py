@@ -2,14 +2,12 @@
 
 import json
 import os
-import subprocess
 import tempfile
 import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
-import generate_catalog
 import update_skill_locks
 
 
@@ -31,17 +29,6 @@ class CodexDefaults(unittest.TestCase):
         )
         env.start()
         self.addCleanup(env.stop)
-        skill = self.claude / "skills/optional"
-        skill.mkdir(parents=True)
-        (skill / "SKILL.md").write_text("---\nname: optional\ndescription: Example\n---\n")
-
-    def test_ownership_only_checks_claude_when_requested(self):
-        command = ["python3", str(Path(__file__).with_name("check_skill_ownership.py"))]
-        default = subprocess.run(command, capture_output=True, text=True)
-        self.assertEqual(default.returncode, 0, default.stdout)
-        optional = subprocess.run([*command, "--claude"], capture_output=True, text=True)
-        self.assertIn("optional: untracked-resources", optional.stdout)
-        self.assertEqual(optional.returncode, 1)
 
     def test_marketplace_source_is_independent_of_client(self):
         (self.codex / "config.toml").write_text(
@@ -69,15 +56,6 @@ class CodexDefaults(unittest.TestCase):
         self.assertEqual(
             len(update_skill_locks.plugin_freshness(datetime(2027, 1, 2, tzinfo=UTC))), 2
         )
-
-    def test_runtime_catalog_only_calls_codex(self):
-        with patch.object(
-            generate_catalog, "run_json_command", return_value={"installed": []}
-        ) as run:
-            snapshot = generate_catalog.build_runtime_snapshot()
-        run.assert_called_once_with(["codex", "plugin", "list", "--json"])
-        self.assertEqual([row["runtime"] for row in snapshot["configuration"]], ["codex"])
-        self.assertEqual(snapshot["items"], [])
 
     def test_deferred_updates_are_not_current(self):
         self.assertEqual(update_skill_locks.no_change_status([], []), "current")

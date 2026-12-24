@@ -7,12 +7,6 @@
   "description": "Portable development tooling for a shared Codex and Claude configuration.",
   "scripts": {
     "bootstrap": "bash scripts/bootstrap.sh",
-    "catalog": "npm run catalog:generate && vite --config catalog/vite.config.ts",
-    "catalog:build": "npm run catalog:generate && npm run catalog:typecheck && vite build --config catalog/vite.config.ts",
-    "catalog:check": "python3 scripts/generate_catalog.py --check",
-    "catalog:generate": "python3 scripts/generate_catalog.py",
-    "catalog:snapshot": "python3 scripts/generate_catalog.py --snapshot-runtime",
-    "catalog:typecheck": "tsc -p catalog/tsconfig.app.json --noEmit && tsc -p catalog/tsconfig.node.json --noEmit",
     "format": "prettier --write \"**/*.{css,html,js,json,ts,tsx,yaml,yml}\"",
     "format:check": "prettier --check \"**/*.{css,html,js,json,ts,tsx,yaml,yml}\"",
     "lint:claude": "claudelint check-all --strict --no-cache --format compact",
@@ -24,26 +18,16 @@
     "setup:check": "bash scripts/verify-setup.sh",
     "skills:update": "npx skills update -p -y",
     "skills:update-all": "python3 scripts/update_skill_locks.py",
-    "test": "python3 -m unittest discover -s scripts -p 'test_*.py' -v && node --test scripts/test_skill_freshness.mjs",
+    "test": "python3 -m unittest discover -s scripts -p 'test_*.py' -v",
     "verify": "bash scripts/verify-repo.sh",
-    "skills:check": "node scripts/check_skill_freshness.mjs",
-    "skills:doctor": "python3 scripts/check_skill_ownership.py",
     "bootstrap:claude": "bash scripts/bootstrap.sh --claude",
     "setup:claude": "bash scripts/setup-new-machine.sh --claude",
     "setup:check:claude": "bash scripts/verify-setup.sh --claude"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/node": "^26.2.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
     "claude-code-lint": "0.18.0",
     "markdownlint-cli": "0.50.1",
     "prettier": "3.10.3",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.1.2",
-    "vite": "^8.2.2",
     "yaml": "2.9.1"
   },
   "engines": {
@@ -54,14 +38,5 @@
     "markdownlint-cli": {
       "re2js": "~2.8.7"
     }
-  },
-  "dependencies": {
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.33.0",
-    "radix-ui": "^1.6.7",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "tailwind-merge": "^3.6.0"
   }
 }

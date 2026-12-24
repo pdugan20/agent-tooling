@@ -19,13 +19,8 @@ See the [architecture](docs/architecture.md) for ownership and scope.
 
 ## Browse the setup
 
-```bash
-npm ci
-npm run catalog
-```
-
-The catalog shows the selected capabilities and their sources. Its optional **This Mac** snapshot compares installed
-state within the scanner's coverage; it is not a complete machine inventory. See [catalog usage](docs/setup.md#browse-the-catalog).
+`python3 scripts/project_skills.py show PATH` lists the skills and plugins a project turns on. The skills this
+repository installs everywhere are in `skills-lock.json`.
 
 ## Development
 
@@ -37,7 +32,7 @@ npm run verify
 
 Install the [verification prerequisites](docs/setup.md#develop-this-repository) before the first run.
 
-- [Maintenance](docs/maintenance.md): update skills, plugins, the catalog, and releases.
+- [Maintenance](docs/maintenance.md): update skills, plugins, and releases.
 - [Skill invocation](docs/skill-invocation.md): Codex controls and Claude compatibility.
 - [Authoring](docs/authoring.md): validation and runtime checks.
 - [Quality tooling](docs/quality-tooling.md): repository gates and dependency policy.

@@ -6,18 +6,17 @@ optional. Patrick-owned skills are released from `pdugan20/skills`. Default boot
 See [setup boundaries](setup.md#current-command-boundary).
 
 Codex owns the local tools and skills even when OpenCodex routes requests to an Anthropic model.
-The ownership doctor and runtime snapshot read Codex locations by default. To check Claude Code separately,
-run `npm run skills:doctor -- --claude`. Use `npm run catalog:snapshot -- --include-claude` for a combined snapshot.
-The portable catalog still records compatibility links. Expo and Sentry use the `claude-plugins-official`
+The setup check reads Codex locations by default. To check Claude Code separately,
+run `npm run setup:check:claude`. Expo and Sentry use the `claude-plugins-official`
 marketplace in Codex.
 
 ## Tasks
 
 - [Shared instructions](#update-shared-instructions) and [Patrick skills](#update-patrick-skills)
 - [Upstream skills](#update-upstream-skills), [weekly updates](#weekly-skill-updates) and
-  [freshness checks](#read-only-skill-freshness-and-usage)
+  [read-only checks](#check-skills-without-changing-them)
 - [Repository verification](#verify-repository-changes) and [releases](#release-agent-tooling)
-- [Catalog](#maintain-the-catalog) and [machine audits](#audit-a-machine)
+- [Machine audits](#audit-a-machine)
 - [Codex plugins](#refresh-installed-codex-plugins) and [optional Claude plugins](#refresh-optional-claude-plugins)
 - [Retired Superpowers plugin](#remove-the-retired-superpowers-plugin)
 
@@ -25,9 +24,8 @@ marketplace in Codex.
 
 1. Edit the canonical file in this repository.
 2. Run Markdown and repository policy checks; include configuration tests when changing setup contracts.
-3. Regenerate the catalog when skill metadata or plugin state changes.
-4. Commit and push this repository.
-5. On another machine, pull, run `npm run bootstrap`, and start a new Codex task; use `npm run bootstrap:claude` for Claude.
+3. Commit and push this repository.
+4. On another machine, pull, run `npm run bootstrap`, and start a new Codex task; use `npm run bootstrap:claude` for Claude.
 
 ## Update Patrick skills
 
@@ -35,7 +33,7 @@ marketplace in Codex.
 2. Release a new semantic version there.
 3. Install that exact tag here with Skills CLI. The current consumer retains Codex and Claude compatibility links.
 4. Review `.agents/skills/`, `.claude/skills/`, and `skills-lock.json`.
-5. Regenerate the catalog, run `npm run bootstrap`, and start new Codex tasks. Run `npm run bootstrap:claude` when updating Claude links.
+5. Run `npm run bootstrap`, and start new Codex tasks. Run `npm run bootstrap:claude` when updating Claude links.
 
 Before updating this consumer, complete the release from the `pdugan20/skills` repository, including its
 `npm run refresh:skills-sh` and `npm run check:skills-sh` publication checks. The GitHub tag is the exact installed
@@ -293,34 +291,6 @@ The release workflow rejects malformed tags, tags that differ from the root pack
 changelog section. It publishes release notes only; it does not publish an npm package, update runtime caches, or
 install plugins on other machines.
 
-## Maintain the catalog
-
-The committed `catalog/data.json` file is generated from skill frontmatter, plugin manifests, desired plugin lists,
-and `catalog/plugin-metadata.json`. Do not hand-edit it.
-
-```bash
-npm run catalog:generate
-npm run catalog
-```
-
-When a configured third-party plugin changes, update its short descriptive metadata only if the existing description
-or canonical source URL is no longer accurate. Skill and plugin source labels link to GitHub whenever the canonical
-source is public; Codex-managed bundles remain plain text unless OpenAI publishes a repository for them. CI runs
-`npm run catalog:check` and fails when generated data drifts from canonical inputs.
-
-Assign a stable `capabilityId` when Codex and Claude use different package IDs for the same logical integration. The
-catalog then renders one capability row with per-app package ID, delivery method, version, and state. Keep
-semantically different capabilities separate even when their names are related—for example, Mintlify and Mintlify
-Docs remain distinct.
-
-For a machine-local runtime comparison, run `npm run catalog:snapshot`. The resulting
-`catalog/runtime-data.local.json` contains only capability identifiers, versions, runtime state, and repository
-metadata—not installation paths, credentials, or plugin configuration—and is ignored by Git.
-
-The local snapshot excludes Codex-owned bundled and primary-runtime packages. Those packages are supplied with the
-active Codex runtime rather than selected or maintained by this repository, so listing them as ordinary catalog
-capabilities adds noise without describing Patrick's tooling choices.
-
 ## Refresh installed Codex plugins
 
 ### Choose a plugin source
@@ -331,8 +301,8 @@ Codex-specific compatibility. Use one active source per plugin, and never fill a
 plugin skills into this repository.
 
 Review direct packages for hooks, telemetry, authentication changes, manifest compatibility, removed capabilities,
-and skill-name collisions before changing this split. A higher version alone is not enough. The manifests and
-catalog metadata record the current source decisions without duplicating them here.
+and skill-name collisions before changing this split. A higher version alone is not enough. The manifests
+record the current source decisions.
 
 Run:
 
@@ -408,55 +378,19 @@ Run the Claude commands only where Claude Code had the plugin. `npm run bootstra
 Because plugin cache paths can include versions, rerun `npm run bootstrap` after a Codex or Product Design update,
 then start a new task so the configured skill overrides point at the current installation.
 
-## Read-only skill freshness and usage
+## Check skills without changing them
 
-Run `npm run skills:check` before deciding what to update. It compares installed
-skill files with their declared Git source in disposable temporary checkouts,
-without changing snapshots, locks or runtime links. The machine-local report is
-`catalog/skill-freshness.local.json` and records the check time, resolved commit,
-comparison hashes, source/ref and status for every selected standalone skill.
+```bash
+npx skills@1.12.2 check          # What changed upstream, and any local edits
+npx skills@1.12.2 list --json    # Whether each file matches the lock, without the network
+```
 
-- `current` means the files match the checked default branch.
-- `pinned-ref-verified` means they match the selected tag/commit. When a newer release
-  tag exists, the line names it. Review upstream releases before advancing a pin.
-- `source-differs` means the source and installation differ; inspect both before
-  deciding whether this is an update, a local change or an installer discrepancy.
-- `unknown` means verification failed. Never display it as current.
+`check` exits 1 when it finds anything to report. It doesn't look for newer releases of a skill pinned to a tag, so the
+[weekly update](#weekly-skill-updates) compares those itself. Versions before 1.9 can't read this lock format, and
+some of them change files when you run `check`, so keep the version in the command.
 
-Comparison hashes normalize the installer's excluded `metadata.json` and Python
-cache directories, and follow in-skill symlinks to match the installer’s materialized copies. Escaping or cyclic links fail verification. They are separate from the CLI's opaque `computedHash`:
-registry downloads and Git installations can produce different lock hashes.
-The official lock remains the install provenance; comparison hashes do not
-replace it. Upstream retrieval errors fail the command and preserve an explicit
-unknown result, rather than assuming a skill was deleted.
-
-Skills CLI 1.5.21 aliases `skills check` to its updating operation. Do not use that
-command for read-only monitoring. Continue to use the official CLI for deliberate
-installations and updates; inspect instruction changes and rerun repository tests
-before bootstrapping. The catalog displays the declared ref and CLI content hash
-for selected skills. A moving-branch source link is a source reference, not proof
-of an immutable revision.
-
-When a lock entry names no ref, `config/skill-source-commits.json` can record the
-upstream commit whose skill folder reproduces its hash. The catalog then links to
-that commit. An entry stops applying when the skill's hash changes, and the link
-returns to the default branch. To add one, compute the version 1 hash from the
-upstream folder at the commit and check that it equals the lock's `computedHash`.
-
-After an approved skill change, run `npm run catalog:generate`, `npm run bootstrap`,
-`npm run catalog:snapshot` and `npm run setup:check`; start a new agent task. The
-local runtime snapshot lists machine-installed capabilities separately from the
-portable selected inventory. Refresh plugin packages through their existing
-runtime-specific commands, not through the standalone skills updater. Account
-managed Codex plugins remain subject to the app's inventory limitations.
-
-Review freshness after a framework or plugin upgrade. Weekly updates follow
-[weekly skill updates](#weekly-skill-updates). Don't automatically enable newly introduced skills.
-
-For each substantial task, record the skills actually invoked with its evidence
-in the task or issue. The installed catalog is not a usage log. Project-specific
-profiles should link to this inventory, explain routing and exclusions, and avoid
-copying SKILL.md contents or manually maintaining installed versions.
+After an approved skill change, run `npm run bootstrap` and `npm run setup:check`, then start a new chat. Don't
+automatically enable newly introduced skills.
 
 ## Official shadcn skill
 
@@ -488,7 +422,7 @@ exploration/graduation policy overrides blanket appearance rules.
 ## Audit a machine
 
 Use this checklist when reconciling the portable setup with a working machine.
-The [ownership guide](capability-ownership.md) distinguishes source decisions, product scope, and private bindings. Keep the report private and dated;
+Keep the report private and dated;
 record source, resolved path, version or hash, owner, and evidence of effective availability separately.
 
 1. Identify the shell CLI, desktop runtime, active configuration directories, and any provider or proxy layer.
@@ -506,11 +440,6 @@ record source, resolved path, version or hash, owner, and evidence of effective 
    Include other clients only where they add relevant local or organization-managed tooling.
 7. Report duplicate names, divergent contents, unknown provenance, broken links, and coverage limits. Recommend
    ownership or retirement decisions before any deletion, relinking, installation, or runtime change.
-
-`npm run catalog:snapshot` is useful evidence, but it checks selected skills rather than discovering arbitrary
-standalone copies. Its project scan reads immediate child primary repositories and skips linked worktrees.
-The current catalog also infers invocation labels from metadata; use [runtime-specific controls](skill-invocation.md)
-and the active chat to verify them.
 
 A machine inventory is not a behavioral or security audit of every skill and tool. Avoid reading credential stores,
 conversation history, or raw service logs for an ownership inventory. Preserve local work and approval boundaries

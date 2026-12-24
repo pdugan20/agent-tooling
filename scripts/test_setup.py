@@ -156,10 +156,10 @@ class SetupTests(unittest.TestCase):
         ideate.parent.mkdir(parents=True)
         ideate.write_text("fixture")
         # Setup drops its own link to a removed skill. It keeps unrelated broken links, which the
-        # final doctor reports.
+        # final check reports.
         result = self.run_script("setup-new-machine.sh", check=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("broken-link", result.stdout)
+        self.assertIn("Skill links point at nothing", result.stderr)
         after = tomllib.loads(config.read_text())
         for key in ("model_provider", "model", "model_providers"):
             self.assertEqual(after[key], original[key])

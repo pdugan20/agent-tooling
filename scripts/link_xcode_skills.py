@@ -10,8 +10,7 @@ Most skills are stored as `<name>.idechatprompttemplate` with their references b
 This script copies each selected skill into an ordinary skill folder under ~/.agents/xcode-skills
 and links that folder into the target skill folder. The files are copies because Codex skips a skill
 whose SKILL.md is a symlink. Each folder records where its files came from in .xcode-source.json, so
-the check and the skill ownership audit can tell when an Xcode update has changed them and bootstrap
-needs to run again.
+the check can tell when an Xcode update has changed them and bootstrap needs to run again.
 
 A name ending in "-*" selects the newest numbered release, so "swiftui-whats-new-*" moves from
 swiftui-whats-new-27 to swiftui-whats-new-28 when Xcode ships it.
