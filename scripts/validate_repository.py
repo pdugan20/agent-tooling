@@ -607,8 +607,8 @@ def validate_repository() -> None:
 
     skills_lock = load_json(ROOT / "skills-lock.json")
     locked_skills = skills_lock.get("skills")
-    if skills_lock.get("version") != 1 or not isinstance(locked_skills, dict):
-        raise ValidationError("skills-lock.json must use the official version 1 schema")
+    if skills_lock.get("version") != 2 or not isinstance(locked_skills, dict):
+        raise ValidationError("skills-lock.json must use the official version 2 schema")
     if set(locked_skills) != set(UPSTREAM_SKILLS):
         raise ValidationError("skills-lock.json must contain the exact upstream skill set")
     upstream_skill_names = {
@@ -644,6 +644,8 @@ def validate_repository() -> None:
             r"[0-9a-f]{64}", str(lock_entry.get("computedHash", ""))
         ):
             raise ValidationError(f"locked skill {skill_name} lacks official CLI provenance")
+        if not re.fullmatch(r"[0-9a-f]{40}", str(lock_entry.get("commit", ""))):
+            raise ValidationError(f"locked skill {skill_name} must record its exact commit")
         claude_link = ROOT / ".claude/skills" / skill_name
         expected_target = Path("../../.agents/skills") / skill_name
         if not claude_link.is_symlink() or claude_link.readlink() != expected_target:

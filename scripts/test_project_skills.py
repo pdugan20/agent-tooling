@@ -284,8 +284,9 @@ class ProjectSkillsTests(unittest.TestCase):
         self.assertEqual(run("not json"), "")
 
     def test_hashes_match_the_skills_cli(self):
-        lock = json.loads((ROOT / "skills-lock.json").read_text())["skills"]
-        self.assertGreater(len(lock), 30)
+        lock = json.loads((ROOT / "skills-lock.json").read_text())
+        self.assertEqual(lock["version"], 2)
+        self.assertGreater(len(lock["skills"]), 30)
         project = project_skills.open_project(ROOT)
         assert project
         self.assertEqual(project.skill_problems()[1], [])
