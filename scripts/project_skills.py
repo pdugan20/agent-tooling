@@ -160,9 +160,10 @@ class Project:
     def skill_problems(self) -> tuple[list[str], list[str]]:
         """Return the listed skills that are missing and those that were edited by hand."""
         try:
-            locked = json.loads(read(self.root / "skills-lock.json"))["skills"]
+            lock = json.loads(read(self.root / "skills-lock.json"))
+            locked = lock["skills"]
         except (ValueError, KeyError):
-            locked = {}
+            lock, locked = {}, {}
         try:
             exceptions = json.loads(read(self.root / SNAPSHOTS))["exceptions"]
         except (ValueError, KeyError):
@@ -172,6 +173,11 @@ class Project:
             folder = self.root / ".agents/skills" / name
             if not (folder / "SKILL.md").is_file():
                 missing.append(name)
+                continue
+            if lock.get("version", 1) > 1:
+                # The skills tool leaves this hash empty when it couldn't verify the files.
+                if entry.get("computedHash") != installed_hash(folder):
+                    edited.append(name)
                 continue
             # A few skills can't match the lock as installed, and that file records why.
             recorded = exceptions.get(name, {}).get("installedTreeHash")
@@ -199,8 +205,47 @@ def collation(path: str) -> tuple:
     return tuple(primary), tuple(char.isupper() for char in path)
 
 
+def installed_files(folder: Path, root: Path, prefix: str = "", above: tuple = ()) -> dict:
+    """Every file the skills tool counts as part of a skill, by path."""
+    real = folder.resolve()
+    if real in above:
+        return {}
+    files = {}
+    for path in folder.iterdir():
+        target = path.resolve()
+        if path.name == "metadata.json" or not path.exists():
+            continue
+        if path.is_symlink() and (
+            (target != root and root not in target.parents)
+            or ".git" in [part.lower() for part in target.relative_to(root).parts]
+        ):
+            continue
+        if path.is_dir():
+            if path.name not in (".git", "__pycache__", "__pypackages__"):
+                files.update(installed_files(path, root, f"{prefix}{path.name}/", (*above, real)))
+        elif path.is_file():
+            files[prefix + path.name] = path.read_bytes()
+    return files
+
+
+def installed_hash(folder: Path) -> str:
+    """Match computedHash in a version 2 lock. The skills tool's README describes the steps."""
+    root = folder.resolve()
+    while not (root / ".git").exists() and root != root.parent:
+        root = root.parent
+    if not (root / ".git").exists():
+        root = folder.resolve()
+    digest = hashlib.sha256()
+    files = {name.encode(): content for name, content in installed_files(folder, root).items()}
+    for name, content in sorted(files.items()):
+        if b"\0" not in content:
+            content = content.replace(b"\r\n", b"\n")
+        digest.update(b"%s\0%d\0%s" % (name, len(content), content))
+    return digest.hexdigest()
+
+
 def folder_hash(folder: Path) -> str:
-    """Match computedHash in skills-lock.json. See lockHash in check_skill_snapshots.mjs."""
+    """Match computedHash in a version 1 lock. See lockHash in check_skill_snapshots.mjs."""
     files = []
     for directory, folders, names in os.walk(folder):
         folders[:] = [name for name in folders if name not in (".git", "node_modules")]

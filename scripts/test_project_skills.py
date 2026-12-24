@@ -177,6 +177,37 @@ class ProjectSkillsTests(unittest.TestCase):
         with mock.patch("builtins.print"):
             self.assertEqual(project_skills.check(self.project()), 0)
 
+    def test_the_new_lock_format_is_read(self):
+        self.ready("next")
+        skill = self.lock_skill()
+        path = self.repo / "skills-lock.json"
+
+        def lock(value: str) -> None:
+            entry = {"computedHash": value, "commit": "a" * 40}
+            path.write_text(json.dumps({"version": 2, "skills": {"hig": entry}}))
+
+        lock(project_skills.installed_hash(skill.parent))
+        self.assertEqual(self.report(), "")
+        (skill.parent / "metadata.json").write_text("{}")
+        self.assertEqual(self.report(), "")
+        skill.write_text("My version")
+        self.assertIn("edited by hand: hig", self.report())
+        lock("")
+        self.assertIn("edited by hand: hig", self.report())
+
+    def test_new_hashes_match_the_examples_in_the_skills_tool_readme(self):
+        folder = self.base / "example"
+        (folder / "docs").mkdir(parents=True)
+        (folder / "SKILL.md").write_bytes(b"a\r\n")
+        (folder / "docs/b.md").write_bytes(b"b\n")
+        (folder / "__pycache__").mkdir()
+        (folder / "__pycache__/x.pyc").write_bytes(b"x")
+        (folder / "loop").symlink_to(folder)
+        (folder / "gone").symlink_to("nowhere")
+        (folder / "outside").symlink_to(self.config)
+        expected = "b22c4d22aa319d2924312fa18fcbfedc88fa89c74dbd8f298c683e1caf7b7f24"
+        self.assertEqual(project_skills.installed_hash(folder), expected)
+
     def test_a_listed_plugin_is_not_installed(self):
         self.packages("firebase")
         self.write()
