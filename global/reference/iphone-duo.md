@@ -90,23 +90,34 @@ and Pocket Casts ship the same idea.
 - Folding must never restart playback or lose the reading position.
 - A reader can show two columns with the gap on the fold.
 
+## Show and title pages
+
+- Run the artwork to both screen edges, under the side bar. Apple TV does this closed and open.
+- When open, keep the title, summary and buttons in a compact block at the leading side. Apple TV does this, and
+  its buttons stop growing with the screen.
+- Fit more posters when open. Apple TV shows five across in a grid. Netflix shows about eight in a row.
+- Artwork that stops at the side bar looks unfinished. Plex has this problem and its users complained about it.
+
 ## What shipping apps do
 
 Checked December 24, 2026 from source code, pull requests, App Store release notes and Apple's talk. We haven't
-run these apps on a Duo.
+run these apps on a Duo. For Apple TV, Netflix and Plex we looked at Duo screenshots.
 
 | App | On an open Duo | How we know |
 | --- | --- | --- |
 | Apple Podcasts | Now Playing beside the transcript, and one column in portrait | Apple's talk |
 | BookPlayer | Player beside chapters and bookmarks, lists below in the tabletop pose, settings as list and detail | Source |
 | Pocket Casts | Player beside transcript, details, chapters and bookmarks, with more columns in Discover | Source and release notes |
+| Apple TV | Full-width artwork with text at the leading side, five posters across | Screenshots |
+| Netflix | Title page as a centered card, about eight posters in a row, controls below the video when half folded | Screenshots and Netflix |
+| Plex | iPad layout that stops short of the side bar | User screenshots |
 | Overcast | More room for transcripts, notes and chapters | Release notes |
 | Prologue | Reader fills the width and keeps its place through folds | Release notes |
 | Readwise Reader | Two columns with the gap on the fold | Release notes |
 | Sequel | A separate title page layout for the inner display | Release notes |
 | Callsheet | Independent windows | Release notes |
 
-On that date Audible, Libby, Kindle, Hulu, Plex, Letterboxd and Trakt didn't mention Duo on their App Store pages.
+On that date Audible, Libby, Kindle, Hulu, Letterboxd and Trakt didn't mention Duo on their App Store pages.
 
 These apps fixed the following Duo bugs after release, so check for them:
 
@@ -147,6 +158,11 @@ These apps fixed the following Duo bugs after release, so check for them:
 
 ## Sources
 
+- [Duo Gallery](https://duogallery.io/) has real screenshots of apps closed, half folded and open. Start here for
+  visual references.
+- [Apple's apps on iPhone Duo](https://www.macrumors.com/2026/10/20/apple-apps-iphone-duo/) from MacRumors
+- [Netflix on its Duo update](https://about.netflix.com/en/news/mobile-experience-that-moves-with-you)
+- [Plex users on the side bar gap](https://forums.plex.tv/t/iphone-duo-fullscreen-unfolded-navbar/945043)
 - [Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
 - [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)
 - [Three steps to make your app shine on iPhone Duo](https://developer.apple.com/iphone-duo/prepare/)
