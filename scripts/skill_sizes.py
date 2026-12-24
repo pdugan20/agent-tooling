@@ -220,16 +220,18 @@ def report(folders: list[Path]) -> int:
             rows.append({"folder": str(folder), "error": type(error).__name__})
             continue
         sizes = plugin_sizes(listed)
+        config = folder / ".codex/config.toml"
         rows.append(
             {
                 "folder": str(folder),
                 "skills": len(listed["skills"]),
                 "characters": sum(entry["characters"] for entry in sizes.values()),
+                "limit": limit(config.read_text(encoding="utf-8") if config.is_file() else ""),
                 "shortened": sum(skill["shortened"] for skill in listed["skills"]),
                 "plugins": sizes,
             }
         )
-    print(json.dumps({"limit": LIMIT, "projects": rows}, indent=2))
+    print(json.dumps({"projects": rows}, indent=2))
     return 0
 
 

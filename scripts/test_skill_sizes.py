@@ -1,6 +1,7 @@
 """The size check must count what Codex counts."""
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -59,6 +60,25 @@ class ListTests(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             skill_sizes.codex_list(Path())
+
+
+class ReportTests(unittest.TestCase):
+    def test_a_folder_that_fails_does_not_hide_the_others(self):
+        listed = {"skills": [{"plugin": None, "size": 90, "shortened": True}], "roots": []}
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(skill_sizes, "account_plugins", return_value=()),
+            mock.patch.object(skill_sizes, "codex_list", side_effect=[ValueError, listed]),
+            mock.patch("builtins.print") as output,
+        ):
+            config = Path(folder, ".codex/config.toml")
+            config.parent.mkdir()
+            config.write_text("# skill-list-limit = 45,000 Two design plugins\n")
+            skill_sizes.report([Path("gone"), Path(folder)])
+        failed, measured = json.loads(output.call_args.args[0])["projects"]
+        self.assertEqual(failed["error"], "ValueError")
+        found = {key: measured[key] for key in ("skills", "characters", "limit", "shortened")}
+        self.assertEqual(found, {"skills": 1, "characters": 90, "limit": 45000, "shortened": 1})
 
 
 class SavedSizeTests(unittest.TestCase):
