@@ -500,7 +500,7 @@ def install_moves(
 
 
 def verify_install(checkout: Path, locked: dict, moved: set[str]) -> None:
-    """Fail unless only the chosen skills changed and every file matches the lock."""
+    """Fail unless only the chosen skills changed and their files match the lock."""
     if set(read_lock(checkout)["skills"]) != set(locked):
         raise UpdateError("the update added or removed a skill")
     allowed = tuple(f"{root}/skills/{name}" for name in moved for root in (".agents", ".claude"))
@@ -516,7 +516,7 @@ def verify_install(checkout: Path, locked: dict, moved: set[str]) -> None:
     listed = {
         item["name"]: item.get("status") for item in json.loads(skills(checkout, "list", "--json"))
     }
-    wrong = sorted(name for name in locked if listed.get(name) != "tracked")
+    wrong = sorted(name for name in moved if listed.get(name) != "tracked")
     if wrong:
         raise UpdateError(f"installed files don't match the lock: {', '.join(wrong)}")
 

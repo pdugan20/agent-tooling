@@ -378,6 +378,10 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(UpdateError, "don't match the lock: one"):
             self.verify(one="modified")
 
+    def test_a_held_hand_edit_does_not_block_other_sources(self):
+        (self.root / ".agents/skills/one/SKILL.md").write_text("New")
+        self.verify(two="modified")
+
     def test_a_dropped_skill_stops_the_update(self):
         self.write_lock({"one": entry()})
         with self.assertRaisesRegex(UpdateError, "added or removed"):
