@@ -14,6 +14,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The project skills check reads the new skills-lock.json format, which records an exact commit for each skill. Before,
+  it would have called every skill in a converted project edited (PAT-489).
 - The MCP startup hook gives Apple projects a complete MobileBuildMCP block. The short one it suggested before stopped
   Codex from loading any settings on a machine without the global entry. It also flags a project whose block is
   incomplete or pins another version (PAT-499).
