@@ -2,8 +2,9 @@
 """Update the skills each repository locks in skills-lock.json, one reviewed PR per repository.
 
 The targets file lists the repositories to visit. Each run clones every target's
-default branch into a temporary directory, updates its locked skills with the
-official Skills CLI and opens one pull request with the changes. A pull request
+default branch into a temporary directory. The official Skills CLI finds what changed,
+installs it and checks the files against the lock. This script adds what the CLI doesn't
+do: release tags, the waiting period, the review rules and one pull request. A pull request
 is set to auto-merge only when every changed skill passes the rules below and the
 repository requires status checks. Otherwise it waits for review.
 
@@ -15,7 +16,8 @@ A changed skill can merge without review when its source is trusted, or when:
 - a small model finds no new authority for agents in its diff, and
 - its upstream change is at least COOLDOWN_DAYS old.
 
-Targets in "report" mode are checked the same way, but nothing is pushed.
+Targets in "report" mode are checked the same way, but nothing is pushed. One that doesn't
+commit its skill files names its own read-only check in "reportCommands".
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-SKILLS_CLI = "skills@1.7.4"
+SKILLS_CLI = "skills@1.12.2"
 COOLDOWN_DAYS = 7
 PLUGIN_STALE_DAYS = 30
 # Fences an agent can run as written. Unlabeled fences count because commands often go unlabeled.
@@ -120,7 +122,12 @@ class SkillChange:
     review_reasons: list[str] = field(default_factory=list)
 
 
-def run(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> str:
+def run(
+    command: list[str],
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
+    allowed: tuple[int, ...] = (0,),
+) -> str:
     result = subprocess.run(
         command,
         cwd=cwd,
@@ -131,10 +138,16 @@ def run(command: list[str], cwd: Path | None = None, env: dict[str, str] | None 
         timeout=600,
         check=False,
     )
-    if result.returncode != 0:
+    if result.returncode not in allowed:
         detail = (result.stderr or result.stdout).strip().splitlines()[-1:]
         raise UpdateError(f"{command[0]} {command[1] if len(command) > 1 else ''} failed: {detail}")
     return result.stdout
+
+
+def skills(checkout: Path, *arguments: str, allowed: tuple[int, ...] = (0,)) -> str:
+    # Turning telemetry off also skips the CLI's audit lookup. The rules below do the review.
+    environment = {"DISABLE_TELEMETRY": "1", "NO_COLOR": "1"}
+    return run(["npx", "--yes", SKILLS_CLI, *arguments], checkout, environment, allowed)
 
 
 def gh_token(user: str) -> str:
@@ -373,32 +386,160 @@ def changed_files(checkout: Path, skill: str) -> list[tuple[str, str | None, str
     return files
 
 
-def revert_skill(checkout: Path, skill: str) -> None:
-    """Put a skill's installed files back as committed, removing anything the update added."""
-    for root in (f".agents/skills/{skill}", f".claude/skills/{skill}"):
-        if run(["git", "ls-files", root], checkout).strip():
-            run(["git", "checkout", "HEAD", "--", root], checkout)
-        run(["git", "clean", "-fdq", "--", root], checkout)
+def read_lock(checkout: Path) -> dict:
+    return json.loads((checkout / "skills-lock.json").read_text())
 
 
-def split_held_sources(
-    changes: list[SkillChange], held_sources: set[str]
-) -> tuple[list[SkillChange], list[SkillChange]]:
+def path_exists(source: str, path: str, ref: str, token: str) -> bool:
+    try:
+        gh_api(f"repos/{source}/contents/{path}?ref={ref}", token)
+    except UpdateError as error:
+        if "404" in str(error):
+            return False
+        raise
+    return True
+
+
+def find_moves(
+    checkout: Path, locked: dict, token: str, notes: list[str]
+) -> dict[str, dict[str | None, list[str]]]:
+    """Group the skills that can move by source, then by the release tag they move to.
+
+    The CLI finds changes on a branch. It never looks for a newer release of a skill pinned to a
+    tag, so those are compared with the source's tags here. Commit pins are reported, not moved.
+    """
+    # The CLI exits 1 when it finds anything to report, and lists failures in the output.
+    checked = json.loads(skills(checkout, "check", "-p", "--json", allowed=(0, 1)))
+    if {item.get("name") for item in checked} != set(locked):
+        raise UpdateError("the Skills CLI didn't check every locked skill")
+    failed = sorted(item["name"] for item in checked if item["status"] == "failed")
+    if failed:
+        raise UpdateError(f"the Skills CLI couldn't check {', '.join(failed)}")
+    moves: dict[str, dict[str | None, list[str]]] = {}
+    edited = {item["name"] for item in checked if item.get("modified")}
+    blocked = {locked[name]["source"] for name in edited}
+    for name in sorted(edited):
+        notes.append(f"{name} was edited by hand, so nothing from its source was updated")
+    for item in checked:
+        if item["status"] == "skipped":
+            notes.append(f"{item['name']} was skipped: {item.get('reason', 'no reason given')}")
+        elif item["status"] == "missing":
+            notes.append(f"{item['name']} is locked, but its files aren't committed")
+        elif item["status"] == "outdated":
+            moves.setdefault(locked[item["name"]]["source"], {}).setdefault(None, []).append(
+                item["name"]
+            )
+    tags: dict[str, list[str]] = {}
+    for name, entry in locked.items():
+        source, ref = entry["source"], entry.get("ref")
+        if not ref:
+            continue
+        if SHA_RE.match(ref):
+            latest = upstream_path_date(source, skill_directory(entry), None, token)
+            pinned = upstream_path_date(source, skill_directory(entry), ref, token)
+            if latest and pinned and latest > pinned:
+                notes.append(f"{name} is pinned to a commit and upstream has newer changes")
+            continue
+        if source not in tags:
+            listed = gh_api(f"repos/{source}/tags?per_page=100", token)
+            tags[source] = [tag["name"] for tag in listed]
+        tag = newest_tag(tags[source], ref)
+        if tag is None:
+            continue
+        if not path_exists(source, skill_directory(entry), tag, token):
+            notes.append(
+                f"{name} has a newer release, {tag}, but the skill isn't at the same path "
+                "there. It may have been renamed or moved, so update it by hand"
+            )
+            continue
+        moves.setdefault(source, {}).setdefault(tag, []).append(name)
+    return {source: groups for source, groups in moves.items() if source not in blocked}
+
+
+def hold_recent(
+    moves: dict[str, dict[str | None, list[str]]],
+    dates: dict[str, str | None],
+    now: datetime,
+    notes: list[str],
+) -> dict[str, dict[str | None, list[str]]]:
     """Skills from one source can depend on each other, so a source moves together or not at all."""
-    kept = [change for change in changes if change.source not in held_sources]
-    held = [change for change in changes if change.source in held_sources]
-    return kept, held
+    ready = {}
+    for source, groups in moves.items():
+        names = [name for group in groups.values() for name in group]
+        recent = [name for name in names if not old_enough(dates[name], now)]
+        if not recent:
+            ready[source] = groups
+            continue
+        for name in names:
+            notes.append(
+                f"{name} changed upstream less than {COOLDOWN_DAYS} days ago"
+                if name in recent
+                else f"{name} waits for the next run with the rest of {source}, "
+                f"which has skills that changed upstream less than {COOLDOWN_DAYS} days ago"
+            )
+    return ready
 
 
-def no_change_status(drifted: list[str], notes: list[str]) -> str:
-    if drifted:
-        return "drift-reported"
-    return "deferred" if notes else "current"
+def install_moves(
+    checkout: Path, moves: dict[str, dict[str | None, list[str]]], locked: dict
+) -> None:
+    agents = ["codex"] + (["claude-code"] if (checkout / ".claude/skills").is_dir() else [])
+    for source, groups in moves.items():
+        for tag, names in groups.items():
+            if tag is None:
+                skills(checkout, "update", "-p", "-y", "--json", "--source", source)
+            else:
+                skills(checkout, "add", f"{source}@{tag}", "--skill", *names, "-a", *agents, "-y")
+    # Installing a release can change how the source's name is capitalized. Keep it as it was.
+    lock = read_lock(checkout)
+    for name, entry in lock["skills"].items():
+        before = locked.get(name, entry)["source"]
+        if entry["source"].lower() == before.lower():
+            entry["source"] = before
+    (checkout / "skills-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
+
+
+def verify_install(checkout: Path, locked: dict, moved: set[str]) -> None:
+    """Fail unless only the chosen skills changed and every file matches the lock."""
+    if set(read_lock(checkout)["skills"]) != set(locked):
+        raise UpdateError("the update added or removed a skill")
+    allowed = tuple(f"{root}/skills/{name}" for name in moved for root in (".agents", ".claude"))
+    status = run(["git", "status", "--porcelain", "-z", "--untracked-files=all"], checkout)
+    surprises = [
+        path
+        for path in status_paths(status)
+        if path != "skills-lock.json"
+        and not any(path == root or path.startswith(f"{root}/") for root in allowed)
+    ]
+    if surprises:
+        raise UpdateError(f"the update changed something else: {', '.join(surprises[:5])}")
+    listed = {
+        item["name"]: item.get("status") for item in json.loads(skills(checkout, "list", "--json"))
+    }
+    wrong = sorted(name for name in locked if listed.get(name) != "tracked")
+    if wrong:
+        raise UpdateError(f"installed files don't match the lock: {', '.join(wrong)}")
+
+
+def run_report_commands(target: dict, checkout: Path) -> dict:
+    output = ""
+    for command in target["reportCommands"]:
+        output = run(command, checkout)
+    lines = [line.strip() for line in output.splitlines()]
+    pattern = re.compile(target["reportPattern"])
+    drifted = [match.group(1) for match in map(pattern.match, lines) if match]
+    return {
+        "repository": target["repository"],
+        "mode": target["mode"],
+        "changes": [],
+        "notes": [] if lines else ["its own check printed nothing"],
+        "changedUpstream": drifted,
+        "status": "drift-reported" if drifted else "current" if lines else "deferred",
+    }
 
 
 def update_target(target: dict, config: dict, now: datetime, dry_run: bool) -> dict:
     repo = target["repository"]
-    token = gh_token(target["githubUser"])
     trusted = set(config.get("trustedSources", []))
     review_model = config.get("behaviorReviewModel", BEHAVIOR_REVIEW_MODEL)
     review_url = (
@@ -409,100 +550,53 @@ def update_target(target: dict, config: dict, now: datetime, dry_run: bool) -> d
     with tempfile.TemporaryDirectory(prefix="skill-update-") as temporary:
         checkout = Path(temporary) / "repo"
         run(["git", "clone", "--quiet", "--depth", "1", target["cloneUrl"], str(checkout)])
-        lock_path = checkout / "skills-lock.json"
-        original_lock = json.loads(lock_path.read_text())
-        original = original_lock["skills"]
-        agents = ["codex"] + (["claude-code"] if (checkout / ".claude/skills").is_dir() else [])
-        npx = ["npx", "--yes", SKILLS_CLI]
-
-        run([*npx, "update", "-p", "-y"], checkout)
+        if target.get("reportCommands"):
+            if target["mode"] != "report":
+                raise UpdateError("reportCommands only works in report mode")
+            return run_report_commands(target, checkout)
+        token = gh_token(target["githubUser"])
+        lock = read_lock(checkout)
+        if lock.get("version") != 2 and target["mode"] == "pr":
+            raise UpdateError("skills-lock.json still uses the old format, so convert it first")
+        locked = lock["skills"]
         notes: list[str] = []
-        for name, entry in original.items():
-            ref = entry.get("ref")
-            if not ref or SHA_RE.match(ref):
-                continue
-            tags = [
-                tag["name"] for tag in gh_api(f"repos/{entry['source']}/tags?per_page=100", token)
-            ]
-            tag = newest_tag(tags, ref)
-            if tag is None:
-                continue
-            url = f"https://github.com/{entry['source']}/tree/{tag}/{skill_directory(entry)}"
-            try:
-                run([*npx, "add", url, "--agent", *agents, "--skill", name, "-y"], checkout)
-            except UpdateError:
-                notes.append(
-                    f"{name} has a newer release, {tag}, but the skill isn't at the same path "
-                    "there. It may have been renamed or moved, so update it by hand"
-                )
+        moves = find_moves(checkout, locked, token, notes)
+        dates = {
+            name: upstream_path_date(source, skill_directory(locked[name]), tag, token)
+            for source, groups in moves.items()
+            for tag, names in groups.items()
+            for name in names
+        }
+        moves = hold_recent(moves, dates, now, notes)
+        result: dict = {"repository": repo, "mode": target["mode"], "changes": [], "notes": notes}
+        moved = {name for groups in moves.values() for names in groups.values() for name in names}
+        if not moved:
+            result["status"] = "deferred" if notes else "current"
+            return result
 
-        updated = json.loads(lock_path.read_text())["skills"]
+        install_moves(checkout, moves, locked)
+        if lock.get("version") == 2:
+            verify_install(checkout, locked, moved)
+        updated = read_lock(checkout)["skills"]
         changes: list[SkillChange] = []
-        drifted: list[str] = []
-        held_sources: set[str] = set()
-        for name, entry in original.items():
-            new_entry = updated.get(name, entry)
-            committed = bool(run(["git", "ls-files", f".agents/skills/{name}"], checkout).strip())
-            if not committed:
-                if new_entry != entry:
-                    drifted.append(name)
-                    if target["mode"] == "pr":
-                        notes.append(
-                            f"{name} changed upstream, but its files aren't committed at "
-                            ".agents/skills, so the change can't be reviewed in a pull request"
-                        )
-                updated[name] = entry
-                revert_skill(checkout, name)
-                continue
-            files = changed_files(checkout, name)
-            if not files and new_entry == entry:
-                if entry.get("ref") and SHA_RE.match(entry["ref"]):
-                    latest = upstream_path_date(
-                        entry["source"], skill_directory(entry), None, token
-                    )
-                    pinned = upstream_path_date(
-                        entry["source"], skill_directory(entry), entry["ref"], token
-                    )
-                    if latest and pinned and latest > pinned:
-                        notes.append(f"{name} is pinned to a commit and upstream has newer changes")
-                continue
-            new_ref = new_entry.get("ref")
-            date = upstream_path_date(entry["source"], skill_directory(entry), new_ref, token)
+        for name in sorted(moved):
+            entry, new_entry = locked[name], updated[name]
+            # Upstream can change between the check and the install, so date what was installed.
+            date = upstream_path_date(
+                entry["source"], skill_directory(new_entry), new_entry["commit"], token
+            )
             if not old_enough(date, now):
-                revert_skill(checkout, name)
-                updated[name] = entry
-                held_sources.add(entry["source"])
-                notes.append(f"{name} changed upstream less than {COOLDOWN_DAYS} days ago")
-                continue
+                raise UpdateError(f"{name} changed upstream during this run")
+            files = changed_files(checkout, name)
             reasons = []
             if entry["source"] not in trusted:
                 reasons = review_reasons(files) or behavior_review(files, review_model, review_url)
             changes.append(
-                SkillChange(name, entry["source"], entry.get("ref"), new_ref, date, reasons)
+                SkillChange(
+                    name, entry["source"], entry.get("ref"), new_entry.get("ref"), date, reasons
+                )
             )
-
-        changes, held = split_held_sources(changes, held_sources)
-        for change in held:
-            revert_skill(checkout, change.name)
-            updated[change.name] = original[change.name]
-            notes.append(
-                f"{change.name} waits for the next run with the rest of {change.source}, "
-                f"which has skills that changed upstream less than {COOLDOWN_DAYS} days ago"
-            )
-
-        updated_lock = {**original_lock, "skills": updated}
-        lock_path.write_text(json.dumps(updated_lock, indent=2) + "\n")
-        result = {
-            "repository": repo,
-            "mode": target["mode"],
-            "changes": [change.__dict__ for change in changes],
-            "notes": notes,
-        }
-        if drifted:
-            result["changedUpstream"] = drifted
-        if not changes:
-            result["status"] = no_change_status(drifted, notes)
-            return result
+        result["changes"] = [change.__dict__ for change in changes]
         if target["mode"] != "pr" or dry_run:
             result["status"] = "drift-reported"
             return result

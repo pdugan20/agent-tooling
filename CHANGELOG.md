@@ -115,6 +115,9 @@ version when compatibility requires it.
 
 ### Changed
 
+- The weekly skill update uses Skills CLI 1.12.2 to find, install and verify changes, and needs the version 2 lock
+  format. It keeps the seven-day wait, the review rules and the pull requests. It now stops when anything else in the
+  repository changed, or when a locked skill was edited by hand (PAT-489).
 - Updated Patrick Skills to 3.9.1. `bootstrap-repository` suggests skills and plugins for a new repository, and
   `code-native-ui-ideation` has agents check every option before sharing it (PAT-497).
 - The shared working agreement went from 403 lines to about 90. Procedures moved word for word to `global/reference/`, which
