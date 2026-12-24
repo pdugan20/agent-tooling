@@ -64,6 +64,8 @@ version when compatibility requires it.
 - Added a shared iPhone Duo guide with layout rules, test steps, App Store dates and what shipping apps do on Duo.
 - The project skills check in CI fails when a pull request makes a skill list longer than the 40,000 characters Codex
   allows. A project can raise its own limit with a reason (PAT-490).
+- `scripts/skill_sizes.py report` also measures the most Codex allows, so the weekly report can say when that changes
+  (PAT-490).
 - Added the Resend and Railway plugins for Codex. They're installed but off, and load only in a project whose list
   turns them on. `config/codex-project-plugins.txt` names plugins that work this way (PAT-485).
 - `scripts/project_skills.py` suggests a project's skills and plugins from its stack and saves the list in its

@@ -7,7 +7,7 @@ Codex can give that list is 10,000 tokens, set by max_context_tokens under [skil
 characters. Past that it shortens the longest descriptions.
 
   save              Update config/plugin-sizes.json from the plugins on this Mac
-  report FOLDER...  Print, as JSON, how full the list is in each folder
+  report FOLDER...  Print, as JSON, how full the list is in each folder and Codex's own cap
 
 project_skills.py uses the saved sizes, because CI can't see which plugins are installed.
 """
@@ -73,12 +73,17 @@ def line_size(name: str, about: str, path: str) -> int:
     return len(f"- {name}: {about} (file: {path})\n".encode())
 
 
-def codex_list(folder: Path, turn_on: tuple[str, ...] = ()) -> dict:
-    """The skills a new chat in this folder would list, at their full length."""
+def codex_list(folder: Path, turn_on: tuple[str, ...] = (), room: int | None = None) -> dict:
+    """The skills a new chat in this folder would list, at their full length.
+
+    room asks Codex for a list of up to that many tokens.
+    """
     codex = shutil.which("codex") or str(APP)
     command = [codex]
     for plugin in turn_on:
         command += ["-c", f"plugins.{plugin}.enabled=true"]
+    if room:
+        command += ["-c", f"skills.max_context_tokens={room}"]
     result = subprocess.run(
         [*command, "debug", "prompt-input", "hi"],
         cwd=folder,
@@ -118,6 +123,7 @@ def codex_list(folder: Path, turn_on: tuple[str, ...] = ()) -> dict:
                     "plugin": f"{plugin.group(2)}@{plugin.group(1)}" if plugin else None,
                     "path": str(file),
                     "size": full,
+                    "shown": shown,
                     "shortened": shown < full,
                 }
             )
@@ -211,6 +217,30 @@ def account_plugins(folder: Path) -> tuple[str, ...]:
     )
 
 
+def codex_cap() -> int | None:
+    """The most characters Codex gives a skill list, found by asking for far more than its cap.
+
+    It turns on every plugin on this Mac, so the list is always long enough to reach the cap.
+    """
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    plugins = {
+        f"{path.name}@{path.parent.name}"
+        for path in home.glob("plugins/cache/*/*/")
+        if path.parent.name not in ("openai-bundled", "openai-primary-runtime")
+    }
+    try:
+        with tempfile.TemporaryDirectory() as empty:
+            listed = codex_list(Path(empty), tuple(sorted(plugins)), room=10 * LIMIT)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    folders = sum(size for _, size in listed["roots"])
+    if not any(skill["shortened"] for skill in listed["skills"]):
+        # Everything fit, so the cap is at least this. That only says something past the limit.
+        whole = folders + sum(skill["size"] for skill in listed["skills"])
+        return whole if whole > LIMIT else None
+    return folders + sum(skill["shown"] for skill in listed["skills"])
+
+
 def report(folders: list[Path]) -> int:
     rows = []
     for folder in folders:
@@ -231,7 +261,7 @@ def report(folders: list[Path]) -> int:
                 "plugins": sizes,
             }
         )
-    print(json.dumps({"projects": rows}, indent=2))
+    print(json.dumps({"cap": codex_cap(), "projects": rows}, indent=2))
     return 0
 
 
