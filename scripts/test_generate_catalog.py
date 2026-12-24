@@ -10,6 +10,8 @@ from unittest import mock
 
 import generate_catalog
 
+ROOT = generate_catalog.ROOT
+
 
 class SnapshotRefreshTests(unittest.TestCase):
     def setUp(self):
@@ -171,13 +173,27 @@ class SnapshotRefreshTests(unittest.TestCase):
             self.assertEqual(run.call_args.kwargs["timeout"], 20)
 
 
+def listed_plugins(*names: str) -> set[str]:
+    """The plugin IDs in these config files, so adding or removing one needs no test change."""
+    lines = [
+        line.strip()
+        for name in names
+        for line in (ROOT / f"config/{name}-plugins.txt").read_text().splitlines()
+    ]
+    return {line for line in lines if line and not line.startswith("#")}
+
+
 class CatalogGenerationTests(unittest.TestCase):
     def test_catalog_contains_canonical_skills_and_plugins(self) -> None:
         catalog = generate_catalog.build_catalog()
         items = catalog["items"]
 
-        self.assertEqual(len([item for item in items if item["type"] == "skill"]), 40)
-        self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 22)
+        skills = [item["name"] for item in items if item["type"] == "skill"]
+        plugins = [name for item in items for name in item.get("pluginIds") or []]
+        folders = [path.parent.name for path in (ROOT / ".agents/skills").glob("*/SKILL.md")]
+        self.assertGreater(len(folders), 0)
+        self.assertCountEqual(skills, folders)
+        self.assertCountEqual(plugins, listed_plugins("codex", "codex-managed", "claude"))
         self.assertEqual(len({item["id"] for item in items}), len(items))
         self.assertEqual({item["availability"] for item in items}, {"Global"})
         self.assertEqual(catalog["schemaVersion"], 6)
@@ -199,22 +215,11 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertEqual(
             set(managed),
             {
-                "align-ui-to-design-system",
-                "analyze-ui-video",
-                "audit-design-system-health",
-                "bootstrap-repository",
-                "code-native-ui-ideation",
-                "compare-ui-pixels",
-                "feature-delivery",
-                "feature-spike",
-                "generate-mintlify-reference",
-                "hunt-bug-classes",
-                "integrate-app-intents",
-                "review-mintlify-docs",
-                "run-remote-dev-server",
-                "scaffold-mintlify-site",
-                "tune-mobile-client-performance",
-                "write-mintlify-changelog",
+                name
+                for name, entry in json.loads((ROOT / "skills-lock.json").read_text())[
+                    "skills"
+                ].items()
+                if entry["source"] == "pdugan20/skills"
             },
         )
         self.assertTrue(
@@ -500,17 +505,8 @@ class CatalogGenerationTests(unittest.TestCase):
             if installation["delivery"] == "managed"
         }
 
-        self.assertEqual(
-            managed,
-            {
-                "figma@openai-curated-remote",
-                "github@openai-curated-remote",
-                "openai-developers@openai-curated-remote",
-                "product-design@openai-curated-remote",
-                "slack@openai-curated-remote",
-                "vercel@openai-curated-remote",
-            },
-        )
+        self.assertIn("vercel@openai-curated-remote", managed)
+        self.assertEqual(managed, listed_plugins("codex-managed"))
         self.assertTrue(
             all(
                 installation["runtime"] == "codex" and installation["delivery"] == "managed"
