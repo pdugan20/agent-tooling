@@ -18,6 +18,10 @@ version when compatibility requires it.
   stays for now and does nothing, because chats that were already open still call it.
 - New projects no longer list the Cloud Environment plugin, which only helps on Codex's cloud machines, or the account's
   copy of Visualize, which repeats the one in the app. The Data plugin is uninstalled (PAT-490).
+- Removed the catalog page, its generator and its npm packages. `python3 scripts/project_skills.py show` lists what a
+  project turns on (PAT-491).
+- Removed the custom freshness, snapshot and ownership checks. `npx skills check` and the test suite cover the first two,
+  and `npm run setup:check` now reports skill links that point at nothing (PAT-491).
 - Removed five skills: `animate-expo`, `animation-vocabulary`, `ast-grep`, `emil-design-eng` and
   `vercel-composition-patterns`. The Expo plugin has nearly the same skill as `animate-expo`. The others
   overlap with skills that stay, or cover tools and advice no project needs (PAT-486).

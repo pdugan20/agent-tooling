@@ -21,7 +21,7 @@ For iOS setup in a Codex Cloud task with a sibling app checkout, follow the
 
 ```bash
 npm ci
-npm run verify         # tests, catalog drift, pre-commit validators, policy, secret scan
+npm run verify         # tests, pre-commit validators, policy, secret scan
 npm run lint:claude    # ClaudeLint on AGENTS.md and global/AGENTS.md
 npm run lint:markdown
 ```

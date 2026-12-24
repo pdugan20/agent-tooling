@@ -66,7 +66,7 @@ The inventory does not authorize cleanup or turn existing machine customizations
 
 ## Ownership follow-up
 
-The 2026-10-21 reconciliation added the [ownership review ledger](capability-ownership.md) and product-scope tracking.
+The 2026-10-21 reconciliation added the ownership review ledger and product-scope tracking.
 The selected lock remains unchanged. Broken user links were repaired with preserved
 originals; machine bindings and repair evidence remain private. This follow-up is separate from the read-only
 inventory and documentation pass above. Shared-workplace candidates remain evaluation records rather than plugin

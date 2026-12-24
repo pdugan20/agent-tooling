@@ -6,5 +6,13 @@
     "app-resizability",
     "swiftui-whats-new-*",
     "xctrace"
-  ]
+  ],
+  "leftOut": {
+    "adopt-c-bounds-safety": "No selected project has C or Objective-C sources.",
+    "audit-xcode-security-settings": "Depends on tools available only inside Xcode. Run it from Xcode when an audit is wanted.",
+    "building-document-based-swiftui-applications": "No selected project is document-based.",
+    "swiftui-specialist": "Overlaps swiftui-pro, the selected SwiftUI guide. Running both invites conflicting advice.",
+    "translation": "Edits String Catalogs only through tools available inside Xcode, and no selected project is localized.",
+    "translation-coordinator": "Edits String Catalogs only through tools available inside Xcode, and no selected project is localized."
+  }
 }
