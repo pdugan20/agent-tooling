@@ -42,8 +42,9 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
    - A single column of text or controls gets a maximum readable width.
 4. Keep navigation containers outside `ArrangementView`, and never put one inside a list or scroll view. It can
    hide its secondary view, so give that content another way in.
-5. Prefer an even number of grid columns when the display can fold. Scrolling content can cross the fold.
-   Fixed controls should move away from it.
+5. Keep grid columns off the fold. An even number of columns does this by itself. An uneven split, such as
+   three and two, also works if the fold lands in the gap. Lists can scroll across the fold. Fixed controls
+   should move away from it.
 6. Make small adjustments when the device folds. Large rearrangements lose people's place.
 7. A tabletop layout, with media on top and controls below, is optional. Add it after the basics work.
 
@@ -58,6 +59,13 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
   leaves a hard vertical edge beside the bar. Use `backgroundExtensionEffect()` for images, and keep text and
   controls inside the safe area.
 - Don't guess bar heights. Fixed tab bar allowances and keyboard-height math break when bars move to the side.
+- Give grids a larger minimum tile at regular width. The minimum that suits a normal iPhone gave BookPlayer seven
+  small covers a row on an open Duo.
+- Collapse a split view to one column when the window is under about 700 points wide. An open Duo in portrait is
+  669, where the system hides the list and can show an empty detail screen.
+- Read size classes outside `ArrangementView`, because it gives each side its own. Don't use
+  `splitArrangementAxis` to decide whether the second side is visible. It also reads horizontal on a closed Duo
+  in landscape.
 - Use system `TabView`, toolbars, sheets, menus and alerts, which already avoid the fold and cameras.
 - Give every toolbar item a title and a symbol. Text-only items and custom views stay in a horizontal bar. When
   one button switches between text and a symbol, add `.axisBehavior(.horizontalOnly)` so it stays put.
@@ -68,13 +76,47 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
 
 ## Player and reader screens
 
-Apple uses Podcasts as its example of a split arrangement, with Now Playing beside the transcript.
+Apple uses Podcasts as its example of a split arrangement, with Now Playing beside the transcript. BookPlayer
+and Pocket Casts ship the same idea.
 
-- Closed, show the player alone and open chapters, notes or text from a button.
-- Open in landscape, put the player on one side and chapters, notes or text on the other. Limit the split to the
-  horizontal axis when a stacked version would be cramped.
-- Partly folded, keep transport controls within one half and clear of the fold.
+- Closed or open in portrait, show the player alone and open chapters, notes or text from a button.
+- Open in landscape, put the player on one side and the lists on the other. BookPlayer splits evenly at about
+  433 points each. Pocket Casts gives the player 45%.
+- Picking a chapter in the side panel jumps to it and keeps the panel open. In a sheet it closes the sheet.
+- Half folded on a table, put the player above the fold and the lists below it. Detect this pose with an active
+  division region that is wider than it is tall.
+- Keep the button that opens the lists visible in every pose, since SwiftUI can't reliably tell whether the
+  panel is showing.
 - Folding must never restart playback or lose the reading position.
+- A reader can show two columns with the gap on the fold.
+
+## What shipping apps do
+
+Checked December 24, 2026 from source code, pull requests, App Store release notes and Apple's talk. We haven't
+run these apps on a Duo.
+
+| App | On an open Duo | How we know |
+| --- | --- | --- |
+| Apple Podcasts | Now Playing beside the transcript, and one column in portrait | Apple's talk |
+| BookPlayer | Player beside chapters and bookmarks, lists below in the tabletop pose, settings as list and detail | Source |
+| Pocket Casts | Player beside transcript, details, chapters and bookmarks, with more columns in Discover | Source and release notes |
+| Overcast | More room for transcripts, notes and chapters | Release notes |
+| Prologue | Reader fills the width and keeps its place through folds | Release notes |
+| Readwise Reader | Two columns with the gap on the fold | Release notes |
+| Sequel | A separate title page layout for the inner display | Release notes |
+| Callsheet | Independent windows | Release notes |
+
+On that date Audible, Libby, Kindle, Hulu, Plex, Letterboxd and Trakt didn't mention Duo on their App Store pages.
+
+These apps fixed the following Duo bugs after release, so check for them:
+
+- A row button hidden under the side bar, or row padding lost on one side after a relaunch.
+- Row swipes that stop working beside the side bar, and a downward swipe that opens Siri instead.
+- An empty mini player, or a player on the wrong page, after folding with the full player open.
+- A crash when a paywall appears during a fold.
+- Lists that jump to another place when scrolling back up.
+- Text that wraps in the middle of a word when open in portrait.
+- Animations that miss their target tab once the tab bar is vertical.
 
 ## Testing
 
@@ -107,4 +149,14 @@ Apple uses Podcasts as its example of a split arrangement, with Now Playing besi
 - [Strike a pose with adaptive layouts](https://developer.apple.com/videos/play/tech-talks/111463/)
 - [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 - [Forum answers from Apple engineers, collected by Anton Gubarenko](https://antongubarenko.substack.com/p/iphone-duo-swiftui-q-and-a-forums)
+- [Pose iPhone Duo](https://support.apple.com/guide/iphone/pose-iphone-duo-iphv3p93k1bm/27/ios/27)
+- BookPlayer pull requests for the [side panel](https://github.com/TortugaPower/BookPlayer/pull/1640),
+  [tabletop pose](https://github.com/TortugaPower/BookPlayer/pull/1642),
+  [settings split view](https://github.com/TortugaPower/BookPlayer/pull/1647) and
+  [library grid](https://github.com/TortugaPower/BookPlayer/pull/1651). The code is GPL-3.0, so don't copy it.
+- [Pocket Casts side-by-side player](https://github.com/Automattic/pocket-casts-ios/pull/5432) and its
+  [changelog](https://github.com/Automattic/pocket-casts-ios/blob/HEAD/CHANGELOG.md)
+- App Store pages for [Overcast](https://apps.apple.com/us/app/id888422857),
+  [Prologue](https://apps.apple.com/us/app/id1459223267), [Reader](https://apps.apple.com/us/app/id1567599761),
+  [Sequel](https://apps.apple.com/us/app/id1630746993) and [Callsheet](https://apps.apple.com/us/app/id1672356376)
 - [Split view gap report](https://stackoverflow.com/questions/80015232/navigationsplitview-on-iphone-duo)
