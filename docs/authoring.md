@@ -47,7 +47,7 @@ npm run lint:markdown
 npm run verify
 ```
 
-The full gate runs tests, catalog drift checks, pre-commit validators, repository policy, and secret scanning.
+The full gate runs tests, pre-commit validators, repository policy, and secret scanning.
 `lint:claude` checks Claude configuration files only. Skill content is validated where it is authored: Patrick-owned
 skills in Skills before release, and third-party skills upstream. Here, the snapshot hash check confirms each locked
 snapshot is unmodified.
@@ -60,5 +60,5 @@ that should not trigger it. Preserve explicit-only planning, TDD, worktrees, orc
 boundaries. Check that publication and live-data actions still require the existing authorization.
 
 For a plugin, check the installed source, enabled state, skill discovery, MCP availability, and any hook trust review.
-For UI work, inspect the browser or simulator result. A catalog entry or static validator does not establish useful
+For UI work, inspect the browser or simulator result. A static validator does not establish useful
 behavior, effective availability, or performance.

@@ -7,7 +7,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check_skill_ownership import audit
 from link_xcode_skills import find_skills, resolve_names, skill_files
 
 SCRIPT = Path(__file__).with_name("link_xcode_skills.py")
@@ -144,8 +143,6 @@ class XcodeSkillTests(unittest.TestCase):
         self.link()
         (self.resources / "xctrace-ref-overview.md.packaged").write_text("# overview v2\n")
         self.assertEqual(self.link("--check").returncode, 1)
-        codes = {item["code"] for item in audit([self.target], {}, None, self.cache)["findings"]}
-        self.assertEqual(codes, {"xcode-skill-changed-rerun-bootstrap"})
         self.assertEqual(self.link().returncode, 0)
         self.assertEqual(self.link("--check").returncode, 0)
         self.assertEqual(
@@ -190,21 +187,13 @@ class XcodeSkillTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "references/overview.md"):
             skill_files("xctrace", self.resources / "xctrace.idechatprompttemplate")
 
-    def test_doctor_accepts_xcode_copies_and_rejects_other_sources(self):
+    def test_files_added_to_a_copy_are_found_and_removed(self):
         self.link()
-        report = audit([self.target], {}, None, self.cache)
-        self.assertTrue(report["ok"], report["findings"])
-        self.assertEqual({entry["state"] for entry in report["entries"]}, {"linked-from-xcode"})
-        manifest = self.cache / "xctrace/.xcode-source.json"
-        manifest.write_text(json.dumps({"files": {"SKILL.md": str(self.base / "outside.md")}}))
-        codes = {item["code"] for item in audit([self.target], {}, None, self.cache)["findings"]}
-        self.assertIn("unreadable-or-external-resource", codes)
-
-    def test_doctor_reports_files_added_to_a_copy(self):
-        self.link()
-        (self.cache / "xctrace/references/extra.md").write_text("added by hand")
-        codes = {item["code"] for item in audit([self.target], {}, None, self.cache)["findings"]}
-        self.assertEqual(codes, {"xcode-skill-changed-rerun-bootstrap"})
+        extra = self.cache / "xctrace/references/extra.md"
+        extra.write_text("added by hand")
+        self.assertEqual(self.link("--check").returncode, 1)
+        self.assertEqual(self.link().returncode, 0)
+        self.assertFalse(extra.exists())
 
 
 if __name__ == "__main__":

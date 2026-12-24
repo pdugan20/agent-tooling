@@ -16,7 +16,6 @@ optional. The [setup guide](setup.md) documents the default Codex commands and e
 | Selected standalone Codex MCP servers | `config/codex-mcp-servers.json` | Named tables in `~/.codex/config.toml` |
 | Optional Claude plugins and settings | `config/claude-plugins.txt`, `scripts/configure-claude.py` | Active Claude profile |
 | Project behavior | Each project's `AGENTS.md` and local configuration | That project |
-| Selected-capability catalog | Generated `catalog/data.json` | Local browser catalog |
 
 Edit managed sources here and Patrick-owned skills in Skills. Preserve settings owned by the user, an application,
 a provider, another repository, or an administrator. This repository owns a subset of a machine's configuration.
@@ -68,13 +67,12 @@ Claude can use them outside Xcode. Xcode keeps skills in several frameworks and 
 `scripts/link_xcode_skills.py` searches the whole app bundle except its developer directory. It copies each selected skill into an ordinary skill folder under
 `~/.agents/xcode-skills` and links that folder into the user skill folder. The files are copies because Codex skips a
 skill whose `SKILL.md` is a symlink. Each folder's `.xcode-source.json` records where its files came from, and
-nothing from Xcode is committed here. After an Xcode update, the setup check fails and the skill ownership audit warns
+nothing from Xcode is committed here. After an Xcode update, the setup check fails
 until bootstrap refreshes the copies. The setup check also fails when the installed Xcode doesn't ship a selected
 skill. A name ending in `-*` follows the newest numbered release, so
 `swiftui-whats-new-*` moves to the next year's skill when Xcode ships it. Without Xcode, bootstrap links nothing and
-the setup check passes. The audit accepts these folders only when their recorded sources are inside an Xcode bundle.
-The decisions for every bundled skill, including those left out, are in
-[`inventory/skill-ownership.json`](../inventory/skill-ownership.json).
+the setup check passes. The same
+file says why the other bundled skills were left out.
 
 Management scope, runtime availability, and persistence are independent. A snapshot managed here can run globally;
 a project-owned skill can remain local; account-managed plugins can follow a sign-in without being locked here.
@@ -153,19 +151,8 @@ tools: jobs, step output, workflows, pipelines, runs, test results, artifacts, c
 and resource-usage reads. Secret, environment-variable, trigger, rerun, cancel, approval, rollback, and generic API
 tools stay out of agent sessions; use the CLI or web app directly for those.
 
-## Catalog and persistence
-
-The catalog records selected skills and plugins, grouping equivalent package IDs under a logical capability.
-Its local snapshot observes user skill entrypoints, CLI plugins, and configuration counts; it can also scan project
-skills. Resolved paths establish whether a skill link points to the selected source. Matching names alone do not
-establish ownership, and distinct copies remain separate. Declared invocation is recorded independently for each
-harness; local overrides are shown separately and do not establish effective session policy.
-
-The local file stays ignored by Git. Configuration values and credentials are not copied into it. System/admin skills,
-plugin skill trees, nested project directories, and effective project/managed configuration are outside its coverage.
-Runtime bundles remain filtered from the plugin comparison. Inventory, effective availability, and usage differ.
+## Persistence
 
 Git carries this repo's selected configuration, locks, scripts, and docs. Accounts, credentials, permissions,
 application caches, task history, other checkouts, and local customizations have separate persistence rules.
 Use the [machine audit](maintenance.md#audit-a-machine) to find missing ownership before attempting cleanup.
-Record retention and source decisions through the [capability ownership guide](capability-ownership.md).

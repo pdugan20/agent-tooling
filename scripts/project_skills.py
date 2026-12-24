@@ -29,7 +29,6 @@ STACKS = ROOT / "config/project-stacks.json"
 MANAGED = ("config/codex-plugins.txt", "config/codex-project-plugins.txt")
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 CONFIG = ".codex/config.toml"
-SNAPSHOTS = "config/skill-snapshot-hashes.json"
 GROUPS = "skill-groups"
 COMMAND = f"python3 {ROOT}/scripts/project_skills.py"
 TABLE = re.compile(r'^\[plugins\.(?:"([^"]+)"|(\w+))\]\s*(?:#.*)?$')
@@ -164,10 +163,6 @@ class Project:
             locked = lock["skills"]
         except (ValueError, KeyError):
             lock, locked = {}, {}
-        try:
-            exceptions = json.loads(read(self.root / SNAPSHOTS))["exceptions"]
-        except (ValueError, KeyError):
-            exceptions = {}
         missing, edited = [], []
         for name, entry in sorted(locked.items()):
             folder = self.root / ".agents/skills" / name
@@ -179,9 +174,7 @@ class Project:
                 if entry.get("computedHash") != installed_hash(folder):
                     edited.append(name)
                 continue
-            # A few skills can't match the lock as installed, and that file records why.
-            recorded = exceptions.get(name, {}).get("installedTreeHash")
-            expected = recorded or entry.get("computedHash")
+            expected = entry.get("computedHash")
             if expected and expected != folder_hash(folder):
                 edited.append(name)
         links = self.root / ".claude/skills"
@@ -245,7 +238,7 @@ def installed_hash(folder: Path) -> str:
 
 
 def folder_hash(folder: Path) -> str:
-    """Match computedHash in a version 1 lock. See lockHash in check_skill_snapshots.mjs."""
+    """Match computedHash in a version 1 lock, which older branches can still have."""
     files = []
     for directory, folders, names in os.walk(folder):
         folders[:] = [name for name in folders if name not in (".git", "node_modules")]

@@ -122,45 +122,6 @@ have it suggested.
 
 Claude Code doesn't read this list. There, the hook covers missing and edited skills and projects without a list.
 
-## Browse the catalog
-
-```bash
-npm ci
-npm run catalog
-```
-
-The development server binds to `127.0.0.1:4173` with route `/catalog/`; it is loopback-only by default.
-To compare installed state, run `npm run catalog:snapshot`, open `/catalog/?runtime=local`, and choose **This Mac**.
-The snapshot and its refresh status stay in ignored files. Reload the page after each refresh.
-
-To include canonical skills from immediate child primary repositories, pass your repository collection directory:
-
-```bash
-npm run catalog:snapshot -- --repos-root /path/to/repositories
-```
-
-Replace `/path/to/repositories` with that directory. Linked worktrees are skipped. Project skills remain owned by
-their projects. User skill scans cover `~/.agents/skills`, the active Codex home's `skills` folder, and the active
-Claude profile's `skills` folder. Links resolving to the same entrypoint share a row; different files with the same
-name remain separate. External entries are observations, not additions to the selected inventory.
-
-The local snapshot also summarizes configuration presence and MCP/hook/skill-override counts without copying
-commands, URLs, environment values, or credentials. Expand **Snapshot coverage** for counts and elapsed time
-by source. Plugin discovery allows up to four minutes for Codex and 20 seconds for optional Claude discovery.
-Pass `--include-claude` to request both. A timeout, malformed response, unexpected empty plugin list, empty requested
-project scan or interrupted write leaves the previous snapshot intact. **This Mac** shows the incomplete
-source and last verified refresh. Check the named source, then repeat the command with the same options.
-The notice clears after a complete refresh. A machine with skills and no plugins can report zero plugins.
-If you deliberately removed all previously listed plugins, verify that with the client and pass
-`--confirm-empty-plugins codex` or `--confirm-empty-plugins claude` for that refresh. Configuration still
-listing plugins, a failed read or a malformed response always blocks publication.
-System/admin skills, plugin skill trees, nested project skill
-directories, and effective project or managed policy remain outside the scan.
-
-Skill details distinguish declared Codex and Claude invocation policies and show observed local overrides. Automatic
-eligibility is not a promise that a runtime will invoke the skill, and file presence does not prove session availability.
-Use the [machine audit checklist](maintenance.md#audit-a-machine) when reconciling a whole machine.
-
 ## Develop this repository
 
 Install Node.js from `.nvmrc`, Python 3.11 or newer, and these verification tools:
@@ -184,7 +145,7 @@ See [quality tooling](quality-tooling.md).
 
 - **A link already exists:** compare its target and contents; bootstrap will not replace it automatically.
 - **A capability is missing:** inspect its delivery source, selected profile, and current chat's available tools and skills.
-  A downloaded cache or catalog row does not prove that the active chat can use it.
+  A downloaded cache does not prove that the active chat can use it.
 - **CLI and desktop disagree:** check the versions and binary paths independently. The shell's `codex` can differ
   from the desktop runtime, and CLI inventory is not a complete account or workspace inventory.
 - **A config change seems ignored:** check trusted project overrides and the active profile, then start a new chat.
