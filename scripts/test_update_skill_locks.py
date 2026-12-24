@@ -13,15 +13,20 @@ from unittest import mock
 
 from update_skill_locks import (
     BEHAVIOR_REVIEW_LIMIT,
-    SkillChange,
+    UpdateError,
     behavior_review,
     changed_files,
     command_lines,
+    find_moves,
+    hold_recent,
+    install_moves,
     newest_tag,
     old_enough,
     review_reasons,
-    split_held_sources,
+    run_report_commands,
     status_paths,
+    update_target,
+    verify_install,
 )
 
 FENCE = "\x60\x60\x60"
@@ -251,15 +256,202 @@ class ChangedFilesTests(unittest.TestCase):
         self.assertEqual(review_reasons(files), ["changes files that aren't Markdown (image.png)"])
 
 
-class HeldSourceTests(unittest.TestCase):
-    def test_a_recent_change_holds_back_its_whole_source(self):
-        changes = [
-            SkillChange("grilling", "example/skills", None, None, None),
-            SkillChange("hig", "other/skills", None, None, None),
+OLD, NEW = "2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z"
+
+
+def entry(source="a/skills", name="one", **fields) -> dict:
+    return {"source": source, "skillPath": f"skills/{name}/SKILL.md", **fields}
+
+
+class FindMovesTests(unittest.TestCase):
+    def find(self, locked: dict, checked: list[dict], tags=(), missing_paths=()):
+        def api(path: str, _token: str):
+            if "/tags?" in path:
+                return [{"name": tag} for tag in tags]
+            if "/contents/" in path and any(part in path for part in missing_paths):
+                raise UpdateError("gh api failed: ['gh: Not Found (HTTP 404)']")
+            return [{"commit": {"committer": {"date": OLD if "&sha=" in path else NEW}}}]
+
+        notes: list[str] = []
+        with (
+            mock.patch("update_skill_locks.skills", return_value=json.dumps(checked)),
+            mock.patch("update_skill_locks.gh_api", side_effect=api),
+        ):
+            return find_moves(Path(), locked, "token", notes), notes
+
+    def test_branch_changes_and_newer_releases_are_grouped_by_source(self):
+        locked = {
+            "one": entry(),
+            "two": entry(name="two"),
+            "pinned": entry("b/skills", "pinned", ref="v1.0.0"),
+        }
+        checked = [
+            {"name": "one", "status": "outdated"},
+            {"name": "two", "status": "up_to_date"},
+            {"name": "pinned", "status": "up_to_date"},
         ]
-        kept, held = split_held_sources(changes, {"example/skills"})
-        self.assertEqual([change.name for change in kept], ["hig"])
-        self.assertEqual([change.name for change in held], ["grilling"])
+        moves, notes = self.find(locked, checked, tags=["v1.0.0", "v1.2.0"])
+        self.assertEqual(moves, {"a/skills": {None: ["one"]}, "b/skills": {"v1.2.0": ["pinned"]}})
+        self.assertEqual(notes, [])
+
+    def test_a_skill_gone_from_the_new_release_is_reported_and_stays(self):
+        locked = {"one": entry(ref="v1.0.0")}
+        checked = [{"name": "one", "status": "up_to_date"}]
+        moves, notes = self.find(locked, checked, ["v2.0.0"], ["skills/one"])
+        self.assertEqual(moves, {})
+        self.assertIn("isn't at the same path", notes[0])
+
+    def test_a_commit_pin_is_reported_and_stays(self):
+        locked = {"one": entry(ref="a" * 40)}
+        moves, notes = self.find(locked, [{"name": "one", "status": "up_to_date"}])
+        self.assertEqual(moves, {})
+        self.assertIn("pinned to a commit", notes[0])
+
+    def test_a_hand_edit_holds_its_whole_source(self):
+        locked = {"one": entry(), "two": entry(name="two")}
+        checked = [
+            {"name": "one", "status": "modified", "modified": True},
+            {"name": "two", "status": "outdated"},
+        ]
+        moves, notes = self.find(locked, checked)
+        self.assertEqual(moves, {})
+        self.assertIn("one was edited by hand", notes[0])
+
+    def test_a_failed_or_partial_check_stops_the_repository(self):
+        with self.assertRaisesRegex(UpdateError, "couldn't check one"):
+            self.find({"one": entry()}, [{"name": "one", "status": "failed"}])
+        with self.assertRaisesRegex(UpdateError, "didn't check every"):
+            self.find({"one": entry()}, [])
+
+
+class HoldRecentTests(unittest.TestCase):
+    now = datetime(2026, 2, 3, tzinfo=UTC)
+
+    def test_a_recent_change_holds_back_its_whole_source(self):
+        moves = {"a/skills": {None: ["one"], "v2.0.0": ["two"]}, "b/skills": {None: ["three"]}}
+        notes: list[str] = []
+        ready = hold_recent(moves, {"one": NEW, "two": OLD, "three": OLD}, self.now, notes)
+        self.assertEqual(ready, {"b/skills": {None: ["three"]}})
+        self.assertIn("one changed upstream less than 7 days ago", notes)
+        self.assertTrue(any(note.startswith("two waits for the next run") for note in notes))
+
+    def test_an_unknown_date_waits(self):
+        ready = hold_recent({"a/skills": {None: ["one"]}}, {"one": None}, self.now, [])
+        self.assertEqual(ready, {})
+
+
+class InstallTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.locked = {"one": entry("a/skills"), "two": entry("a/skills", "two")}
+        for name in self.locked:
+            (self.root / ".agents/skills" / name).mkdir(parents=True)
+            (self.root / ".agents/skills" / name / "SKILL.md").write_text("Old")
+        self.write_lock(self.locked)
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-qm", "x")
+
+    def git(self, *arguments: str) -> None:
+        command = ["git", "-C", str(self.root), "-c", "core.hooksPath=/dev/null", *arguments]
+        subprocess.run(command, check=True)
+
+    def write_lock(self, skills: dict, version: int = 2) -> None:
+        lock = {"version": version, "skills": skills}
+        (self.root / "skills-lock.json").write_text(json.dumps(lock))
+
+    def verify(self, **statuses: str) -> None:
+        listed = [{"name": name, "status": statuses.get(name, "tracked")} for name in self.locked]
+        with mock.patch("update_skill_locks.skills", return_value=json.dumps(listed)):
+            verify_install(self.root, self.locked, {"one"})
+
+    def test_only_the_chosen_skill_may_change(self):
+        (self.root / ".agents/skills/one/SKILL.md").write_text("New")
+        self.verify()
+        (self.root / ".agents/skills/two/SKILL.md").write_text("New")
+        with self.assertRaisesRegex(UpdateError, "changed something else: .agents/skills/two"):
+            self.verify()
+
+    def test_files_that_do_not_match_the_lock_stop_the_update(self):
+        with self.assertRaisesRegex(UpdateError, "don't match the lock: one"):
+            self.verify(one="modified")
+
+    def test_a_held_hand_edit_does_not_block_other_sources(self):
+        (self.root / ".agents/skills/one/SKILL.md").write_text("New")
+        self.verify(two="modified")
+
+    def test_a_dropped_skill_stops_the_update(self):
+        self.write_lock({"one": entry()})
+        with self.assertRaisesRegex(UpdateError, "added or removed"):
+            self.verify()
+
+    def test_a_release_install_keeps_the_sources_spelling(self):
+        self.write_lock({"one": entry("A/Skills"), "two": entry()})
+        with mock.patch("update_skill_locks.skills") as skills:
+            install_moves(self.root, {"a/skills": {"v2.0.0": ["one"]}}, self.locked)
+        self.assertEqual(skills.call_args.args[1:5], ("add", "a/skills@v2.0.0", "--skill", "one"))
+        lock = json.loads((self.root / "skills-lock.json").read_text())
+        self.assertEqual(lock["skills"]["one"]["source"], "a/skills")
+
+    def test_held_updates_are_deferred_instead_of_current(self):
+        target = {
+            "repository": "a/app",
+            "cloneUrl": str(self.root),
+            "mode": "pr",
+            "githubUser": "a",
+        }
+
+        for held, status in ((["one waits"], "deferred"), ([], "current")):
+            with (
+                self.subTest(status),
+                mock.patch("update_skill_locks.gh_token", return_value="token"),
+                mock.patch(
+                    "update_skill_locks.find_moves",
+                    side_effect=lambda *args, held=held: args[3].extend(held) or {},
+                ),
+            ):
+                result = update_target(target, {}, datetime.now(UTC), dry_run=False)
+                self.assertEqual(result["status"], status)
+
+    def test_an_old_lock_is_never_updated(self):
+        self.write_lock(self.locked, version=1)
+        self.git("add", ".")
+        self.git("-c", "user.name=a", "-c", "user.email=a@example.com", "commit", "-qm", "y")
+        target = {
+            "repository": "a/app",
+            "cloneUrl": str(self.root),
+            "mode": "pr",
+            "githubUser": "a",
+        }
+        with (
+            mock.patch("update_skill_locks.gh_token", return_value="token"),
+            self.assertRaisesRegex(UpdateError, "convert it first"),
+        ):
+            update_target(target, {}, datetime.now(UTC), dry_run=True)
+
+
+class ReportCommandTests(unittest.TestCase):
+    def report(self, script: str) -> dict:
+        target = {
+            "repository": "a/app",
+            "mode": "report",
+            "reportCommands": [["sh", "-c", script]],
+            "reportPattern": r"would update: (\S+)",
+        }
+        return run_report_commands(target, Path())
+
+    def test_its_own_check_lists_what_changed(self):
+        result = self.report("echo 'would update: one (abc)'; echo 'unchanged: two'")
+        self.assertEqual(result["changedUpstream"], ["one"])
+        self.assertEqual(result["status"], "drift-reported")
+        self.assertEqual(self.report("echo 'unchanged: two'")["status"], "current")
+
+    def test_a_silent_or_failed_check_is_not_current(self):
+        self.assertEqual(self.report("true")["status"], "deferred")
+        with self.assertRaises(UpdateError):
+            self.report("exit 1")
 
 
 if __name__ == "__main__":
