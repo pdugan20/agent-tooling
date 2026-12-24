@@ -7,7 +7,8 @@ suggested again. config/project-stacks.json says which plugins go with which sta
 
   show    Print the stacks found, the current list, and what to add or drop
   write   Save the suggestions. --with adds a plugin and --without turns one down
-  check   Print problems and exit 1 when a listed skill is missing. Used in CI
+  check   Print problems and exit 1 when a listed skill is missing. Used in CI. With --base, it
+          also fails when a change makes a skill list that is over its limit longer
 
 global/hooks/project_skills_check.py runs the same checks when a chat starts.
 """
@@ -23,6 +24,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import skill_sizes
 
 ROOT = Path(__file__).resolve().parents[1]
 STACKS = ROOT / "config/project-stacks.json"
@@ -97,11 +100,13 @@ class Project:
         self.is_set_up = "_default" in self.settings
         self.picked = {name for name, on in self.settings.items() if on} - {"_default"}
 
-    def files(self) -> list[str]:
+    def files(self, ignore: bool = True) -> list[str]:
         listed = git(self.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
         ignored = set(self.stacks["ignoredFolders"])
         return [
-            path for path in listed.split("\0") if path and not ignored & set(path.split("/")[:-1])
+            path
+            for path in listed.split("\0")
+            if path and not (ignore and ignored & set(path.split("/")[:-1]))
         ]
 
     def packages(self, files: list[str]) -> set[str]:
@@ -393,7 +398,61 @@ def report(folder: Path, codex: bool = True) -> str | None:
     )
 
 
-def check(project: Project) -> int:
+def files_at(project: Project, commit: str | None) -> dict[str, str]:
+    """The files that decide how long the skill list is, from a commit or the working tree."""
+    wanted = re.compile(r"^\.agents/skills/.*/(SKILL\.md|agents/openai\.yaml)$")
+    if commit is None:
+        paths = [path for path in project.files(ignore=False) if wanted.match(path)]
+        return {path: read(project.root / path) for path in [CONFIG, *paths]}
+    listed = git(project.root, "ls-tree", "-r", "-z", "--name-only", commit, ".agents/skills")
+    paths = [path for path in listed.split("\0") if wanted.match(path)]
+    return {path: git(project.root, "show", f"{commit}:{path}") for path in [CONFIG, *paths]}
+
+
+def list_sizes(project: Project, commit: str | None = None) -> dict[str, int]:
+    """What fills this project's skill list, or nothing when it keeps no list."""
+    files = files_at(project, commit)
+    settings = plugin_settings(files.pop(CONFIG))
+    if settings.get("_default") is not False:
+        return {}
+    picked = {name for name, on in settings.items() if on}
+    return skill_sizes.project_sizes(picked, files)
+
+
+def size_summary(project: Project, sizes: dict[str, int]) -> str:
+    largest = sorted(sizes.items(), key=lambda item: -item[1])[:5]
+    parts = (f"{project.stacks['names'].get(name, name)} {size:,}" for name, size in largest)
+    return f"Skill list: about {sum(sizes.values()):,} characters. Largest: {', '.join(parts)}."
+
+
+def check_size(project: Project, base: str | None) -> tuple[bool, str]:
+    """Fail only when a change makes a list that is over its limit longer."""
+    sizes = list_sizes(project)
+    if not sizes:
+        return True, ""
+    total, limit = sum(sizes.values()), skill_sizes.limit(read(project.root / CONFIG))
+    summary = size_summary(project, sizes)
+    unknown = sorted(project.picked - set(sizes))
+    if unknown:
+        summary += f" It leaves out {', '.join(unknown)}, which has no saved size."
+    if total <= limit:
+        return True, summary
+    if base is None:
+        return True, f"{summary} That's over the limit of {limit:,}, so Codex shortens some."
+    if not git(project.root, "rev-parse", "--verify", f"{base}^{{commit}}"):
+        return False, f"{summary} That's over the limit, and {base} isn't here to compare with."
+    before = sum(list_sizes(project, base).values())
+    if before and total <= before:
+        return True, f"{summary} That's over the limit of {limit:,}, but this change adds nothing."
+    return False, (
+        f"{summary} This change takes it from {before:,} to {total:,}, over the limit of "
+        f"{limit:,}, so Codex would shorten more descriptions. Turn something off, or raise the "
+        f"limit by adding a line to {CONFIG}: # skill-list-limit = {total + 500 - total % 500} "
+        "and your reason"
+    )
+
+
+def check(project: Project, base: str | None = None) -> int:
     missing, edited = project.skill_problems()
     level = {True: "::error::", False: "ERROR "}[bool(os.environ.get("GITHUB_ACTIONS"))]
     note = level.replace("error", "warning").replace("ERROR", "NOTE")
@@ -405,7 +464,10 @@ def check(project: Project) -> int:
         print(f"{note}{line}")
     if not missing:
         print("Every listed skill is present.")
-    return 1 if missing else 0
+    fits, size = check_size(project, base)
+    if size:
+        print(size if fits else f"{level}{size}")
+    return 1 if missing or not fits else 0
 
 
 def show(project: Project) -> int:
@@ -426,6 +488,7 @@ def show(project: Project) -> int:
         print(f"To add for {stack}:", labels(project, names))
     if project.unneeded(found):
         print("No longer needed:", labels(project, project.unneeded(found)))
+    print(check_size(project, None)[1])
     return 0
 
 
@@ -509,6 +572,7 @@ def main() -> int:
     parser.add_argument(
         "--everything", action="store_true", help="Keep no list and load every plugin."
     )
+    parser.add_argument("--base", metavar="COMMIT", help="Compare the list's size with this.")
     arguments = parser.parse_args()
     project = open_project(arguments.folder)
     if project is None:
@@ -520,7 +584,9 @@ def main() -> int:
         except ValueError as error:
             print(error, file=sys.stderr)
             return 2
-    return {"show": show, "check": check}[arguments.command](project)
+    if arguments.command == "check":
+        return check(project, arguments.base)
+    return show(project)
 
 
 if __name__ == "__main__":
