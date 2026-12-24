@@ -1959,43 +1959,9 @@
     {
       "availability": "Global",
       "brand": "openai",
-      "description": "Product and business analysis, KPI, reporting, dashboard, and data-quality workflows supplied by Codex.",
-      "displayName": "Data Analytics",
-      "featured": 119,
-      "id": "plugin:data-analytics@openai-curated-remote",
-      "installations": [
-        {
-          "delivery": "managed",
-          "path": "config/codex-managed-plugins.txt",
-          "pluginId": "data-analytics@openai-curated-remote",
-          "runtime": "codex"
-        }
-      ],
-      "invocation": null,
-      "name": "data-analytics",
-      "ownerAvatarUrl": null,
-      "path": "config/codex-managed-plugins.txt",
-      "pluginIds": [
-        "data-analytics@openai-curated-remote"
-      ],
-      "repositoryUrl": null,
-      "runtimes": [
-        "codex"
-      ],
-      "skillsShUrl": null,
-      "source": "openai",
-      "sourceLabel": "Managed by Codex",
-      "sourceUrl": null,
-      "state": "Managed by Codex",
-      "type": "plugin",
-      "version": "Managed"
-    },
-    {
-      "availability": "Global",
-      "brand": "openai",
       "description": "OpenAI API, Agents SDK, and ChatGPT Apps development workflows supplied by Codex.",
       "displayName": "OpenAI Developers",
-      "featured": 120,
+      "featured": 119,
       "id": "plugin:openai-developers@openai-curated-remote",
       "installations": [
         {
@@ -2029,7 +1995,7 @@
       "brand": "openai",
       "description": "Product audit and source-to-code workflows; generated-image ideation remains disabled by personal policy.",
       "displayName": "Product Design",
-      "featured": 121,
+      "featured": 120,
       "id": "plugin:product-design@openai-curated-remote",
       "installations": [
         {
@@ -2063,7 +2029,7 @@
       "brand": "openai",
       "description": "Slack reading, summarization, triage, drafting, and messaging workflows supplied by Codex.",
       "displayName": "Slack",
-      "featured": 122,
+      "featured": 121,
       "id": "plugin:slack@openai-curated-remote",
       "installations": [
         {

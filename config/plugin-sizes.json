@@ -25,10 +25,6 @@
       "skills": 4,
       "characters": 1471
     },
-    "cloud-environment@openai-curated-remote": {
-      "skills": 2,
-      "characters": 632
-    },
     "cloudflare@cloudflare": {
       "skills": 25,
       "characters": 7763
@@ -152,10 +148,6 @@
     "vercel@openai-curated-remote": {
       "skills": 33,
       "characters": 12114
-    },
-    "visualize@openai-curated-remote": {
-      "skills": 1,
-      "characters": 387
     },
     "web-app@skill-groups": {
       "skills": 3,
