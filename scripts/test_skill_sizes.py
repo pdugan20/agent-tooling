@@ -68,7 +68,7 @@ class ReportTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as folder,
             mock.patch.object(skill_sizes, "account_plugins", return_value=()),
-            mock.patch.object(skill_sizes, "codex_cap", return_value=40_400),
+            mock.patch.object(skill_sizes, "codex_cap", return_value=None),
             mock.patch.object(skill_sizes, "codex_list", side_effect=[ValueError, listed]),
             mock.patch("builtins.print") as output,
         ):
@@ -77,7 +77,7 @@ class ReportTests(unittest.TestCase):
             config.write_text("# skill-list-limit = 45,000 Two design plugins\n")
             skill_sizes.report([Path("gone"), Path(folder)])
         printed = json.loads(output.call_args.args[0])
-        self.assertEqual(printed["cap"], 40_400)
+        self.assertIsNone(printed["cap"])
         failed, measured = printed["projects"]
         self.assertEqual(failed["error"], "ValueError")
         found = {key: measured[key] for key in ("skills", "characters", "limit", "shortened")}
@@ -85,7 +85,7 @@ class ReportTests(unittest.TestCase):
 
 
 class CapTests(unittest.TestCase):
-    def cap(self, *skills: tuple[int, int]) -> int | None:
+    def cap(self, *skills: tuple[int, int]) -> dict | None:
         rows = [{"size": size, "shown": shown, "shortened": shown < size} for size, shown in skills]
         listed = {"skills": rows, "roots": [("/p", 400)]}
         with mock.patch.object(skill_sizes, "codex_list", return_value=listed) as asked:
@@ -94,10 +94,12 @@ class CapTests(unittest.TestCase):
         return found
 
     def test_a_shortened_list_shows_the_cap(self):
-        self.assertEqual(self.cap((90_000, 30_000), (10_000, 10_000)), 40_400)
+        found = self.cap((90_000, 30_000), (10_000, 10_000))
+        self.assertEqual(found, {"characters": 40_400, "reached": True})
 
-    def test_a_list_that_fits_only_counts_when_it_passes_the_limit(self):
-        self.assertEqual(self.cap((90_000, 90_000)), 90_400)
+    def test_a_list_that_fits_is_only_a_minimum(self):
+        found = self.cap((90_000, 90_000))
+        self.assertEqual(found, {"characters": 90_400, "reached": False})
         self.assertIsNone(self.cap((9_000, 9_000)))
 
     def test_a_codex_error_is_not_a_cap(self):

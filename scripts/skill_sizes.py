@@ -217,10 +217,11 @@ def account_plugins(folder: Path) -> tuple[str, ...]:
     )
 
 
-def codex_cap() -> int | None:
+def codex_cap() -> dict | None:
     """The most characters Codex gives a skill list, found by asking for far more than its cap.
 
-    It turns on every plugin on this Mac, so the list is always long enough to reach the cap.
+    It turns on every plugin on this Mac to make the list long. If all of it still fits, "reached"
+    is false and the cap is at least that many characters.
     """
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     plugins = {
@@ -233,12 +234,11 @@ def codex_cap() -> int | None:
             listed = codex_list(Path(empty), tuple(sorted(plugins)), room=10 * LIMIT)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    folders = sum(size for _, size in listed["roots"])
-    if not any(skill["shortened"] for skill in listed["skills"]):
-        # Everything fit, so the cap is at least this. That only says something past the limit.
-        whole = folders + sum(skill["size"] for skill in listed["skills"])
-        return whole if whole > LIMIT else None
-    return folders + sum(skill["shown"] for skill in listed["skills"])
+    shown = sum(size for _, size in listed["roots"])
+    shown += sum(skill["shown"] for skill in listed["skills"])
+    reached = any(skill["shortened"] for skill in listed["skills"])
+    # A short list that fits says nothing about the cap.
+    return {"characters": shown, "reached": reached} if reached or shown > LIMIT else None
 
 
 def report(folders: list[Path]) -> int:
