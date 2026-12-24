@@ -391,6 +391,26 @@ class InstallTests(unittest.TestCase):
         lock = json.loads((self.root / "skills-lock.json").read_text())
         self.assertEqual(lock["skills"]["one"]["source"], "a/skills")
 
+    def test_held_updates_are_deferred_instead_of_current(self):
+        target = {
+            "repository": "a/app",
+            "cloneUrl": str(self.root),
+            "mode": "pr",
+            "githubUser": "a",
+        }
+
+        for held, status in ((["one waits"], "deferred"), ([], "current")):
+            with (
+                self.subTest(status),
+                mock.patch("update_skill_locks.gh_token", return_value="token"),
+                mock.patch(
+                    "update_skill_locks.find_moves",
+                    side_effect=lambda *args, held=held: args[3].extend(held) or {},
+                ),
+            ):
+                result = update_target(target, {}, datetime.now(UTC), dry_run=False)
+                self.assertEqual(result["status"], status)
+
     def test_an_old_lock_is_never_updated(self):
         self.write_lock(self.locked, version=1)
         self.git("add", ".")

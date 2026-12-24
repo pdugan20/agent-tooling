@@ -78,8 +78,3 @@ class CodexDefaults(unittest.TestCase):
         run.assert_called_once_with(["codex", "plugin", "list", "--json"])
         self.assertEqual([row["runtime"] for row in snapshot["configuration"]], ["codex"])
         self.assertEqual(snapshot["items"], [])
-
-    def test_deferred_updates_are_not_current(self):
-        self.assertEqual(update_skill_locks.no_change_status([], []), "current")
-        self.assertEqual(update_skill_locks.no_change_status([], ["held"]), "deferred")
-        self.assertEqual(update_skill_locks.no_change_status(["x"], ["held"]), "drift-reported")
