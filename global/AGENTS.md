@@ -85,6 +85,7 @@ change covers the commit, the pull request and the merge once required checks pa
 | Animation or transitions | `motion-workflow` |
 | Colors, themes or dark mode | `color-theme-changes` |
 | Apple builds, tests or Simulators | `apple-build-evidence` |
+| iPhone Duo or resizable windows | `~/.codex/reference/iphone-duo.md` |
 | A large production feature | `feature-delivery` |
 | Sharing a preview | `~/.codex/reference/previews.md` |
 | Heavy jobs, memory or worktrees on the mini | `~/.codex/reference/shared-machine.md` |
