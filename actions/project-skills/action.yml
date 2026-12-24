@@ -1,10 +1,26 @@
 name: Project skills
 description: >-
-  Fail when a skill the project lists is missing, and note stacks its skill and plugin list doesn't
-  cover. Run it after actions/checkout.
+  Fail when a skill the project lists is missing, or when a pull request makes a skill list that is
+  over its limit longer. Note stacks the list doesn't cover. Run it after actions/checkout, with
+  fetch-depth 0 so a pull request can be compared with its base.
 
 runs:
   using: composite
   steps:
     - shell: bash
-      run: python3 "$GITHUB_ACTION_PATH/../../scripts/project_skills.py" check "$GITHUB_WORKSPACE"
+      env:
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+      # A pull request normally checks out its merge commit, whose first parent is the branch it
+      # merges into. A workflow that checks out the pull request's own branch compares with where it
+      # split off.
+      run: |
+        if [ -n "$PR_BASE" ]; then
+          cd "$GITHUB_WORKSPACE"
+          if [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]; then
+            PR_BASE="$(git rev-parse -q --verify 'HEAD^1' || echo "$PR_BASE")"
+          else
+            PR_BASE="$(git merge-base "$PR_BASE" HEAD || echo "$PR_BASE")"
+          fi
+        fi
+        python3 "$GITHUB_ACTION_PATH/../../scripts/project_skills.py" check "$GITHUB_WORKSPACE" \
+          ${PR_BASE:+--base "$PR_BASE"}

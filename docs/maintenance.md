@@ -365,6 +365,18 @@ release as the design and delivery skills. The separate `mintlify-docs` plugin i
 retired; setup and refresh preserve an existing installation until its owner approves retirement. Mintlify's official
 plugin remains installed for current product mechanics.
 
+### Refresh the saved plugin sizes
+
+The skill list check in CI uses the sizes in `config/plugin-sizes.json`. Update them after adding a plugin to
+`config/project-stacks.json` or when a plugin gains or loses skills:
+
+```bash
+python3 scripts/skill_sizes.py save
+```
+
+Every plugin in `config/project-stacks.json` must be installed on the Mac you run it from. To compare the estimates
+with what Codex lists, run `python3 scripts/skill_sizes.py report ../some-project`.
+
 ## Refresh optional Claude plugins
 
 Refresh Claude Code plugins when maintaining its native harness:

@@ -1,0 +1,169 @@
+{
+  "purpose": "How much of Codex's skill list each plugin fills. skill_sizes.py writes it.",
+  "always": {
+    "skills": 11,
+    "characters": 4674
+  },
+  "plugins": {
+    "app-69250fb6281c819195b52a1556b0060c@openai-curated-remote": {
+      "skills": 5,
+      "characters": 2987
+    },
+    "app-69fdb9081018819193707354f21b366e@openai-curated-remote": {
+      "skills": 4,
+      "characters": 2147
+    },
+    "app-intents@skill-groups": {
+      "skills": 3,
+      "characters": 1117
+    },
+    "apple-builds@skill-groups": {
+      "skills": 1,
+      "characters": 379
+    },
+    "circleci@openai-curated-remote": {
+      "skills": 4,
+      "characters": 1471
+    },
+    "cloud-environment@openai-curated-remote": {
+      "skills": 2,
+      "characters": 632
+    },
+    "cloudflare@cloudflare": {
+      "skills": 25,
+      "characters": 7763
+    },
+    "coderabbit@openai-curated-remote": {
+      "skills": 1,
+      "characters": 249
+    },
+    "design-system@skill-groups": {
+      "skills": 2,
+      "characters": 954
+    },
+    "every-project@skill-groups": {
+      "skills": 6,
+      "characters": 2880
+    },
+    "expo@claude-plugins-official": {
+      "skills": 24,
+      "characters": 12741
+    },
+    "figma@openai-curated-remote": {
+      "skills": 19,
+      "characters": 9748
+    },
+    "firebase@firebase": {
+      "skills": 15,
+      "characters": 7643
+    },
+    "interface@skill-groups": {
+      "skills": 8,
+      "characters": 3248
+    },
+    "ios@skill-groups": {
+      "skills": 2,
+      "characters": 866
+    },
+    "mac-tools@skill-groups": {
+      "skills": 2,
+      "characters": 806
+    },
+    "mintlify-docs@skill-groups": {
+      "skills": 3,
+      "characters": 1356
+    },
+    "mintlify@mintlify-marketplace": {
+      "skills": 1,
+      "characters": 663
+    },
+    "mobile-performance@skill-groups": {
+      "skills": 1,
+      "characters": 537
+    },
+    "motion-rules@skill-groups": {
+      "skills": 4,
+      "characters": 2011
+    },
+    "new-work@skill-groups": {
+      "skills": 2,
+      "characters": 897
+    },
+    "notion@openai-curated-remote": {
+      "skills": 12,
+      "characters": 3838
+    },
+    "openai-developers@openai-curated-remote": {
+      "skills": 7,
+      "characters": 2310
+    },
+    "photo-repair@skill-groups": {
+      "skills": 1,
+      "characters": 473
+    },
+    "playwright@skill-groups": {
+      "skills": 1,
+      "characters": 1109
+    },
+    "plugin-management@openai-curated-remote": {
+      "skills": 1,
+      "characters": 256
+    },
+    "portfolio-extras@skill-groups": {
+      "skills": 7,
+      "characters": 4102
+    },
+    "product-design@openai-curated-remote": {
+      "skills": 3,
+      "characters": 954
+    },
+    "railway@claude-plugins-official": {
+      "skills": 1,
+      "characters": 1103
+    },
+    "react@skill-groups": {
+      "skills": 1,
+      "characters": 448
+    },
+    "resend@claude-plugins-official": {
+      "skills": 5,
+      "characters": 2741
+    },
+    "sentry@claude-plugins-official": {
+      "skills": 8,
+      "characters": 3349
+    },
+    "sentry@openai-curated-remote": {
+      "skills": 1,
+      "characters": 296
+    },
+    "shadcn@skill-groups": {
+      "skills": 1,
+      "characters": 574
+    },
+    "supabase@openai-curated-remote": {
+      "skills": 2,
+      "characters": 907
+    },
+    "swiftui@skill-groups": {
+      "skills": 2,
+      "characters": 588
+    },
+    "vercel@openai-curated-remote": {
+      "skills": 33,
+      "characters": 12114
+    },
+    "visualize@openai-curated-remote": {
+      "skills": 1,
+      "characters": 387
+    },
+    "web-app@skill-groups": {
+      "skills": 3,
+      "characters": 1527
+    },
+    "web-motion@skill-groups": {
+      "skills": 2,
+      "characters": 965
+    }
+  }
+}

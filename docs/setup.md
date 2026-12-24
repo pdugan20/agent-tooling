@@ -122,6 +122,21 @@ have it suggested.
 
 Claude Code doesn't read this list. There, the hook covers missing and edited skills and projects without a list.
 
+### How long the skill list can get
+
+Codex gives a chat's skill list 40,000 characters at most. Past that it shortens the longest descriptions, which
+makes a skill easier to miss. `show` prints an estimate of a project's total and its five largest parts.
+
+In CI, a pull request fails when the list is over 40,000 characters and the pull request makes it longer. A project
+that needs more can raise its own limit with a line in `.codex/config.toml`. The reason is required:
+
+```toml
+# skill-list-limit = 45000 The app needs both design plugins
+```
+
+CI can't see installed plugins, so it uses the sizes in `config/plugin-sizes.json`. See
+[refresh the saved sizes](maintenance.md#refresh-the-saved-plugin-sizes).
+
 ## Browse the catalog
 
 ```bash
