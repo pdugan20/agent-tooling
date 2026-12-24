@@ -11,7 +11,7 @@ The default commands configure Codex. Claude Code has an independent, explicit s
 | --- | --- |
 | `npm run setup` | Bootstraps Codex, installs its selected CLI plugins, and verifies Codex |
 | `npm run bootstrap` | Links Codex instructions and shared skills; applies selected Codex settings |
-| `bash scripts/bootstrap.sh --cloud` | Links Codex instructions and the skills that don't need a Mac on a Codex Cloud machine |
+| `bash scripts/bootstrap.sh --cloud` | Links Codex instructions and the everyday skills on a Codex Cloud machine |
 | `npm run setup:check` | Checks Codex links, CLI plugins, skill overrides, and selected MCP configuration |
 | `npm run setup:claude` | Installs Claude's TypeScript language server if missing, bootstraps Claude, installs its selected plugins, and verifies Claude |
 | `npm run bootstrap:claude` | Links instructions, skills, and output styles into the active Claude profile; configures its settings and context hook |
@@ -77,10 +77,10 @@ To add skills from another repository in the environment, pass their folders, as
 `bash scripts/bootstrap.sh --cloud ../other-repo/skills/example`. Keep that repository in the environment, because the
 links point into it.
 
-The command links the shared instructions and every skill except those in
-[`config/cloud-excluded-skills.txt`](../config/cloud-excluded-skills.txt), which need a Mac. It leaves settings, hooks,
-plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private notes
-stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
+The command links the shared instructions and the everyday skills in
+[`config/cloud-skills.txt`](../config/cloud-skills.txt). A project's own committed skills load without it. It leaves
+settings, hooks, plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private notes
+stay on the Mac. When that list changes, run the command again from the
 environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
 
 ## Use optional Claude Code support

@@ -182,23 +182,22 @@ class SetupTests(unittest.TestCase):
         self.run_script("bootstrap.sh")
         self.assertEqual(config.read_bytes(), first)
 
-    def test_cloud_setup_links_only_instructions_and_portable_skills(self):
+    def test_cloud_setup_links_only_instructions_and_everyday_skills(self):
         for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
             (self.bin / name).write_text("#!/bin/sh\nexit 97\n")
         result = self.run_script("bootstrap.sh", "--cloud")
         self.assertEqual((self.codex_home / "AGENTS.md").readlink(), ROOT / "global/AGENTS.md")
         self.assertEqual((self.codex_home / "reference").readlink(), ROOT / "global/reference")
-        excluded = {
+        everyday = {
             line
-            for line in (ROOT / "config/cloud-excluded-skills.txt").read_text().splitlines()
+            for line in (ROOT / "config/cloud-skills.txt").read_text().splitlines()
             if line and not line.startswith("#")
         }
-        available = {path.parent.name for path in (ROOT / ".agents/skills").glob("*/SKILL.md")}
         skills = self.home / ".agents/skills"
-        self.assertLessEqual({"mobilebuildmcp", "swiftui-pro", "run-remote-dev-server"}, excluded)
-        self.assertEqual({path.name for path in skills.iterdir()}, available - excluded)
+        self.assertIn("feature-delivery", everyday)
+        self.assertEqual({path.name for path in skills.iterdir()}, everyday)
         self.assertTrue(all((path / "SKILL.md").is_file() for path in skills.iterdir()))
-        self.assertIn(f"{len(available - excluded)} skills", result.stdout)
+        self.assertIn(f"{len(everyday)} skills", result.stdout)
         # The environment owns settings, hooks and MCP servers.
         self.assertFalse((self.codex_home / "config.toml").exists())
         self.assertFalse((self.home / ".agents/xcode-skills").exists())
@@ -206,7 +205,7 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(self.recorded_calls(), [])
         self.run_script("bootstrap.sh", "--cloud")
 
-    def test_cloud_setup_preserves_settings_and_drops_newly_excluded_links(self):
+    def test_cloud_setup_preserves_settings_and_drops_unlisted_links(self):
         self.codex_home.mkdir()
         settings = {
             "config.toml": '[mcp_servers.environment]\ncommand = "keep"\n',
@@ -216,8 +215,8 @@ class SetupTests(unittest.TestCase):
             (self.codex_home / name).write_text(content)
         skills = self.home / ".agents/skills"
         skills.mkdir(parents=True)
-        stale = skills / "mobilebuildmcp"
-        stale.symlink_to(ROOT / ".agents/skills/mobilebuildmcp")
+        stale = skills / "shadcn"
+        stale.symlink_to(ROOT / ".agents/skills/shadcn")
         other = skills / "swiftui-pro"
         other.mkdir()
         self.run_script("bootstrap.sh", "--cloud")
