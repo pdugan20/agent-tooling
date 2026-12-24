@@ -42,9 +42,9 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
    - A single column of text or controls gets a maximum readable width.
 4. Keep navigation containers outside `ArrangementView`, and never put one inside a list or scroll view. It can
    hide its secondary view, so give that content another way in.
-5. Keep grid columns off the fold. An even number of columns does this by itself. An uneven split, such as
-   three and two, also works if the fold lands in the gap. Lists can scroll across the fold. Fixed controls
-   should move away from it.
+5. Keep grid columns off the fold. With side bars showing, content sits off-center, so an even number of columns
+   doesn't line up with the fold by itself. When the phone is half open, read the active division region and put
+   a gap there. Lists can scroll across the fold. Fixed controls should move away from it.
 6. Make small adjustments when the device folds. Large rearrangements lose people's place.
 7. A tabletop layout, with media on top and controls below, is optional. Add it after the basics work.
 
@@ -123,13 +123,18 @@ These apps fixed the following Duo bugs after release, so check for them:
 - Check both displays in both orientations, a partial fold, Split View on each side, a pinned video above the
   app, large text and a right-to-left language. Fold and unfold with a sheet open, text half typed and media
   playing.
-- Device Hub has Closed, Partially Open and Open buttons that computer use can press. This worked on December 24.
-- UI tests can set `XCUIDevice.shared.hinge?.angle`, in radians. The property is in the Xcode 27.3 SDK and hasn't
-  been tried in our tests yet.
-- Xcode's device interaction tool documents a `hinge <degrees>` command. It answered "Device does not have a
-  hinge" on the Duo simulator, so use Device Hub until that changes.
-- `simctl io <device> screenshot` needs `--display=1` for the outer display and `--display=3` for the inner one. The
+- Change the pose with Device Hub's Closed, Partially Open, Open and Rotate buttons. Computer use can press them, but
+  only while the Mac is unlocked. Nothing else we tried changes the pose on the iOS 27.2 simulator.
+  - Setting `XCUIDevice.shared.hinge?.angle` fails the test with "Setting hinge angle is unsupported on this device".
+  - Xcode's `hinge <degrees>` command answers "Device does not have a hinge".
+  - `devicectl device orientation set` and `XCUIDevice.shared.orientation` don't rotate the open phone.
+- Quitting Device Hub shuts the simulator down.
+- Once the pose is set, a UI test can walk the app, even while the Mac is locked. Tap elements directly, and scroll with
+  a coordinate drag inside the app window, because `swipeUp()` didn't scroll the inner display.
+- XCTest screenshots are black while the phone is open, since they come from the outer display. Capture with
+  `simctl io <device> screenshot` and `--display=3` for the inner display or `--display=1` for the outer one. The
   command hangs when that display is off.
+- To reuse an installed build, point a small UI test project at the app's bundle ID. The app doesn't need rebuilding.
 - The simulator can't prove hinge feel, heat, memory use or camera behavior. Check those on a real device before
   making claims about them.
 
