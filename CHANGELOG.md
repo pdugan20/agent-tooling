@@ -115,6 +115,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- `skills-lock.json` uses the version 2 format, which records an exact commit for each skill. No skill content
+  changed (PAT-489).
 - Updated Patrick Skills to 3.9.1. `bootstrap-repository` suggests skills and plugins for a new repository, and
   `code-native-ui-ideation` has agents check every option before sharing it (PAT-497).
 - The shared working agreement went from 403 lines to about 90. Procedures moved word for word to `global/reference/`, which

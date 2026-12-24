@@ -107,6 +107,8 @@ def verified_source_commit(lock_entry: dict[str, Any]) -> str | None:
     """Return the upstream commit checked against this exact lock entry, if it names no ref."""
     if lock_entry.get("ref"):
         return None
+    if lock_entry.get("commit"):
+        return lock_entry["commit"]
     identity = (
         canonical_source(lock_entry.get("source")),
         lock_entry.get("skillPath"),
@@ -565,7 +567,7 @@ def project_skill_items(repos_root: Path, *, include_claude: bool = False) -> li
         lock_path = repository / "skills-lock.json"
         if lock_path.is_file():
             lock_data = load_json(lock_path)
-            if lock_data.get("version") == 1 and isinstance(lock_data.get("skills"), dict):
+            if lock_data.get("version") in (1, 2) and isinstance(lock_data.get("skills"), dict):
                 locked_skills = lock_data["skills"]
 
         for skill_path in sorted(skills_root.glob("*/SKILL.md")):
@@ -689,8 +691,8 @@ def build_catalog() -> dict[str, Any]:
     locked_skills = skills_lock.get("skills", {})
     upstream_paths = sorted((ROOT / ".agents/skills").glob("*/SKILL.md"))
     upstream_names = {path.parent.name for path in upstream_paths}
-    if skills_lock.get("version") != 1 or not isinstance(locked_skills, dict):
-        raise CatalogError("skills-lock.json must use the official version 1 schema")
+    if skills_lock.get("version") != 2 or not isinstance(locked_skills, dict):
+        raise CatalogError("skills-lock.json must use the official version 2 schema")
     if upstream_names != set(locked_skills):
         raise CatalogError(
             "skills-lock.json and .agents/skills disagree; "
