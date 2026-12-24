@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Removed
 
+- New projects no longer list the Cloud Environment plugin, which only helps on Codex's cloud machines, or the account's
+  copy of Visualize, which repeats the one in the app. The Data plugin is uninstalled (PAT-490).
 - Removed five skills: `animate-expo`, `animation-vocabulary`, `ast-grep`, `emil-design-eng` and
   `vercel-composition-patterns`. The Expo plugin has nearly the same skill as `animate-expo`. The others
   overlap with skills that stay, or cover tools and advice no project needs (PAT-486).

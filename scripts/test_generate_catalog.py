@@ -177,7 +177,7 @@ class CatalogGenerationTests(unittest.TestCase):
         items = catalog["items"]
 
         self.assertEqual(len([item for item in items if item["type"] == "skill"]), 40)
-        self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 23)
+        self.assertEqual(len([item for item in items if item["type"] == "plugin"]), 22)
         self.assertEqual(len({item["id"] for item in items}), len(items))
         self.assertEqual({item["availability"] for item in items}, {"Global"})
         self.assertEqual(catalog["schemaVersion"], 6)
@@ -247,7 +247,7 @@ class CatalogGenerationTests(unittest.TestCase):
     def test_official_plugins_use_product_identity(self) -> None:
         items = generate_catalog.build_catalog()["items"]
         anthropic = next(item for item in items if item["name"] == "claude-code-setup")
-        openai = next(item for item in items if item["name"] == "data-analytics")
+        openai = next(item for item in items if item["name"] == "openai-developers")
 
         self.assertEqual(anthropic["brand"], "claudecode")
         self.assertEqual(
@@ -503,7 +503,6 @@ class CatalogGenerationTests(unittest.TestCase):
         self.assertEqual(
             managed,
             {
-                "data-analytics@openai-curated-remote",
                 "figma@openai-curated-remote",
                 "github@openai-curated-remote",
                 "openai-developers@openai-curated-remote",
