@@ -61,7 +61,7 @@ version when compatibility requires it.
 
 ### Added
 
-- Added a shared iPhone Duo guide with layout rules, test steps and App Store dates for every iOS project.
+- Added a shared iPhone Duo guide with layout rules, test steps, App Store dates and what shipping apps do on Duo.
 - The project skills check in CI fails when a pull request makes a skill list longer than the 40,000 characters Codex
   allows. A project can raise its own limit with a reason (PAT-490).
 - Added the Resend and Railway plugins for Codex. They're installed but off, and load only in a project whose list
