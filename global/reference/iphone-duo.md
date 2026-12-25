@@ -25,6 +25,8 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
 | Open, landscape | regular | regular | side |
 | Open, portrait | regular | regular | top and bottom |
 
+- In Split View each app gets 469 × 669 points on an open Duo in landscape. The app on the left has its bars on its
+  left edge and the app on the right has them on its right edge, so check both.
 - The inner display ignores the app's supported orientations. A portrait-only app still opens in landscape.
 - Side bars follow the camera when closed and sit on the outer edge in Split View, so either side can have
   the inset. They don't flip for right-to-left languages.
@@ -58,6 +60,11 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
 - Let backgrounds and hero art run under the side bar on both horizontal edges. Ignoring only the top safe area
   leaves a hard vertical edge beside the bar. Use `backgroundExtensionEffect()` for images, and keep text and
   controls inside the safe area.
+- Trim artwork that fills its frame. On an open Duo, 16:9 art at full width can be taller than the header it sits
+  in, and the extra showed as a bright strip under NextUp's show header.
+- Position a hand-drawn logo or title from both the top and the leading safe area. NextUp's logo ignored the leading
+  side, so it moved away from the content in the left half of Split View. Its top position only worked out for one
+  iPhone's inset, so it also sat about 19 points low on every Duo screen we checked.
 - Don't guess bar heights. Fixed tab bar allowances and keyboard-height math break when bars move to the side.
 - Give grids a larger minimum tile at regular width. The minimum that suits a normal iPhone gave BookPlayer seven
   small covers a row on an open Duo.
@@ -142,6 +149,9 @@ These apps fixed the following Duo bugs after release, so check for them:
 - Quitting Device Hub shuts the simulator down.
 - Once the pose is set, a UI test can walk the app, even while the Mac is locked. Tap elements directly, and scroll with
   a coordinate drag inside the app window, because `swipeUp()` didn't scroll the inner display.
+- A UI test can start Split View from an open Duo in landscape. Press at the bottom edge of the app window, drag slowly
+  to the left or right side and hold for about a second. A velocity of 350 with a 1.2 second hold worked, and faster
+  drags didn't. Split View stays on when the app relaunches, so skip the drag on the next run.
 - XCTest screenshots are black while the phone is open, since they come from the outer display. Capture with
   `simctl io <device> screenshot` and `--display=3` for the inner display or `--display=1` for the outer one. The
   command hangs when that display is off.
