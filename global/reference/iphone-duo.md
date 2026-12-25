@@ -76,6 +76,8 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
 - Use system `TabView`, toolbars, sheets, menus and alerts, which already avoid the fold and cameras.
 - Give every toolbar item a title and a symbol. Text-only items and custom views stay in a horizontal bar. When
   one button switches between text and a symbol, add `.axisBehavior(.horizontalOnly)` so it stays put.
+- Check custom toolbar content on a closed phone. In NextUp's profile, a `.principal` title and a custom button didn't
+  appear at all there.
 - Mark the most important toolbar action with `visibilityPriority(.high)`. Put Close in `cancellationAction` and
   Done in `topBarPinnedTrailing`. Move a custom ellipsis menu into `ToolbarOverflowMenu`.
 - Use `reservedRegions` for custom full-screen controls only. Use `onHingeChange` for effects and never for layout.
@@ -100,6 +102,11 @@ and Pocket Casts ship the same idea.
 ## Show and title pages
 
 - Run the artwork to both screen edges, under the side bar. Apple TV does this closed and open.
+- Copy the rest of Apple TV's layout too, or the block looks squeezed into a corner. Its margin is about 32 points, its
+  buttons fit their labels and sit in a row, and the cast fills the trailing side.
+- Fade the bottom of the artwork to the page color. Light artwork otherwise makes the text hard to read and ends in a
+  visible line. Apple TV darkens it too, but stops short of black, so a faint line remains.
+- Rows that scroll sideways run under the side bar. Text, buttons and grids stay inside the safe area.
 - When open, keep the title, summary and buttons in a compact block at the leading side. Apple TV does this, and
   its buttons stop growing with the screen.
 - Fit more posters when open. Apple TV shows five across in a grid. Netflix shows about eight in a row.
@@ -146,6 +153,15 @@ These apps fixed the following Duo bugs after release, so check for them:
   - Setting `XCUIDevice.shared.hinge?.angle` fails the test with "Setting hinge angle is unsupported on this device".
   - Xcode's `hinge <degrees>` command answers "Device does not have a hinge".
   - `devicectl device orientation set` and `XCUIDevice.shared.orientation` don't rotate the open phone.
+- To check an open layout while the Mac is locked, run the app in a resizable window. Leave the phone closed, open the
+  screen you want, then run `xcrun devicectl device appResize start -d <device> --preferred-size 951x669`. Capture it with
+  `simctl io <device> screenshot --display=5`. Stop the command to return the app to the closed screen.
+  - The size and width class match the open phone, but the bars stay at the top and bottom. Check the side bar in the
+    real pose.
+  - Taps and drags don't reach that window. Navigate and scroll on the closed screen, then start the window. The app
+    keeps its place.
+  - A taller size, such as 951x1280, shows more of a long page in one picture.
+- Scroll every screen to the bottom, closed and open. Checking the top missed shrunken posters lower on the page.
 - Quitting Device Hub shuts the simulator down.
 - Once the pose is set, a UI test can walk the app, even while the Mac is locked. Tap elements directly, and scroll with
   a coordinate drag inside the app window, because `swipeUp()` didn't scroll the inner display.
