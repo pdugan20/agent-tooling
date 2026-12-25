@@ -124,6 +124,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- Updated Patrick Skills to 3.11.0. New repositories get `PRODUCT.md`, `DESIGN.md` and a threat model when each one
+  applies (PAT-548).
 - Codex Cloud setup links only the five everyday skills in `config/cloud-skills.txt`. Before, it linked every skill
   that didn't need a Mac (PAT-488).
 - Updated Patrick Skills to 3.9.1. `bootstrap-repository` suggests skills and plugins for a new repository, and
