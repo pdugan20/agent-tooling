@@ -87,6 +87,7 @@ change covers the commit, the pull request and the merge once required checks pa
 | Apple builds, tests or Simulators | `apple-build-evidence` |
 | iPhone Duo or resizable windows | `~/.codex/reference/iphone-duo.md` |
 | A large production feature | `feature-delivery` |
+| Planning or writing work in Linear | `plan-linear-work`, then `~/.codex/local/linear-rules.md` |
 | Sharing a preview | `~/.codex/reference/previews.md` |
 | Heavy jobs, memory or worktrees on the mini | `~/.codex/reference/shared-machine.md` |
 | Opening, reviewing or landing a pull request | `~/.codex/reference/pull-requests.md` |

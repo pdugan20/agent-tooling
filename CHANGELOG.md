@@ -63,6 +63,8 @@ version when compatibility requires it.
 
 ### Added
 
+- Added `plan-linear-work` from Patrick Skills 3.10.0. The shared instructions point to it and to a private file of
+  Linear rules (PAT-538).
 - Added a shared iPhone Duo guide with layout rules, test steps, App Store dates and what shipping apps do on Duo.
 - The project skills check in CI fails when a pull request makes a skill list longer than the 40,000 characters Codex
   allows. A project can raise its own limit with a reason (PAT-490).
