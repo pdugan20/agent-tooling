@@ -135,6 +135,7 @@ CUSTOM_SKILLS = {
     "generate-mintlify-reference": True,
     "hunt-bug-classes": True,
     "integrate-app-intents": True,
+    "plan-linear-work": True,
     "review-mintlify-docs": True,
     "run-remote-dev-server": True,
     "scaffold-mintlify-site": True,
@@ -187,6 +188,10 @@ UPSTREAM_SKILLS = {
     "hunt-bug-classes": (
         "pdugan20/skills",
         "skills/hunt-bug-classes/SKILL.md",
+    ),
+    "plan-linear-work": (
+        "pdugan20/skills",
+        "skills/plan-linear-work/SKILL.md",
     ),
     "feature-spike": (
         "pdugan20/skills",
@@ -252,7 +257,7 @@ UPSTREAM_SKILLS = {
     ),
     "technical-writer": ("onewave-ai/claude-skills", "technical-writer/SKILL.md"),
 }
-PATRICK_SKILLS_REF = "v3.9.1"
+PATRICK_SKILLS_REF = "v3.10.0"
 MOBILEBUILDMCP_REF = "v2.7.1"
 STAGESHOW_REF = "299140fafd08df55a9c234e610c3f64af3f45531"
 
