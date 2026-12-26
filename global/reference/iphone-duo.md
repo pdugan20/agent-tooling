@@ -3,7 +3,7 @@
 Read this only when its task comes up. If it disagrees with the working agreement in
 `AGENTS.md`, the working agreement wins. A project's own rules win over this file too.
 
-Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simulator. Load
+Last checked December 26, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simulator. Load
 `swiftui-pro` and read its `references/resizability.md` for API detail. Use Apple's
 `app-resizability` skill for UIKit code and for finding old screen, orientation and idiom checks.
 
@@ -70,6 +70,18 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
   small covers a row on an open Duo.
 - Collapse a split view to one column when the window is under about 700 points wide. An open Duo in portrait is
   669, where the system hides the list and can show an empty detail screen.
+- To keep a grid off the fold, read `GeometryProxy.reservedRegions(kind: .division)` inside `onGeometryChange`. Use it
+  only when the region is taller than it is wide, which means the fold is upright. Count the columns that fit before the
+  fold and after it, give both sides one tile width, and make the gap at the fold as wide as the region. NextUp's
+  Library went from a poster across the fold to three columns and two, with the gap from 456 to 495 points.
+- For a page with two columns, end the first at the fold and start the second past it. Leave rows that scroll sideways
+  alone, since people can move them.
+- A paged `TabView` stops at the bottom safe area. With the bars on the side nothing covers the cut, so NextUp's
+  Followers list ended 34 points early, in the middle of a row. `.ignoresSafeArea(.container, edges: .bottom)` alone
+  shifts the rows, because the paging view adds the safe area back. Also set that view's
+  `contentInsetAdjustmentBehavior` to `.never`, which needs SwiftUIIntrospect.
+- Set row margins with `listRowInsets` in a paged list. The page that starts off screen lost its default margins, so
+  photos touched the screen edge on a closed phone.
 - Read size classes outside `ArrangementView`, because it gives each side its own. Don't use
   `splitArrangementAxis` to decide whether the second side is visible. It also reads horizontal on a closed Duo
   in landscape.
@@ -82,6 +94,16 @@ Last checked December 24, 2026 with Xcode 27.3 and the iOS 27.2 iPhone Duo simul
   Done in `topBarPinnedTrailing`. Move a custom ellipsis menu into `ToolbarOverflowMenu`.
 - Use `reservedRegions` for custom full-screen controls only. Use `onHingeChange` for effects and never for layout.
 - The Duo layout APIs need iOS 27.1. Guard them and keep the existing layout as the fallback.
+
+## Screen edges while scrolling
+
+- The system blurs or fades content where a bar floats over it. Apple calls this the scroll edge effect. Standard bars
+  get it for free, and Apple says to prefer the automatic style.
+- Use it only under floating controls. Apple says it isn't decorative and doesn't work like a dark overlay.
+- With the bars on the side, nothing floats at the bottom, so content runs to the physical edge and gets cut there with
+  no fade. Apple TV does the same. Don't add a gradient.
+- A cut above the physical edge, with empty background below it, is a bug. Look for a container that stops at the safe
+  area.
 
 ## Player and reader screens
 
@@ -190,6 +212,7 @@ These apps fixed the following Duo bugs after release, so check for them:
 - [Netflix on its Duo update](https://about.netflix.com/en/news/mobile-experience-that-moves-with-you)
 - [Plex users on the side bar gap](https://forums.plex.tv/t/iphone-duo-fullscreen-unfolded-navbar/945043)
 - [Designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+- [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views), for the scroll edge effect
 - [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)
 - [Three steps to make your app shine on iPhone Duo](https://developer.apple.com/iphone-duo/prepare/)
 - [Adjusting bar behavior on iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/adjusting-bar-behavior-on-iphone-duo)
