@@ -3,7 +3,6 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
-import re
 import tempfile
 import tomllib
 import unittest
@@ -218,24 +217,21 @@ class ConfigureCodexTests(unittest.TestCase):
     def test_memory_pressure_hook_also_runs_after_shell_commands(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
-            motion = Path("/repo/global/hooks/motion_review.py")
+            mine = (
+                '[[hooks.PostToolUse]]\nmatcher = "Edit"\n\n'
+                '[[hooks.PostToolUse.hooks]]\ntype = "command"\ncommand = "echo mine"\n'
+            )
             old = Path("/old checkout/global/hooks/memory_pressure_check.py")
             new = Path("/repo/global/hooks/memory_pressure_check.py")
 
-            first = configure_codex.update_config(
-                "", home, motion_review_hook=motion, memory_pressure_hook=old
-            )
-            moved = configure_codex.update_config(
-                first, home, motion_review_hook=motion, memory_pressure_hook=new
-            )
-            again = configure_codex.update_config(
-                moved, home, motion_review_hook=motion, memory_pressure_hook=new
-            )
+            first = configure_codex.update_config(mine, home, memory_pressure_hook=old)
+            moved = configure_codex.update_config(first, home, memory_pressure_hook=new)
+            again = configure_codex.update_config(moved, home, memory_pressure_hook=new)
 
         hooks = tomllib.loads(again)["hooks"]["PostToolUse"]
         commands = [hook["hooks"][0]["command"] for hook in hooks]
         self.assertEqual(again, moved)
-        self.assertEqual(commands, [f"python3 {motion}", f"python3 {new}"])
+        self.assertEqual(commands, ["echo mine", f"python3 {new}"])
         self.assertEqual(hooks[1]["matcher"], configure_codex.PUSH_SCOPE_HOOK_MATCHER)
         self.assertEqual(hooks[1]["hooks"][0]["timeout"], 5)
 
@@ -394,65 +390,22 @@ class ConfigureCodexTests(unittest.TestCase):
             self.assertEqual(len(parsed["hooks"]["PreToolUse"]), 1)
             self.assertTrue(configure_codex.PR_LINK_HOOK.is_file())
 
-    def test_motion_review_matcher_covers_codex_shell_and_edit_tools(self) -> None:
-        matcher = re.compile(configure_codex.MOTION_REVIEW_HOOK_MATCHER)
-        for tool in (
-            "Bash",
-            "exec_command",
-            "shell",
-            "shell_command",
-            "functions.exec_command",
-            "apply_patch",
-            "functions.apply_patch",
-            "Edit",
-            "Write",
-        ):
-            self.assertTrue(matcher.search(tool), tool)
-        self.assertFalse(matcher.search("Read"))
-
-    def test_motion_review_hook_is_added_once_and_leaves_stop(self) -> None:
+    def test_retired_motion_review_hook_is_removed_and_other_hooks_stay(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
-            link = Path("/new/global/hooks/pr_link_check.py")
-            old = Path("/old checkout/global/hooks/motion_review.py")
-            new = Path("/new/global/hooks/motion_review.py")
-
-            first = configure_codex.update_config(
-                "", home, pr_link_hook=link, motion_review_hook=old
-            )
-            # Earlier versions also registered the hook for Stop.
-            retired = (
-                "[[hooks.Stop]]\n\n[[hooks.Stop.hooks]]\n"
-                f'type = "command"\ncommand = "python3 {old}"\n'
-            )
-            shared = first.replace(
-                "[[hooks.Stop.hooks]]", retired.split("\n\n", 1)[1] + "\n[[hooks.Stop.hooks]]", 1
-            )
-            for earlier in (first + "\n" + retired, retired + "\n" + first, shared):
-                cleaned = configure_codex.update_config(
-                    earlier, home, pr_link_hook=link, motion_review_hook=old
-                )
-                stops = tomllib.loads(cleaned)["hooks"]["Stop"]
-                self.assertEqual(
-                    [hook["command"] for entry in stops for hook in entry["hooks"]],
-                    [f"python3 {link}"],
-                )
-            moved = configure_codex.update_config(
-                first, home, pr_link_hook=link, motion_review_hook=new
-            )
-            again = configure_codex.update_config(
-                moved, home, pr_link_hook=link, motion_review_hook=new
+            entry = '[[hooks.{0}]]\n\n[[hooks.{0}.hooks]]\ntype = "command"\ncommand = "{1}"\n\n'
+            text = "".join(
+                entry.format(event, command)
+                for event in ("PostToolUse", "Stop")
+                for command in ("python3 /old/motion_review.py", "echo mine")
             )
 
-            self.assertEqual(again, moved)
-            parsed = tomllib.loads(moved)
-            post = parsed["hooks"]["PostToolUse"]
-            self.assertEqual(len(post), 1)
-            self.assertEqual(post[0]["matcher"], configure_codex.MOTION_REVIEW_HOOK_MATCHER)
-            self.assertEqual(post[0]["hooks"][0]["command"], f"python3 {new}")
-            stop_commands = [entry["hooks"][0]["command"] for entry in parsed["hooks"]["Stop"]]
-            self.assertEqual(stop_commands, [f"python3 {link}"])
-            self.assertTrue(configure_codex.MOTION_REVIEW_HOOK.is_file())
+            updated = configure_codex.update_config(text, home)
+
+        hooks = tomllib.loads(updated)["hooks"]
+        for event in ("PostToolUse", "Stop"):
+            commands = [hook["command"] for group in hooks[event] for hook in group["hooks"]]
+            self.assertEqual(commands, ["echo mine"])
 
     def test_renders_tool_allowlist_and_replaces_an_unrestricted_server(self) -> None:
         servers = {

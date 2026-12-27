@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Removed
 
+- Removed the motion review hook. After every animation edit it told agents to run `review-animations`, and in Claude to
+  ask for it. Setup also takes it out of Codex and Claude settings that still have it. The hook file
+  stays for now and does nothing, because chats that were already open still call it.
 - New projects no longer list the Cloud Environment plugin, which only helps on Codex's cloud machines, or the account's
   copy of Visualize, which repeats the one in the app. The Data plugin is uninstalled (PAT-490).
 - Removed five skills: `animate-expo`, `animation-vocabulary`, `ast-grep`, `emil-design-eng` and
