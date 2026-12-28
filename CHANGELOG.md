@@ -66,6 +66,8 @@ version when compatibility requires it.
 
 ### Added
 
+- The shared agreement now covers enabling unrestricted internet access, private preview ports and development tools
+  as needed in any Codex Cloud environment. Required confirmations still apply.
 - Added `plan-linear-work` from Patrick Skills 3.10.0. The shared instructions point to it and to a private file of
   Linear rules (PAT-538).
 - Added a shared iPhone Duo guide with layout rules, test steps, App Store dates and what shipping apps do on Duo.
