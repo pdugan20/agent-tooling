@@ -142,6 +142,7 @@ version when compatibility requires it.
 
 ### Changed
 
+- Load the Firebase, Cloudflare, Expo, Vercel and OpenAI developers plugins only in projects that list them. Elsewhere they crowded the skill list, and Codex cut every description to about 50 characters. To turn one on, run `python3 scripts/project_skills.py write <project> --with <plugin>`.
 - `skills-lock.json` uses the version 2 format, which records an exact commit for each skill. No skill content
   changed (PAT-489).
 - The weekly skill update uses Skills CLI 1.12.2 to find, install and verify changes, and needs the version 2 lock
