@@ -11,7 +11,7 @@ The default commands configure Codex. Claude Code has an independent, explicit s
 | --- | --- |
 | `npm run setup` | Bootstraps Codex, installs its selected CLI plugins, and verifies Codex |
 | `npm run bootstrap` | Links Codex instructions and shared skills; applies selected Codex settings |
-| `bash scripts/bootstrap.sh --cloud` | Links Codex instructions and the skills that don't need a Mac on a Codex Cloud machine |
+| `bash scripts/bootstrap.sh --cloud` | Links Codex instructions and the everyday skills on a Codex Cloud machine |
 | `npm run setup:check` | Checks Codex links, CLI plugins, skill overrides, and selected MCP configuration |
 | `npm run setup:claude` | Installs Claude's TypeScript language server if missing, bootstraps Claude, installs its selected plugins, and verifies Claude |
 | `npm run bootstrap:claude` | Links instructions, skills, and output styles into the active Claude profile; configures its settings and context hook |
@@ -64,24 +64,10 @@ review of their owners; no setup or refresh command removes them automatically.
 
 ## Set up a Codex Cloud environment
 
-Codex Cloud doesn't sync personal skills or files under `~/.codex` from a Mac. Each environment needs this setup once.
-
-1. Add `pdugan20/agent-tooling` to the environment's repositories next to the project. Codex refreshes an
-   environment's repositories in the background, and the links point into that checkout, so later changes here can
-   reach new chats without another setup.
-2. In the setup chat, run `bash scripts/bootstrap.sh --cloud` from the agent-tooling checkout as the user that runs
-   Codex. It needs Bash and no packages.
-3. Publish the environment. In a new chat, ask which AGENTS.md files and skills loaded.
-
-To add skills from another repository in the environment, pass their folders, as in
-`bash scripts/bootstrap.sh --cloud ../other-repo/skills/example`. Keep that repository in the environment, because the
-links point into it.
-
-The command links the shared instructions and every skill except those in
-[`config/cloud-excluded-skills.txt`](../config/cloud-excluded-skills.txt), which need a Mac. It leaves settings, hooks,
-plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private notes
-stay on the Mac. When this repository adds a skill or changes that list, run the command again from the
-environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
+Follow the [Cloud environment checklist](../global/reference/cloud-environments.md) for
+new environments, updates, publication and fresh-chat verification. It uses the
+[everyday skill list](../config/cloud-skills.txt). For iOS, also check the
+[preview and recovery runbook](../global/reference/codex-cloud.md) before publishing.
 
 ## Use optional Claude Code support
 
@@ -121,6 +107,21 @@ A startup hook runs the same checks when a chat opens, in Codex and Claude Code.
 have it suggested.
 
 Claude Code doesn't read this list. There, the hook covers missing and edited skills and projects without a list.
+
+### How long the skill list can get
+
+Codex gives a chat's skill list 40,000 characters at most. Past that it shortens the longest descriptions, which
+makes a skill easier to miss. `show` prints an estimate of a project's total and its five largest parts.
+
+In CI, a pull request fails when the list is over 40,000 characters and the pull request makes it longer. A project
+that needs more can raise its own limit with a line in `.codex/config.toml`. The reason is required:
+
+```toml
+# skill-list-limit = 45000 The app needs both design plugins
+```
+
+CI can't see installed plugins, so it uses the sizes in `config/plugin-sizes.json`. See
+[refresh the saved sizes](maintenance.md#refresh-the-saved-plugin-sizes).
 
 ## Browse the catalog
 

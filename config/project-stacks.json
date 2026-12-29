@@ -16,9 +16,7 @@
   ],
   "everyProject": [
     "coderabbit@openai-curated-remote",
-    "cloud-environment@openai-curated-remote",
     "plugin-management@openai-curated-remote",
-    "visualize@openai-curated-remote",
     "every-project@skill-groups"
   ],
   "stacks": [

@@ -120,7 +120,6 @@ class ConfigureClaudeTests(unittest.TestCase):
         agents = Path("/checkout/global/hooks/agents_md_context.py")
         push = Path("/checkout/global/hooks/agent_push_scope.py")
         link = Path("/checkout/global/hooks/pr_link_check.py")
-        motion = Path("/checkout/global/hooks/motion_review.py")
         data = {
             "hooks": {
                 "Stop": [
@@ -134,8 +133,8 @@ class ConfigureClaudeTests(unittest.TestCase):
             }
         }
 
-        configure_claude.update_settings(data, agents, push, link, motion)
-        updated = configure_claude.update_settings(data, agents, push, link, motion)
+        configure_claude.update_settings(data, agents, push, link)
+        updated = configure_claude.update_settings(data, agents, push, link)
 
         groups = updated["hooks"]["Stop"]
         commands = [entry["command"] for group in groups for entry in group["hooks"]]
@@ -146,35 +145,24 @@ class ConfigureClaudeTests(unittest.TestCase):
         self.assertNotIn("matcher", groups[1])
         self.assertTrue(configure_claude.PR_LINK_HOOK.is_file())
 
-    def test_motion_review_hook_is_installed_once_and_leaves_stop(self) -> None:
-        agents = Path("/checkout/global/hooks/agents_md_context.py")
-        push = Path("/checkout/global/hooks/agent_push_scope.py")
-        link = Path("/checkout/global/hooks/pr_link_check.py")
-        motion = Path("/checkout/global/hooks/motion_review.py")
+    def test_retired_motion_review_hook_is_removed_and_other_hooks_stay(self) -> None:
+        retired = {"type": "command", "command": "python3 /old/motion_review.py"}
+        mine = {"type": "command", "command": "echo mine"}
         data = {
             "hooks": {
                 "PostToolUse": [
-                    {
-                        "matcher": "Edit",
-                        "hooks": [{"type": "command", "command": "python3 /old/motion_review.py"}],
-                    }
+                    {"matcher": "Edit", "hooks": [retired]},
+                    {"matcher": "Bash", "hooks": [mine, retired]},
                 ],
-                "Stop": [
-                    {"hooks": [{"type": "command", "command": "python3 /old/motion_review.py"}]},
-                ],
+                "Notification": [{"hooks": [retired]}],
             }
         }
 
-        configure_claude.update_settings(data, agents, push, link, motion)
-        updated = configure_claude.update_settings(data, agents, push, link, motion)
+        updated = configure_claude.update_settings(data)
 
-        post = updated["hooks"]["PostToolUse"]
-        self.assertEqual(len(post), 1)
-        self.assertEqual(post[0]["matcher"], configure_claude.MOTION_REVIEW_HOOK_MATCHER)
-        self.assertEqual(post[0]["hooks"][0]["command"], f"python3 {motion}")
-        stop_commands = [group["hooks"][0]["command"] for group in updated["hooks"]["Stop"]]
-        self.assertEqual(stop_commands, [f"python3 {link}"])
-        self.assertTrue(configure_claude.MOTION_REVIEW_HOOK.is_file())
+        self.assertEqual(updated["hooks"]["PostToolUse"], [{"matcher": "Bash", "hooks": [mine]}])
+        self.assertNotIn("Notification", updated["hooks"])
+        self.assertNotIn("motion_review", str(updated))
 
 
 if __name__ == "__main__":
