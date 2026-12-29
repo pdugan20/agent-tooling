@@ -1,5 +1,7 @@
 """Exercise the first-run command using disposable homes and no real downloads."""
 
+import os
+import pwd
 import subprocess
 import sys
 import tarfile
@@ -32,6 +34,24 @@ class CloudIosTests(unittest.TestCase):
         self.stub("uname", "echo Linux x86_64")
         self.stub("swift", "echo Swift version 6.4.4")
         self.stub("curl", 'touch "$HOME/download"; exit 92')
+        self.identity = {}
+        if os.geteuid() == 0:
+            self.use_unprivileged_child()
+
+    def use_unprivileged_child(self):
+        try:
+            account = pwd.getpwnam("nobody")
+            self.identity = dict(user=account.pw_uid, group=account.pw_gid, extra_groups=[])
+            self.base.chmod(0o711)
+            for folder in (self.home, self.bin.parent, self.bin):
+                os.chown(folder, account.pw_uid, account.pw_gid)
+            access = subprocess.run(
+                ["test", "-r", str(SCRIPT)], cwd=self.app, env=self.env, **self.identity
+            )
+        except (KeyError, PermissionError) as error:
+            self.skipTest(f"Cannot run an unprivileged installer in this container: {error}")
+        if access.returncode:
+            self.skipTest("The unprivileged user cannot access this checkout")
 
     def stub(self, name, content, directory=None):
         path = (directory or self.bin) / name
@@ -40,7 +60,12 @@ class CloudIosTests(unittest.TestCase):
 
     def run_cloud(self, *args, ok=True):
         result = subprocess.run(
-            ["bash", str(SCRIPT), *args], cwd=self.app, env=self.env, text=True, capture_output=True
+            ["bash", str(SCRIPT), *args],
+            cwd=self.app,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            **self.identity,
         )
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
@@ -65,6 +90,8 @@ class CloudIosTests(unittest.TestCase):
         (self.skills / "hig/SKILL.md").write_text("hig")
         guide = self.home / ".codex/AGENTS.md"
         guide.parent.mkdir(exist_ok=True)
+        if self.identity:
+            os.chown(guide.parent, self.identity["user"], self.identity["group"])
         guide.write_text("keep")
         self.assertIn("Refusing", self.run_cloud(ok=False))
         self.assertEqual(guide.read_text(), "keep")
@@ -99,6 +126,8 @@ class CloudIosTests(unittest.TestCase):
 
     def test_preserves_unrelated_links_and_handles_nonlogin_path(self):
         self.links.mkdir(parents=True)
+        if self.identity:
+            os.chown(self.links, self.identity["user"], self.identity["group"])
         extra = self.links / "shadcn"
         extra.symlink_to(ROOT / ".agents/skills/shadcn")
         self.run_cloud()

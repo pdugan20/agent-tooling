@@ -34,8 +34,10 @@ Check the active skill list and open the required entries through the skill prov
 A readable file alone proves only that the file is present.
 
 If the current chat still has its original list, use the permitted instructions directly
-from the checkout for this turn. Keep owner approvals in force. When you resume the task,
-check the catalog again. Report any missing entries separately. Reinstalling matching links
+from the checkout for this turn. Keep owner approvals in force. In two tests, closing the chat
+for about 11 minutes, reopening it and running `pwd` before the catalog check gave us all the
+linked skills. An immediate reload didn't. The refresh trigger and timing can vary.
+Check again on resume and report missing entries separately. Reinstalling matching links
 doesn't force a refresh.
 
 ## Check an iPhone preview
