@@ -85,14 +85,25 @@ on the same port. A new chat has separate files. Ask Codex to stop the listener 
 
 ### Save a recording
 
-For a recording, add a request like this. Specify the controls and expected change.
+Name the controls and expected change. If someone is using the live preview, capture in
+a separate task. Keep the source and sample data private. To replay a scratch build, attach
+the same Swift files, local assets and a checksum list. Verify them before building.
 
-> Record the rendered phone from the starting state through the taps and the result. Use
-> synthetic data. Return a private MP4, verify the visible change in the recording and list
-> any edits to the footage or substitutions in the view. If recording fails, return screenshots.
+> Use Cloud Desktop's continuous tab recorder if available. Capture just the preview tab
+> with sample data. Start before scrolling and keep the original frame timestamps. Return a
+> private MP4. Check the text is readable, the scroll has intermediate positions and the tap
+> changes the expected content. Report the capture method, edits and any substitutions in
+> the view. If only screenshots are available, return labelled stills.
 
-The preview supports a subset of SwiftUI. For native builds, signed tests and device
-integrations, use a Mac with Xcode and the
+Check motion in the decoded frames. In one test, a 15 fps file assembled from screenshots
+showed just three scroll positions. A Chromium tab recording of the same view showed 87.
+Static sections can lower the average frame rate of a variable frame rate recording.
+
+The [browser preview](https://help.openai.com/en/articles/20001545-using-codex-cloud#preview-an-iphone-or-ipad-app)
+supports a subset of SwiftUI. In a small Swift Preview 0.1.4 test,
+`Image(systemName: "checkmark.circle.fill")` drew an outline. Check unexpected icons or text
+styles in a standalone SwiftUI view. For typography, symbols, materials, motion, signed tests
+and device integrations, use a Mac with Xcode and the
 [iOS Simulator workflow](https://learn.chatgpt.com/use-cases/ios-simulator-bug-debugging).
 
 ## Prepare or repair the environment
