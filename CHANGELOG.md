@@ -66,8 +66,9 @@ version when compatibility requires it.
 
 ### Added
 
-- Added an [iOS Cloud runbook](global/reference/codex-cloud.md) and a startup command that links selected
-  project skills and installs the pinned Linux tools on the task's computer.
+- Added an [iOS Cloud runbook](global/reference/codex-cloud.md) for private recordings, app skills
+  and recovery when a new task starts with older files or a missing preview compiler.
+  The startup command links selected project skills and installs the pinned Linux tools.
 - The shared agreement now covers enabling unrestricted internet access, private preview ports and development tools
   as needed in any Codex Cloud environment. Required confirmations still apply.
 - Added `plan-linear-work` from Patrick Skills 3.10.0. The shared instructions point to it and to a private file of
