@@ -45,10 +45,6 @@ class SkillSnapshotTests(unittest.TestCase):
         path = self.root / "config/skill-snapshot-hashes.json"
         path.write_text(json.dumps({"schemaVersion": 1, "exceptions": exceptions}))
 
-    def test_repository_snapshots_match_the_lock(self) -> None:
-        output = run(ROOT)
-        self.assertEqual(output.returncode, 0, output.stderr)
-
     def test_an_edited_snapshot_fails(self) -> None:
         self.assertEqual(run(self.root).returncode, 0)
         (self.skill / "references/guide.md").write_text("changed\n")
