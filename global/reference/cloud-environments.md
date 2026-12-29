@@ -48,6 +48,29 @@ This links the shared guide, the reference folder and the skills selected by
 stops on conflicts. Pass extra project skill directories as arguments when needed.
 Keep their source checkouts attached. Leave credentials, Mac settings and plugins out.
 
+## SSH to the Mini
+
+Cloud bootstrap also links [mini-ssh](../../scripts/mini_ssh.py) in `~/.local/bin`.
+It never connects during setup. On Linux it needs Python 3.11+, OpenSSH, Tailscale
+MagicDNS for `mac-mini`, and private TCP proxy access to port 22.
+
+For each trusted personal environment, check **Environment variables → Manage**.
+Select **Personal**, choose the existing `MINI_SSH_BUNDLE_B64` vault entry and save.
+Use **Apply to this chat** for the running machine and **Update environment** for
+future chats using that configuration. Verify the binding in a fresh chat. Vault scope
+alone does not confirm a running chat received it. Every process with this variable
+can use the account's SSH key. Keep it out of shared or untrusted workloads.
+
+Run `mini-ssh 'hostname && whoami'` to check the account. If the checkout has refreshed
+but setup has not run, use `/workspace/agent-tooling/scripts/mini_ssh.py` directly.
+Pass a single quoted remote shell command, or omit it for an interactive session.
+Do not interpolate untrusted text into a command.
+
+The vault value is Base64 of the login name, a newline, the Ed25519 host public key
+line, a newline and the OpenSSH private key. Never print it or bake it into a setup
+snapshot. The helper uses memory files and checks the host key before signing in.
+On a mismatch, stop and verify the fingerprint on the Mini before updating the vault.
+
 ## Decide what to publish
 
 [Save and publish have different effects](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state).

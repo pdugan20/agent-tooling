@@ -182,10 +182,13 @@ class SetupTests(unittest.TestCase):
         self.run_script("bootstrap.sh")
         self.assertEqual(config.read_bytes(), first)
 
-    def test_cloud_setup_links_only_instructions_and_everyday_skills(self):
+    def test_cloud_setup_links_instructions_mini_ssh_and_everyday_skills(self):
         for name in ("codex", "claude", "npm", "sourcekit-lsp", "typescript-language-server"):
             (self.bin / name).write_text("#!/bin/sh\nexit 97\n")
         result = self.run_script("bootstrap.sh", "--cloud")
+        helper = self.home / ".local/bin/mini-ssh"
+        self.assertEqual(helper.readlink(), ROOT / "scripts/mini_ssh.py")
+        self.assertTrue(helper.stat().st_mode & 0o111)
         self.assertEqual((self.codex_home / "AGENTS.md").readlink(), ROOT / "global/AGENTS.md")
         self.assertEqual((self.codex_home / "reference").readlink(), ROOT / "global/reference")
         everyday = {
@@ -203,7 +206,17 @@ class SetupTests(unittest.TestCase):
         self.assertFalse((self.home / ".agents/xcode-skills").exists())
         self.assertFalse(self.profile.exists())
         self.assertEqual(self.recorded_calls(), [])
-        self.run_script("bootstrap.sh", "--cloud")
+        self.run_script("bootstrap.sh", "--cloud", "--add-only")
+        self.assertEqual(helper.readlink(), ROOT / "scripts/mini_ssh.py")
+
+    def test_cloud_setup_preserves_existing_mini_ssh(self):
+        helper = self.home / ".local/bin/mini-ssh"
+        helper.parent.mkdir(parents=True)
+        helper.write_text("keep")
+        result = self.run_script("bootstrap.sh", "--cloud", "--add-only", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(str(helper), result.stderr)
+        self.assertEqual(helper.read_text(), "keep")
 
     def test_cloud_setup_preserves_settings_and_drops_unlisted_links(self):
         self.codex_home.mkdir()

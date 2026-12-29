@@ -109,5 +109,7 @@ Before creating, changing or auditing a Cloud environment, follow
 For iOS setup and previews, use `~/.codex/reference/codex-cloud.md`.
 Before setup, read it at `agent-tooling/global/reference/codex-cloud.md` from the workspace.
 
-In a cloud chat, skip anything that needs the Mac, including files under
+For requested work on the Mini from Cloud, use `mini-ssh 'command'` or the
+checkout's `/workspace/agent-tooling/scripts/mini_ssh.py`. See the cloud environment
+guide for access checks. Otherwise skip Mac-only steps, including files under
 `~/.codex/local/`, and list what still needs checking there.
