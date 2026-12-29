@@ -64,32 +64,10 @@ review of their owners; no setup or refresh command removes them automatically.
 
 ## Set up a Codex Cloud environment
 
-For iOS tasks, follow the [Cloud runbook](../global/reference/codex-cloud.md). It covers
-first use, tool versions, app skills and a private iPhone preview check.
-
-For other projects, prepare a reusable filesystem as follows. Codex Cloud doesn't sync
-personal skills or files under `~/.codex` from a Mac.
-
-1. Add `pdugan20/agent-tooling` to the environment's repositories next to the project. Codex refreshes an
-   environment's repositories in the background, and the links point into that checkout, so later changes here can
-   reach new chats without another setup.
-2. In the setup chat, run `bash scripts/bootstrap.sh --cloud` from the agent-tooling checkout as the user that runs
-   Codex. It needs Bash and no packages.
-3. Publish the environment. In a new chat, ask which AGENTS.md files and skills loaded.
-
-To add skills from another repository in the environment, pass their folders, as in
-`bash scripts/bootstrap.sh --cloud ../other-repo/skills/example`. Keep that repository in the environment, because the
-links point into it.
-
-Use `bash scripts/bootstrap.sh --cloud --add-only` with the same folder arguments to keep
-links outside the list when adding skills to a computer that's already in use.
-
-The command links the shared instructions and the everyday skills in
-[`config/cloud-skills.txt`](../config/cloud-skills.txt). Check the active catalog for project skills, especially
-when a task starts above the project root. Pass missing skill folders explicitly. The command leaves
-settings, hooks, plugins and MCP servers alone, and it stops if the environment already has a different `AGENTS.md`. Private notes
-stay on the Mac. When that list changes, run the command again from the
-environment's edit chat, publish, and check a new chat. Existing links pick up changes to their files without that.
+Follow the [Cloud environment checklist](../global/reference/cloud-environments.md) for
+new environments, updates, publication and fresh-chat verification. It uses the
+[everyday skill list](../config/cloud-skills.txt). For iOS, also check the
+[preview and recovery runbook](../global/reference/codex-cloud.md) before publishing.
 
 ## Use optional Claude Code support
 

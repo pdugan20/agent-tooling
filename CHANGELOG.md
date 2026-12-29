@@ -134,6 +134,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- Added a shared checklist for creating and updating Codex Cloud environments. It covers
+  when to publish, how to verify everyday skills in a new chat and how to preserve iOS previews.
 - Updated Patrick Skills to 3.11.0. New repositories get `PRODUCT.md`, `DESIGN.md` and a threat model when each one
   applies (PAT-548).
 - Codex Cloud setup links only the five everyday skills in `config/cloud-skills.txt`. Before, it linked every skill
