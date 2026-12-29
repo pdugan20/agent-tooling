@@ -65,14 +65,13 @@ affected workflow before committing. Do not patch the generated snapshot, run a 
 or auto-merge instruction updates. If a personal customization is genuinely needed, create a clearly named skill in
 Skills instead of silently diverging the upstream copy.
 
-`npm run verify` recomputes each snapshot's hash the way Skills CLI does and compares it with `computedHash` in
-`skills-lock.json`, so an edit to a snapshot that did not come from a Skills CLI install fails CI. Skills CLI hashes
-the upstream source before installing it, so a few locked hashes cannot be recomputed from the installed copy: upstream
-files the installer leaves out, such as `metadata.json`, and links it turns into real files. Those skills are listed in
-`config/skill-snapshot-hashes.json` with the lock hash, the installed tree hash, and the reason. The check fails when
-an exception goes stale, so after updating one of those skills, compare the new install with upstream at its ref
-(`npm run skills:check`) and then update or remove its entry. `node scripts/check_skill_snapshots.mjs --print` prints
-the installed tree hashes.
+`npm run verify` recomputes each skill's hash the way Skills CLI does and compares it with `computedHash` in
+`skills-lock.json`, so an edit that didn't come from a Skills CLI install fails CI. The lock uses the version 2 format,
+which also records the exact commit of each skill. To undo an edit or go back to the locked version, run:
+
+```bash
+npx skills@1.12.2 install --frozen-lockfile
+```
 
 Use the existing CLI install and update path, inspect instruction changes, and preserve provenance. Routine
 updates run weekly as [weekly skill updates](#weekly-skill-updates).
@@ -162,9 +161,11 @@ messages or skipping a confirmation. The five linked in November 2026 had none. 
 `~/.codex/local/skill-update-targets.json`. A weekly Codex automation runs it and reports only what needs
 attention.
 
-For each repository it clones the default branch into a temporary directory, runs the Skills CLI update and
-moves version-pinned skills to their newest release tag. It then opens one pull request per repository. Each
-changed skill is checked against these rules:
+For each repository it clones the default branch into a temporary directory. The Skills CLI finds what changed,
+installs it and checks the files against the lock. The script moves tag-pinned skills to their newest release,
+because the CLI doesn't look for one, and fails if anything else in the repository changed. It then opens one pull
+request per repository. A repository must use the version 2 lock format, which records an exact commit for each
+skill. Each changed skill is checked against these rules:
 
 - Every changed file is Markdown.
 - It adds no URL and no line inside a command code block. Shell, Python, Ruby, Perl, PowerShell and
@@ -193,9 +194,12 @@ pull request and the agent reading the run's output.
 
 The pull request is set to auto-merge when every changed skill passes, or comes from a trusted source listed
 in the private configuration, and the repository requires status checks with auto-merge turned on. Otherwise
-it waits for review, and the description says why. Skills pinned to a commit are reported, not moved.
-Repositories in `report` mode, and repositories that don't commit their skill files, are checked without
-pushing anything.
+it waits for review, and the description says why. Skills pinned to a commit are reported, not moved. When a
+locked skill was edited by hand, nothing from its source is updated until that's settled.
+
+Repositories in `report` mode are checked without pushing anything. The CLI can't tell what changed in a repository
+that doesn't commit its skill files, so that target names the repository's own read-only check in `reportCommands`, a
+list of commands, and `reportPattern`, a regular expression that captures each changed skill's name.
 
 ```bash
 python3 scripts/update_skill_locks.py --dry-run
