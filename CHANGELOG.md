@@ -69,7 +69,8 @@ version when compatibility requires it.
 - Added an [iOS Cloud runbook](global/reference/codex-cloud.md) for private recordings, app skills
   and recovery when a new task starts with older files or a missing preview compiler.
   It covers verifying a populated screen, taking control of a live preview and diagnosing
-  file limits or missing Apple frameworks.
+  file limits or missing Apple frameworks. It also explains how to record the preview tab
+  continuously and check for missing motion or differences in system icons.
   The startup command links selected project skills and installs the pinned Linux tools.
 - The shared agreement now covers enabling unrestricted internet access, private preview ports and development tools
   as needed in any Codex Cloud environment. Required confirmations still apply.
