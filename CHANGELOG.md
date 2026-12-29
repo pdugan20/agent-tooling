@@ -71,6 +71,8 @@ version when compatibility requires it.
 
 ### Added
 
+- `scripts/cloud-update.sh` brings the checkouts in a new Cloud chat up to their latest default branch. Published
+  environments open with older code (PAT-555).
 - Cloud setup links `mini-ssh` for SSH access to the Mini through the private TCP proxy.
   It uses the personal vault at runtime and pins the server key.
 - Added an [iOS Cloud runbook](global/reference/codex-cloud.md) for private recordings, app skills

@@ -112,11 +112,22 @@ without the text of the project's AGENTS.md, the shared AGENTS.md or the Start s
 Setting `omit_skill_descriptions = false` in `~/.codex/config.toml` made no difference, even though
 the file was in the published computer. Codex on the Mac does follow that setting.
 
-Until that changes, start a Cloud request with this line, or name the skill you want.
+Until that changes, start a Cloud request with these lines, or name the skill you want.
 
-> Read /workspace/agent-tooling/global/AGENTS.md and the project's AGENTS.md first.
+> Run `git -C /workspace/agent-tooling pull --ff-only origin main && bash /workspace/agent-tooling/scripts/cloud-update.sh`.
+> Then read /workspace/agent-tooling/global/AGENTS.md and the project's AGENTS.md.
 
 The shared file lists which skill to load for which task.
+
+### Start from current code
+
+A published environment opens with the code it had when it was last published or refreshed. Codex
+[refreshes repositories in the background](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state)
+but doesn't say when. On December 29, new chats were still missing commits merged three hours earlier.
+
+[cloud-update.sh](../../scripts/cloud-update.sh) moves every clean checkout in `/workspace` forward to its
+default branch. It leaves alone any checkout with edits or its own commits. Publish again only when installed
+tools, dependencies or links change.
 
 ## Decide what to publish
 

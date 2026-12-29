@@ -8,7 +8,11 @@ checkouts. Each new task gets its own files. Resume the same chat to keep work i
 Pick the app under Location in a new Cloud chat. The saved Start skill didn't always
 reach the first turn in our tests. Start the request with this line, then describe the work.
 
-> Follow agent-tooling/global/reference/codex-cloud.md first. Prepare this computer for iOS work.
+> Run `git -C /workspace/agent-tooling pull --ff-only origin main && bash /workspace/agent-tooling/scripts/cloud-update.sh`.
+> Then follow agent-tooling/global/reference/codex-cloud.md and prepare this computer for iOS work.
+
+The first line matters. A published environment opens with older code, as explained in
+[start from current code](cloud-environments.md#start-from-current-code).
 
 1. From the workspace, read `agent-tooling/global/AGENTS.md`, the app's `AGENTS.md` and the relevant
    nested guides. Check both repositories with `git status --short --branch` and `git rev-parse HEAD`.
