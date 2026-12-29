@@ -1,5 +1,5 @@
 # Skills that "bootstrap.sh --cloud" links on a Codex Cloud machine. These are the everyday ones.
-# A project commits the others it needs, and those load without this list.
+# Pass selected project skill folders as extra arguments and verify them in the task.
 feature-delivery
 feature-spike
 find-skills

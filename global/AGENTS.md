@@ -102,5 +102,8 @@ In every Codex Cloud environment, Patrick approves enabling unrestricted interne
 access, private preview ports and other development tools as needed for the task.
 Honor required confirmations and the approval rules above.
 
+For iOS setup and previews, use `~/.codex/reference/codex-cloud.md`.
+Before setup, read it at `agent-tooling/global/reference/codex-cloud.md` from the workspace.
+
 In a cloud chat, skip anything that needs the Mac, including files under
 `~/.codex/local/`, and list what still needs checking there.
