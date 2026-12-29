@@ -66,6 +66,8 @@ version when compatibility requires it.
 
 ### Added
 
+- Cloud setup links `mini-ssh` for SSH access to the Mini through the private TCP proxy.
+  It uses the personal vault at runtime and pins the server key.
 - Added an [iOS Cloud runbook](global/reference/codex-cloud.md) for private recordings, app skills
   and recovery when a new task starts with older files or a missing preview compiler.
   It covers verifying a populated screen, taking control of a live preview and diagnosing

@@ -31,7 +31,7 @@ if (($#)); then
   fi
 fi
 
-# A Codex Cloud machine gets the instructions and the everyday skills only. Its
+# A Codex Cloud machine gets instructions, the SSH helper and everyday skills. Its
 # settings, hooks and MCP servers belong to the environment, and a project
 # commits any other skills it needs.
 everyday=" "
@@ -116,6 +116,7 @@ for skill_dir in "$ROOT"/.agents/skills/*; do
 done
 
 if [[ $cloud == true ]]; then
+  link_path "$ROOT/scripts/mini_ssh.py" "$HOME/.local/bin/mini-ssh"
   for skill_dir in ${extra_skills[@]+"${extra_skills[@]}"}; do
     link_path "$skill_dir" "$skills_target/${skill_dir##*/}"
     linked=$((linked + 1))
