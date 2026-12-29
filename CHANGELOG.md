@@ -134,6 +134,9 @@ version when compatibility requires it.
 
 ### Changed
 
+- The weekly skill update uses Skills CLI 1.12.2 to find, install and verify changes, and needs the version 2 lock
+  format. It keeps the seven-day wait, the review rules and the pull requests. It now stops when anything else in the
+  repository changed, or when a locked skill was edited by hand (PAT-489).
 - Added a shared checklist for creating and updating Codex Cloud environments. It covers
   when to publish, how to verify everyday skills in a new chat and how to preserve iOS previews.
 - Updated Patrick Skills to 3.11.0. New repositories get `PRODUCT.md`, `DESIGN.md` and a threat model when each one
