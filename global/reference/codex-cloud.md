@@ -26,9 +26,27 @@ reach the first turn in our tests. Start the request with this line, then descri
    `export PATH="$HOME/.local/bin:$PATH"` in each shell before the checks.
    The startup command uses Swift 6.4.4 and optionally Node 26.13.0 on Linux x86_64.
    It verifies downloads before unpacking them under `~/.local`.
-   Run the app's portable checks. Use its lockfile for any extra packages.
+   Run the app's checks as described in [Run the tests](#run-the-tests).
 5. Verify skills and previews separately, as described below. Report what ran, the observed
    result and anything that still needs a Mac.
+
+## Run the tests
+
+A Cloud chat can't write to most of the home folder. Run this in each shell first, or Swift and Wrangler
+stop with a read-only or missing folder error.
+
+```bash
+export XDG_CACHE_HOME=/tmp/cache XDG_CONFIG_HOME=/tmp/config npm_config_cache=/tmp/npm-cache
+```
+
+| App | What runs in Cloud | What needs a Mac |
+| --- | --- | --- |
+| NextUp | `swift test --package-path Packages/NextUpCore` | The app, its unit tests and UI tests |
+| Audiobook | In `backend/resolver`, `npm ci`, `npm run typecheck`, `npm test` and `npx wrangler deploy --dry-run` | All Swift tests |
+
+Audiobook's shared Swift code imports Apple frameworks such as `os` and `CryptoKit`, so it can't compile
+on Linux. Open a pull request and its CI runs those tests on the Mini. SwiftPM may warn that it can't write
+to `~/.swiftpm`. The tests still run.
 
 ## Verify the skills
 
@@ -108,13 +126,19 @@ and device integrations, use a Mac with Xcode and the
 
 ## Prepare or repair the environment
 
-Use one private configuration per app. In a working Default task attach the app and
-`agent-tooling` on their intended branches, allow the access the tools need and use a
-[private preview port](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh).
-Test the button, then [save the configuration for future tasks](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-settings-from-a-running-task).
-For a clean start, leave the install script empty and run the startup command in the new task.
-Check the app, tests and live skills in a new chat before switching names. Start another fresh
-chat later to catch a different starting filesystem. Keep a copy of the working settings.
+Keep both iOS environments published. A new chat then starts with Swift, the tools and the skills
+in place, and can run the tests above without a permission prompt. It can't run the iPhone preview.
+For a preview, start a Default chat with the same repositories and run the startup command there.
+
+To make or replace an environment, use one private configuration per app. In a working Default task
+attach the app and `agent-tooling` on their intended branches, allow the access the tools need and
+use a [private preview
+port](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh).
+Test the button, then [save the configuration for future
+tasks](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-settings-from-a-running-task).
+For a clean start, leave the install script empty and run the startup command in the new task. Check
+the app, tests and live skills in a new chat before switching names. Start another fresh chat later
+to catch a different starting filesystem. Keep a copy of the working settings.
 
 In December 2026, new chats from saved settings ran iPhone previews. Later chats on one
 of the same configurations had an older tooling checkout and no compiler mount. Clearing the
