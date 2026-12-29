@@ -1,18 +1,4 @@
 {
-  "firebase@firebase": {
-    "capabilityId": "firebase",
-    "description": "Firebase, Firestore, Auth, hosting, rules, and Xcode setup guidance.",
-    "source": "third-party",
-    "sourceLabel": "Firebase",
-    "sourceUrl": "https://github.com/firebase/skills"
-  },
-  "cloudflare@cloudflare": {
-    "capabilityId": "cloudflare",
-    "description": "Workers, Durable Objects, Wrangler, web performance, and Cloudflare platform skills.",
-    "source": "third-party",
-    "sourceLabel": "Cloudflare",
-    "sourceUrl": "https://github.com/cloudflare/skills"
-  },
   "mintlify@mintlify-marketplace": {
     "description": "Official Mintlify product guidance for building and maintaining documentation sites.",
     "displayName": "Mintlify Official Plugin",

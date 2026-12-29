@@ -1,5 +1,2 @@
-firebase@firebase
-cloudflare@cloudflare
 mintlify@mintlify-marketplace
 sentry@claude-plugins-official
-expo@claude-plugins-official

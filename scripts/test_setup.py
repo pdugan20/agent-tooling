@@ -47,8 +47,7 @@ elif args[:3] == ["plugin", "marketplace", "add"]:
     pass
 elif args[:3] in (["plugin", "marketplace", "upgrade"], ["plugin", "marketplace", "update"]):
     assert len(args) == 4, "Bulk marketplace refresh is forbidden"
-    expected = {line.rsplit("@", 1)[1] for line in
-                (root / "config" / f"{runtime}-plugins.txt").read_text().splitlines() if line}
+    expected = {line.rsplit("@", 1)[1] for line in selected()}
     assert args[3] in expected
 elif args[:2] == ["plugin", "update"]:
     assert args[2] in selected()

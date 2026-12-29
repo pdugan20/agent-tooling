@@ -22,7 +22,7 @@ ensure_marketplace cloudflare https://github.com/cloudflare/skills.git
 ensure_marketplace claude-plugins-official https://github.com/anthropics/claude-plugins-official.git
 ensure_marketplace mintlify-marketplace https://github.com/mintlify/mintlify-claude-plugin.git
 
-marketplaces=$(python3 -c 'import sys; print("\n".join(sorted({line.strip().rsplit("@", 1)[1] for line in open(sys.argv[1]) if line.strip() and not line.lstrip().startswith("#")})))' "$ROOT/config/codex-plugins.txt")
+marketplaces=$(python3 -c 'import sys; print("\n".join(sorted({line.strip().rsplit("@", 1)[1] for path in sys.argv[1:] for line in open(path) if line.strip() and not line.lstrip().startswith("#")})))' "$ROOT"/config/codex-{plugins,project-plugins}.txt)
 while IFS= read -r marketplace; do
   codex plugin marketplace upgrade "$marketplace"
 done <<<"$marketplaces"

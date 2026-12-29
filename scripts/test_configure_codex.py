@@ -465,6 +465,12 @@ class ProjectDefaultTests(unittest.TestCase):
                 no_setting, Path("/nowhere"), project_only_plugins=["expo@market"]
             )
         self.assertEqual(tomllib.loads(no_setting)["plugins"], {"expo@market": {"enabled": False}})
+        no_table = "key = 1\n"
+        for _ in range(2):
+            no_table = configure_codex.update_config(
+                no_table, Path("/nowhere"), project_only_plugins=["vercel@account"]
+            )
+        self.assertEqual(tomllib.loads(no_table)["plugins"], {"vercel@account": {"enabled": False}})
         self.assertEqual(
             updated["plugins"],
             {

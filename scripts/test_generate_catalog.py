@@ -524,7 +524,7 @@ class CatalogGenerationTests(unittest.TestCase):
             if item["type"] == "plugin"
         }
 
-        for name in ("cloudflare", "figma", "firebase", "github", "vercel"):
+        for name in ("figma", "github", "mintlify", "sentry", "vercel"):
             self.assertEqual(plugins[name]["runtimes"], ["codex", "claude"])
             self.assertEqual(len(plugins[name]["installations"]), 2)
         self.assertEqual(

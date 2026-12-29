@@ -53,8 +53,11 @@ MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memor
 # Says when a project's skills or plugins are missing or wrong. See
 # global/hooks/project_skills_check.py.
 PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
-# Plugins that stay off except in a project that lists them.
-PROJECT_ONLY_PLUGINS = Path(__file__).resolve().parents[1] / "config/codex-project-plugins.txt"
+# Plugins that stay off except in a project that lists them. Codex installs the managed ones itself.
+PROJECT_ONLY_PLUGINS = tuple(
+    Path(__file__).resolve().parents[1] / "config" / name
+    for name in ("codex-project-plugins.txt", "codex-managed-project-plugins.txt")
+)
 HOOK_TABLE_RE = re.compile(r"(?m)^\[\[?([^\]\n]+)\]\]?\s*$")
 
 
@@ -364,7 +367,10 @@ def _follow_project_defaults(
                 continue
             line = line.replace("true", "false", 1)
         kept.append(line)
-    return "".join(kept)
+    # An account plugin has no table of its own until someone changes its setting.
+    missing = [plugin for plugin in project_only or [] if plugin not in settings]
+    tables = "".join(f'\n[plugins."{plugin}"]\nenabled = false\n' for plugin in missing)
+    return "".join(kept) + tables
 
 
 def _remove_hook(text: str, event: str, hook_path: Path) -> str:
@@ -528,7 +534,9 @@ def main() -> None:
         MEMORY_PRESSURE_HOOK,
         args.plugins.read_text().split() if args.plugins else [],
         PROJECT_SKILLS_HOOK,
-        PROJECT_ONLY_PLUGINS.read_text().split() if args.plugins else [],
+        [name for path in PROJECT_ONLY_PLUGINS for name in path.read_text().split()]
+        if args.plugins
+        else [],
     )
     if updated == original:
         return

@@ -1283,93 +1283,9 @@
     {
       "availability": "Global",
       "brand": null,
-      "description": "Firebase, Firestore, Auth, hosting, rules, and Xcode setup guidance.",
-      "displayName": "Firebase",
-      "featured": 100,
-      "id": "plugin:firebase",
-      "installations": [
-        {
-          "delivery": "marketplace",
-          "path": "config/codex-plugins.txt",
-          "pluginId": "firebase@firebase",
-          "runtime": "codex"
-        },
-        {
-          "delivery": "marketplace",
-          "path": "config/claude-plugins.txt",
-          "pluginId": "firebase@claude-plugins-official",
-          "runtime": "claude"
-        }
-      ],
-      "invocation": null,
-      "name": "firebase",
-      "ownerAvatarUrl": "https://github.com/firebase.png?size=96",
-      "path": null,
-      "pluginIds": [
-        "firebase@firebase",
-        "firebase@claude-plugins-official"
-      ],
-      "repositoryUrl": "https://github.com/firebase/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": null,
-      "source": "third-party",
-      "sourceLabel": "Firebase",
-      "sourceUrl": "https://github.com/firebase/skills",
-      "state": "Configured",
-      "type": "plugin",
-      "version": "Managed"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
-      "description": "Workers, Durable Objects, Wrangler, web performance, and Cloudflare platform skills.",
-      "displayName": "Cloudflare",
-      "featured": 101,
-      "id": "plugin:cloudflare",
-      "installations": [
-        {
-          "delivery": "marketplace",
-          "path": "config/codex-plugins.txt",
-          "pluginId": "cloudflare@cloudflare",
-          "runtime": "codex"
-        },
-        {
-          "delivery": "marketplace",
-          "path": "config/claude-plugins.txt",
-          "pluginId": "cloudflare@claude-plugins-official",
-          "runtime": "claude"
-        }
-      ],
-      "invocation": null,
-      "name": "cloudflare",
-      "ownerAvatarUrl": "https://github.com/cloudflare.png?size=96",
-      "path": null,
-      "pluginIds": [
-        "cloudflare@cloudflare",
-        "cloudflare@claude-plugins-official"
-      ],
-      "repositoryUrl": "https://github.com/cloudflare/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": null,
-      "source": "third-party",
-      "sourceLabel": "Cloudflare",
-      "sourceUrl": "https://github.com/cloudflare/skills",
-      "state": "Configured",
-      "type": "plugin",
-      "version": "Managed"
-    },
-    {
-      "availability": "Global",
-      "brand": null,
       "description": "Official Mintlify product guidance for building and maintaining documentation sites.",
       "displayName": "Mintlify Official Plugin",
-      "featured": 102,
+      "featured": 100,
       "id": "plugin:mintlify@mintlify-marketplace",
       "installations": [
         {
@@ -1410,7 +1326,7 @@
       "brand": null,
       "description": "Set up Sentry, inspect and debug issues, configure monitoring, and maintain SDK integrations.",
       "displayName": "Sentry",
-      "featured": 103,
+      "featured": 101,
       "id": "plugin:sentry@claude-plugins-official",
       "installations": [
         {
@@ -1448,51 +1364,10 @@
     },
     {
       "availability": "Global",
-      "brand": null,
-      "description": "Current official Expo and React Native framework, EAS, deployment, and platform guidance.",
-      "displayName": "Expo",
-      "featured": 104,
-      "id": "plugin:expo@claude-plugins-official",
-      "installations": [
-        {
-          "delivery": "marketplace",
-          "path": "config/codex-plugins.txt",
-          "pluginId": "expo@claude-plugins-official",
-          "runtime": "codex"
-        },
-        {
-          "delivery": "marketplace",
-          "path": "config/claude-plugins.txt",
-          "pluginId": "expo@claude-plugins-official",
-          "runtime": "claude"
-        }
-      ],
-      "invocation": null,
-      "name": "expo",
-      "ownerAvatarUrl": "https://github.com/expo.png?size=96",
-      "path": null,
-      "pluginIds": [
-        "expo@claude-plugins-official"
-      ],
-      "repositoryUrl": "https://github.com/expo/skills",
-      "runtimes": [
-        "codex",
-        "claude"
-      ],
-      "skillsShUrl": null,
-      "source": "third-party",
-      "sourceLabel": "Expo direct",
-      "sourceUrl": "https://github.com/expo/skills/tree/main/plugins/expo",
-      "state": "Configured",
-      "type": "plugin",
-      "version": "Managed"
-    },
-    {
-      "availability": "Global",
       "brand": "claudecode",
       "description": "Configure Claude Code projects and user environments.",
       "displayName": "Claude Code Setup",
-      "featured": 105,
+      "featured": 102,
       "id": "plugin:claude-code-setup@claude-plugins-official",
       "installations": [
         {
@@ -1523,10 +1398,44 @@
     },
     {
       "availability": "Global",
+      "brand": null,
+      "description": "Workers, Durable Objects, Wrangler, web performance, and Cloudflare platform skills.",
+      "displayName": "Cloudflare",
+      "featured": 103,
+      "id": "plugin:cloudflare",
+      "installations": [
+        {
+          "delivery": "marketplace",
+          "path": "config/claude-plugins.txt",
+          "pluginId": "cloudflare@claude-plugins-official",
+          "runtime": "claude"
+        }
+      ],
+      "invocation": null,
+      "name": "cloudflare",
+      "ownerAvatarUrl": "https://github.com/cloudflare.png?size=96",
+      "path": "config/claude-plugins.txt",
+      "pluginIds": [
+        "cloudflare@claude-plugins-official"
+      ],
+      "repositoryUrl": "https://github.com/cloudflare/skills",
+      "runtimes": [
+        "claude"
+      ],
+      "skillsShUrl": null,
+      "source": "third-party",
+      "sourceLabel": "Cloudflare",
+      "sourceUrl": "https://github.com/cloudflare/skills",
+      "state": "Configured",
+      "type": "plugin",
+      "version": "Managed"
+    },
+    {
+      "availability": "Global",
       "brand": "claudecode",
       "description": "Review code changes for correctness, quality, and regressions.",
       "displayName": "Code Review",
-      "featured": 106,
+      "featured": 104,
       "id": "plugin:code-review@claude-plugins-official",
       "installations": [
         {
@@ -1560,7 +1469,7 @@
       "brand": "claudecode",
       "description": "Reduce unnecessary complexity while preserving behavior.",
       "displayName": "Code Simplifier",
-      "featured": 107,
+      "featured": 105,
       "id": "plugin:code-simplifier@claude-plugins-official",
       "installations": [
         {
@@ -1594,7 +1503,7 @@
       "brand": "claudecode",
       "description": "Claude-native commands for structured Git commits.",
       "displayName": "Commit Commands",
-      "featured": 108,
+      "featured": 106,
       "id": "plugin:commit-commands@claude-plugins-official",
       "installations": [
         {
@@ -1625,10 +1534,44 @@
     },
     {
       "availability": "Global",
+      "brand": null,
+      "description": "Current official Expo and React Native framework, EAS, deployment, and platform guidance.",
+      "displayName": "Expo",
+      "featured": 107,
+      "id": "plugin:expo@claude-plugins-official",
+      "installations": [
+        {
+          "delivery": "marketplace",
+          "path": "config/claude-plugins.txt",
+          "pluginId": "expo@claude-plugins-official",
+          "runtime": "claude"
+        }
+      ],
+      "invocation": null,
+      "name": "expo",
+      "ownerAvatarUrl": "https://github.com/expo.png?size=96",
+      "path": "config/claude-plugins.txt",
+      "pluginIds": [
+        "expo@claude-plugins-official"
+      ],
+      "repositoryUrl": "https://github.com/expo/skills",
+      "runtimes": [
+        "claude"
+      ],
+      "skillsShUrl": null,
+      "source": "third-party",
+      "sourceLabel": "Expo direct",
+      "sourceUrl": "https://github.com/expo/skills/tree/main/plugins/expo",
+      "state": "Configured",
+      "type": "plugin",
+      "version": "Managed"
+    },
+    {
+      "availability": "Global",
       "brand": "claudecode",
       "description": "Guided feature implementation workflows for Claude Code.",
       "displayName": "Feature DEV",
-      "featured": 109,
+      "featured": 108,
       "id": "plugin:feature-dev@claude-plugins-official",
       "installations": [
         {
@@ -1662,7 +1605,7 @@
       "brand": null,
       "description": "Figma design context, design-to-code, Code Connect, SwiftUI, and motion workflows.",
       "displayName": "Figma",
-      "featured": 110,
+      "featured": 109,
       "id": "plugin:figma",
       "installations": [
         {
@@ -1695,6 +1638,40 @@
       "source": "third-party",
       "sourceLabel": "Figma",
       "sourceUrl": "https://github.com/figma/mcp-server-guide",
+      "state": "Configured",
+      "type": "plugin",
+      "version": "Managed"
+    },
+    {
+      "availability": "Global",
+      "brand": null,
+      "description": "Firebase, Firestore, Auth, hosting, rules, and Xcode setup guidance.",
+      "displayName": "Firebase",
+      "featured": 110,
+      "id": "plugin:firebase",
+      "installations": [
+        {
+          "delivery": "marketplace",
+          "path": "config/claude-plugins.txt",
+          "pluginId": "firebase@claude-plugins-official",
+          "runtime": "claude"
+        }
+      ],
+      "invocation": null,
+      "name": "firebase",
+      "ownerAvatarUrl": "https://github.com/firebase.png?size=96",
+      "path": "config/claude-plugins.txt",
+      "pluginIds": [
+        "firebase@claude-plugins-official"
+      ],
+      "repositoryUrl": "https://github.com/firebase/skills",
+      "runtimes": [
+        "claude"
+      ],
+      "skillsShUrl": null,
+      "source": "third-party",
+      "sourceLabel": "Firebase",
+      "sourceUrl": "https://github.com/firebase/skills",
       "state": "Configured",
       "type": "plugin",
       "version": "Managed"

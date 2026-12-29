@@ -1,2 +1,5 @@
 resend@claude-plugins-official
 railway@claude-plugins-official
+firebase@firebase
+cloudflare@cloudflare
+expo@claude-plugins-official

@@ -663,6 +663,7 @@ def validate_repository() -> None:
         ROOT / "config/codex-plugins.txt",
         ROOT / "config/codex-project-plugins.txt",
         ROOT / "config/codex-managed-plugins.txt",
+        ROOT / "config/codex-managed-project-plugins.txt",
         ROOT / "config/claude-plugins.txt",
     ):
         entries = [
@@ -680,7 +681,7 @@ def validate_repository() -> None:
         plugin_manifests[manifest_path.name] = entries
 
     expo_id = "expo@claude-plugins-official"
-    if expo_id not in plugin_manifests["codex-plugins.txt"]:
+    if expo_id not in plugin_manifests["codex-project-plugins.txt"]:
         raise ValidationError("the current vendor-backed Expo plugin must be desired in Codex")
     if expo_id not in plugin_manifests["claude-plugins.txt"]:
         raise ValidationError("the current vendor-backed Expo plugin must be desired in Claude")
@@ -697,6 +698,12 @@ def validate_repository() -> None:
     }
     if not required_managed_codex_plugins <= set(plugin_manifests["codex-managed-plugins.txt"]):
         raise ValidationError("Figma, GitHub, and Vercel must remain Codex-managed")
+    if not set(plugin_manifests["codex-managed-project-plugins.txt"]) <= set(
+        plugin_manifests["codex-managed-plugins.txt"]
+    ):
+        raise ValidationError(
+            "codex-managed-project-plugins.txt lists a plugin Codex doesn't manage"
+        )
     required_claude_plugins = {
         "cloudflare@claude-plugins-official",
         "figma@claude-plugins-official",
