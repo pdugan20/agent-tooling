@@ -23,7 +23,10 @@ update() {
     echo "$name: left alone, it has commits that aren't on $branch"
     return
   fi
-  git -C "$repo" merge --quiet --ff-only FETCH_HEAD
+  if ! git -C "$repo" merge --quiet --ff-only FETCH_HEAD; then
+    echo "$name: couldn't move it forward" >&2
+    return 1
+  fi
   echo "$name: new commits: $(git -C "$repo" rev-list --count "$before..HEAD"), now at $(git -C "$repo" rev-parse --short HEAD)"
 }
 

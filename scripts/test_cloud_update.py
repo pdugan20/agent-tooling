@@ -73,6 +73,11 @@ class CloudUpdateTests(unittest.TestCase):
         self.assertIn("aren't on trunk", self.update())
         self.assertEqual(self.head(self.app), local)
 
+    def test_reports_a_merge_that_fails(self):
+        self.commit(self.source, "two")
+        (self.app / ".git/index.lock").touch()
+        self.assertIn("couldn't move", self.update(code=1))
+
     def test_reports_an_unreachable_remote(self):
         self.git(self.app, "remote", "set-url", "origin", str(self.base / "missing"))
         self.assertIn("couldn't reach", self.update(code=1))
