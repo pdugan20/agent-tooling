@@ -6,6 +6,11 @@ version when compatibility requires it.
 
 ## [Unreleased]
 
+### Documentation
+
+- Check project and team skills alongside everyday skills in fresh Cloud chats.
+  Document how to verify Mini messaging without sending a test message.
+
 ### Removed
 
 - Removed the motion review hook. After every animation edit it told agents to run `review-animations`, and in Claude to

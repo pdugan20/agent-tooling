@@ -14,8 +14,21 @@ For a task on an existing iOS computer, start with the [iOS runbook](codex-cloud
    unfinished work in the setup chat before publishing anything from it.
 3. For a new environment, choose **Create environment**. Keep it private unless sharing
    was requested. Attach the project and [agent-tooling](https://github.com/pdugan20/agent-tooling)
-   on its default branch as sibling checkouts. Confirm both are allowed in this workspace.
+   on its default branch as sibling checkouts. Confirm each is allowed in this workspace.
    Use only the access and private ports the project needs.
+
+## Inventory project skills before setup
+
+Keep a private checklist for each environment. Start with the project's current default
+branch, its AGENTS.md, local skill directories and plugin selections. Check any team
+skill repository and personal workflow dependencies. Record each source, branch, path,
+expected skill names and exclusions. Resolve duplicate names to one canonical source.
+The everyday list covers only the shared baseline.
+
+Attach every source the installer needs. Check each owner under **Manage** using the
+right GitHub connection. In the computer, check each origin's identity and compare
+HEAD with the live branch using `git ls-remote`. A connector file read, a cached
+checkout and Git access are separate checks. Test picker visibility independently.
 
 ## Set up the computer
 
@@ -32,7 +45,7 @@ before changing a working setup. The startup command links the everyday and iOS 
 Test the managed preview compiler separately from Linux Swift.
 
 For other projects, save the configuration and open **Continue setup** or **Edit**.
-Verify both checkouts with `git status --short --branch` and `git rev-parse HEAD`.
+Verify every checkout with `git status --short --branch` and `git rev-parse HEAD`.
 Compare against the intended remote branches. An existing computer can lack a newly
 selected repository. Resolve that checkout first. Preserve edits and divergent history.
 
@@ -46,7 +59,10 @@ bash /workspace/agent-tooling/scripts/bootstrap.sh --cloud --add-only
 This links the shared guide, the reference folder and the skills selected by
 [config/cloud-skills.txt](../../config/cloud-skills.txt). It preserves other links and
 stops on conflicts. Pass extra project skill directories as arguments when needed.
-Keep their source checkouts attached. Leave credentials, Mac settings and plugins out.
+Keep their source checkouts attached. Pass each selected folder containing SKILL.md
+after `--add-only` in the saved installer and on the setup computer. A parent plugin
+folder won't work. Verify every group is present, excluded names stay absent and a
+second run preserves the same sources. Keep credentials out of scripts and snapshots.
 
 ## SSH to the Mini
 
@@ -71,6 +87,24 @@ line, a newline and the OpenSSH private key. Never print it or bake it into a se
 snapshot. The helper uses memory files and checks the host key before signing in.
 On a mismatch, stop and verify the fingerprint on the Mini before updating the vault.
 
+### Read or message a Mini chat
+
+For a requested lookup, use `list_threads` and pass the returned remote-control
+`hostId` and thread ID to `read_thread`. Confirm the host and target before sending.
+When Cloud lacks a send tool, an approved message can go through the Mini's CLI.
+Use the full path because SSH may start with a different PATH.
+
+Check availability without sending anything.
+
+```bash
+mini-ssh '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex queue --help'
+```
+
+For a send, replace `--help` with `--thread THREAD_ID --message "TEXT"`. Use the exact
+approved destination and shell-quote the message safely on both hosts. A queued
+message can arrive after the current turn finishes. Check the destination before
+retrying. This procedure was tested on the Mini only.
+
 ## Decide what to publish
 
 [Save and publish have different effects](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state).
@@ -80,7 +114,7 @@ On a mismatch, stop and verify the fingerprint on the Mini before updating the v
   Editing a command does not prove it ran.
 - **Publish** or **Republish** captures the prepared filesystem for future tasks.
   Use it after changing installed tools, dependencies or links. First check the actual
-  tool versions, project smoke test, both working trees, and unexpected files such as
+  tool versions, project smoke test, every working tree, and unexpected files such as
   scratch instructions in `/workspace/AGENTS.md`. Resolve conflicts and check for
   sensitive files without printing their contents. Wait for publication to finish.
 - **Existing chats** keep their files. Repository refresh can update linked content
@@ -88,17 +122,23 @@ On a mismatch, stop and verify the fingerprint on the Mini before updating the v
 
 ## Prove it in a fresh web chat
 
-Select the named location in Codex on the web. Start a new chat and send this check.
+Finish any setup review. Reopen the saved settings to catch draft conflicts or blank
+fields. Select the named location in Codex on the web. Start a new chat and include
+the expected sources, names, exclusions and project checks in this request.
 
 > Run pwd first. Before opening files, report the skills offered by the live catalog
 > and whether the Start skill and shared instructions were supplied. Read
-> agent-tooling/global/AGENTS.md and the project AGENTS.md. Check both revisions and
-> working trees. For every name in agent-tooling/config/cloud-skills.txt, verify the
-> home skill link with test -ef against its source and open SKILL.md through the
-> skill provider. Report links and provider reads separately. Change nothing.
+> agent-tooling/global/AGENTS.md and the project AGENTS.md. Check all revisions,
+> remote access and working trees. For every everyday, team and project skill in the
+> supplied inventory, verify its home link with test -ef against the expected source.
+> Open each SKILL.md through the skill provider without executing the workflow.
+> Report missing, extra and wrongly sourced names, exclusions, link counts and provider
+> read counts per group. Do not install or repair anything before reporting.
 
 Every selected skill should pass both checks. Also run the project’s readiness check.
-Verify private previews in a new runtime. Record the environment, date, revisions,
+Verify private previews in a new runtime. For approved Mini access, check SSH and
+queue help before any manual setup. Report app readiness, private package access,
+skills and SSH separately. Record the environment, date, revisions,
 checks, limitations and a private task link. Keep account-specific evidence out of Git.
 
 If links pass but discovery lags, close the task and resume it later. Run `pwd` and
