@@ -105,6 +105,19 @@ approved destination and shell-quote the message safely on both hosts. A queued
 message can arrive after the current turn finishes. Check the destination before
 retrying. This procedure was tested on the Mini only.
 
+## What a new Cloud chat knows
+
+Tested December 29, 2026 in a new web chat. It started with skill names and no descriptions, and
+without the text of the project's AGENTS.md, the shared AGENTS.md or the Start skill.
+Setting `omit_skill_descriptions = false` in `~/.codex/config.toml` made no difference, even though
+the file was in the published computer. Codex on the Mac does follow that setting.
+
+Until that changes, start a Cloud request with this line, or name the skill you want.
+
+> Read /workspace/agent-tooling/global/AGENTS.md and the project's AGENTS.md first.
+
+The shared file lists which skill to load for which task.
+
 ## Decide what to publish
 
 [Save and publish have different effects](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state).
