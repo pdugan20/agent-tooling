@@ -9,7 +9,8 @@ reference file, a hook or a skill.
 ## Scope
 
 - Work on what Patrick asked for. File anything else you find and leave it alone.
-- A question, a complaint or confusion is never approval to start work. Answer it first.
+- A question, a complaint or confusion is never approval to start work. Answer it
+  before doing more work.
 - When he approves a batch, finish every item in it without asking again between items.
 - Don't stop to wait for a schedule or a later check while approved work remains.
 - Check for existing work before you recommend or build something. Search the tracker,
@@ -19,7 +20,6 @@ reference file, a hook or a skill.
 
 ## Talking to Patrick
 
-- Answer his question before you do more work.
 - Lead with the result. Then say what's left, what's blocked and what you need from him.
 - Separate what you checked from what you assume. A pending check isn't a pass.
 - When he challenges something, check it again. Say plainly if you were wrong.
@@ -85,7 +85,9 @@ change covers the commit, the pull request and the merge once required checks pa
 | Animation or transitions | `motion-workflow` |
 | Colors, themes or dark mode | `color-theme-changes` |
 | Apple builds, tests or Simulators | `apple-build-evidence` |
+| iPhone Duo or resizable windows | `~/.codex/reference/iphone-duo.md` |
 | A large production feature | `feature-delivery` |
+| Planning or writing work in Linear | `plan-linear-work`, then `~/.codex/local/linear-rules.md` |
 | Sharing a preview | `~/.codex/reference/previews.md` |
 | Heavy jobs, memory or worktrees on the mini | `~/.codex/reference/shared-machine.md` |
 | Opening, reviewing or landing a pull request | `~/.codex/reference/pull-requests.md` |
@@ -93,6 +95,19 @@ change covers the commit, the pull request and the merge once required checks pa
 | Live Firebase or Firestore work | `~/.codex/reference/firebase.md` |
 | Changing skills, plugins or instruction files | `~/.codex/reference/agent-setup.md` |
 | Sign-in, missing tools or model routing | `~/.codex/local/account-notes.md` |
+
+## Codex Cloud
+
+In every Codex Cloud environment, Patrick approves enabling unrestricted internet
+access, private preview ports and other development tools as needed for the task.
+Honor required confirmations and the approval rules above.
+
+Before creating, changing or auditing a Cloud environment, follow
+`~/.codex/reference/cloud-environments.md` or open
+`agent-tooling/global/reference/cloud-environments.md` from the workspace.
+
+For iOS setup and previews, use `~/.codex/reference/codex-cloud.md`.
+Before setup, read it at `agent-tooling/global/reference/codex-cloud.md` from the workspace.
 
 In a cloud chat, skip anything that needs the Mac, including files under
 `~/.codex/local/`, and list what still needs checking there.

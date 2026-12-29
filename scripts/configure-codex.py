@@ -43,9 +43,8 @@ PUSH_SCOPE_HOOK_MATCHER = r"^(Bash|exec_command|shell|shell_command|functions\.e
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
-# Puts the motion standards in context after an edit that changes motion.
-# See global/hooks/motion_review.py.
-MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
+# Hooks this setup used to install. It takes them out of the config.
+RETIRED_HOOKS = (Path("motion_review.py"),)
 MCP_STARTUP_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/mcp_startup_check.py"
 # Adds memory pressure and this checkout's running dev servers to a session's context on machines
 # that run memory-guard, and tells a running chat about a new alert after its shell commands.
@@ -54,10 +53,6 @@ MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memor
 # Says when a project's skills or plugins are missing or wrong. See
 # global/hooks/project_skills_check.py.
 PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
-MOTION_REVIEW_HOOK_MATCHER = (
-    r"^(Bash|exec_command|shell|shell_command|functions\.exec_command"
-    r"|apply_patch|functions\.apply_patch|Edit|Write)$"
-)
 # Plugins that stay off except in a project that lists them.
 PROJECT_ONLY_PLUGINS = Path(__file__).resolve().parents[1] / "config/codex-project-plugins.txt"
 HOOK_TABLE_RE = re.compile(r"(?m)^\[\[?([^\]\n]+)\]\]?\s*$")
@@ -310,16 +305,6 @@ def _render_pr_link_hook(hook_path: Path) -> str:
     )
 
 
-def _render_motion_review_hook(hook_path: Path) -> str:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    return (
-        "[[hooks.PostToolUse]]\n"
-        f"matcher = {json.dumps(MOTION_REVIEW_HOOK_MATCHER)}\n\n"
-        "[[hooks.PostToolUse.hooks]]\n"
-        f'type = "command"\ncommand = {json.dumps(command)}\ntimeout = 10\n'
-    )
-
-
 def _upsert_hook(text: str, event: str, hook_path: Path, rendered: str) -> str:
     """Add or refresh one managed hook entry for an event, leaving other hooks alone."""
 
@@ -412,11 +397,6 @@ def _upsert_pr_link_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "Stop", hook_path, _render_pr_link_hook(hook_path))
 
 
-def _upsert_motion_review_hook(text: str, hook_path: Path) -> str:
-    text = _remove_hook(text, "Stop", hook_path)
-    return _upsert_hook(text, "PostToolUse", hook_path, _render_motion_review_hook(hook_path))
-
-
 def _render_mcp_startup_hook(hook_path: Path) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
     return (
@@ -484,7 +464,6 @@ def update_config(
     codex_home: Path | None = None,
     push_scope_hook: Path | None = None,
     pr_link_hook: Path | None = None,
-    motion_review_hook: Path | None = None,
     mcp_startup_hook: Path | None = None,
     memory_pressure_hook: Path | None = None,
     open_plugins: list[str] | None = None,
@@ -507,8 +486,9 @@ def update_config(
         updated = _upsert_push_scope_hook(updated, push_scope_hook)
     if pr_link_hook is not None:
         updated = _upsert_pr_link_hook(updated, pr_link_hook)
-    if motion_review_hook is not None:
-        updated = _upsert_motion_review_hook(updated, motion_review_hook)
+    for hook in RETIRED_HOOKS:
+        for event in ("PostToolUse", "Stop"):
+            updated = _remove_hook(updated, event, hook)
     if mcp_startup_hook is not None:
         updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
     if memory_pressure_hook is not None:
@@ -544,7 +524,6 @@ def main() -> None:
         args.codex_home,
         PUSH_SCOPE_HOOK,
         PR_LINK_HOOK,
-        MOTION_REVIEW_HOOK,
         MCP_STARTUP_HOOK,
         MEMORY_PRESSURE_HOOK,
         args.plugins.read_text().split() if args.plugins else [],

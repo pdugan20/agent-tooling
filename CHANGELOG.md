@@ -8,6 +8,11 @@ version when compatibility requires it.
 
 ### Removed
 
+- Removed the motion review hook. After every animation edit it told agents to run `review-animations`, and in Claude to
+  ask for it. Setup also takes it out of Codex and Claude settings that still have it. The hook file
+  stays for now and does nothing, because chats that were already open still call it.
+- New projects no longer list the Cloud Environment plugin, which only helps on Codex's cloud machines, or the account's
+  copy of Visualize, which repeats the one in the app. The Data plugin is uninstalled (PAT-490).
 - Removed five skills: `animate-expo`, `animation-vocabulary`, `ast-grep`, `emil-design-eng` and
   `vercel-composition-patterns`. The Expo plugin has nearly the same skill as `animate-expo`. The others
   overlap with skills that stay, or cover tools and advice no project needs (PAT-486).
@@ -61,6 +66,20 @@ version when compatibility requires it.
 
 ### Added
 
+- Added an [iOS Cloud runbook](global/reference/codex-cloud.md) for private recordings, app skills
+  and recovery when a new task starts with older files or a missing preview compiler.
+  It covers verifying a populated screen, taking control of a live preview and diagnosing
+  file limits or missing Apple frameworks.
+  The startup command links selected project skills and installs the pinned Linux tools.
+- The shared agreement now covers enabling unrestricted internet access, private preview ports and development tools
+  as needed in any Codex Cloud environment. Required confirmations still apply.
+- Added `plan-linear-work` from Patrick Skills 3.10.0. The shared instructions point to it and to a private file of
+  Linear rules (PAT-538).
+- Added a shared iPhone Duo guide with layout rules, test steps, App Store dates and what shipping apps do on Duo.
+- The project skills check in CI fails when a pull request makes a skill list longer than the 40,000 characters Codex
+  allows. A project can raise its own limit with a reason (PAT-490).
+- `scripts/skill_sizes.py report` also measures the most Codex allows, so the weekly report can say when that changes
+  (PAT-490).
 - Added the Resend and Railway plugins for Codex. They're installed but off, and load only in a project whose list
   turns them on. `config/codex-project-plugins.txt` names plugins that work this way (PAT-485).
 - `scripts/project_skills.py` suggests a project's skills and plugins from its stack and saves the list in its
@@ -117,6 +136,15 @@ version when compatibility requires it.
 
 - `skills-lock.json` uses the version 2 format, which records an exact commit for each skill. No skill content
   changed (PAT-489).
+- The weekly skill update uses Skills CLI 1.12.2 to find, install and verify changes, and needs the version 2 lock
+  format. It keeps the seven-day wait, the review rules and the pull requests. It now stops when anything else in the
+  repository changed, or when a locked skill was edited by hand (PAT-489).
+- Added a shared checklist for creating and updating Codex Cloud environments. It covers
+  when to publish, how to verify everyday skills in a new chat and how to preserve iOS previews.
+- Updated Patrick Skills to 3.11.0. New repositories get `PRODUCT.md`, `DESIGN.md` and a threat model when each one
+  applies (PAT-548).
+- Codex Cloud setup links only the five everyday skills in `config/cloud-skills.txt`. Before, it linked every skill
+  that didn't need a Mac (PAT-488).
 - Updated Patrick Skills to 3.9.1. `bootstrap-repository` suggests skills and plugins for a new repository, and
   `code-native-ui-ideation` has agents check every option before sharing it (PAT-497).
 - The shared working agreement went from 403 lines to about 90. Procedures moved word for word to `global/reference/`, which

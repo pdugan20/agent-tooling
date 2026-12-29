@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 runtime=codex
 cloud=false
+add_only=false
 extra_skills=()
 if (($#)); then
   if [[ $# == 1 && $1 == --claude ]]; then
@@ -12,6 +13,10 @@ if (($#)); then
   elif [[ $1 == --cloud ]]; then
     cloud=true
     shift
+    if [[ ${1:-} == --add-only ]]; then
+      add_only=true
+      shift
+    fi
     # Skill folders from other checkouts in the same environment.
     for folder in "$@"; do
       if [[ ! -f $folder/SKILL.md ]]; then
@@ -21,24 +26,24 @@ if (($#)); then
       extra_skills+=("$(cd "$folder" && pwd)")
     done
   else
-    echo "Usage: $0 [--claude | --cloud [skill folder ...]]" >&2
+    echo "Usage: $0 [--claude | --cloud [--add-only] [skill folder ...]]" >&2
     exit 2
   fi
 fi
 
-# A Codex Cloud machine gets the instructions and the portable skills only. Its
-# settings, hooks and MCP servers belong to the environment, and the skills in
-# this list need a Mac.
-excluded=" "
+# A Codex Cloud machine gets the instructions and the everyday skills only. Its
+# settings, hooks and MCP servers belong to the environment, and a project
+# commits any other skills it needs.
+everyday=" "
 if [[ $cloud == true ]]; then
   while IFS= read -r name || [[ -n $name ]]; do
     [[ -z $name || $name == \#* ]] && continue
     if [[ ! -f "$ROOT/.agents/skills/$name/SKILL.md" ]]; then
-      echo "config/cloud-excluded-skills.txt names a skill that isn't here: $name" >&2
+      echo "config/cloud-skills.txt names a skill that isn't here: $name" >&2
       exit 1
     fi
-    excluded+="$name "
-  done <"$ROOT/config/cloud-excluded-skills.txt"
+    everyday+="$name "
+  done <"$ROOT/config/cloud-skills.txt"
 fi
 
 claude_config_dir=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
@@ -76,6 +81,7 @@ fi
 
 # Drop links this script made for skills that are no longer here.
 for old_link in "$skills_target"/*; do
+  if [[ $add_only == true ]]; then break; fi
   if [[ -L $old_link && ! -e $old_link && $(readlink "$old_link") == "$ROOT/.agents/skills/"* ]]; then
     rm "$old_link"
   fi
@@ -92,8 +98,9 @@ linked=0
 grouped=0
 for skill_dir in "$ROOT"/.agents/skills/*; do
   [[ -f $skill_dir/SKILL.md ]] || continue
-  if [[ $excluded == *" ${skill_dir##*/} "* ]]; then
-    # Drop a link this script made before the skill joined the list.
+  if [[ $cloud == true && $everyday != *" ${skill_dir##*/} "* ]]; then
+    if [[ $add_only == true ]]; then continue; fi
+    # Drop a link this script made before the skill left the list.
     old_link="$skills_target/${skill_dir##*/}"
     if [[ -L $old_link && $(readlink "$old_link") == "$skill_dir" ]]; then rm "$old_link"; fi
     continue

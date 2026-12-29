@@ -35,10 +35,8 @@ PUSH_SCOPE_HOOK_TIMEOUT = 30
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
-# Puts the motion standards in context after an edit that changes motion.
-# See global/hooks/motion_review.py.
-MOTION_REVIEW_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/motion_review.py"
-MOTION_REVIEW_HOOK_MATCHER = "Edit|Write|MultiEdit|Bash"
+# Hooks this setup used to install. It takes them out of the settings.
+RETIRED_HOOKS = ("motion_review.py",)
 # Says when a project's skills are missing or it was never set up.
 # See global/hooks/project_skills_check.py.
 PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
@@ -85,15 +83,22 @@ def ensure_pr_link_hook(data: dict[str, object], hook_path: Path) -> None:
     ensure_hook(data, "Stop", None, hook_path, 10)
 
 
-def ensure_motion_review_hook(data: dict[str, object], hook_path: Path) -> None:
-    ensure_hook(data, "PostToolUse", MOTION_REVIEW_HOOK_MATCHER, hook_path, 10)
-    # Earlier versions also held replies at the end of a turn.
-    groups = data["hooks"].get("Stop", [])
-    for group in groups:
-        group["hooks"] = [
-            hook for hook in group["hooks"] if hook_path.name not in str(hook.get("command", ""))
-        ]
-    groups[:] = [group for group in groups if group["hooks"]]
+def remove_retired_hooks(data: dict[str, object]) -> None:
+    hooks = data["hooks"]
+    for event, groups in list(hooks.items()):
+        kept = []
+        for group in groups:
+            entries = [
+                hook
+                for hook in group["hooks"]
+                if not any(name in str(hook.get("command", "")) for name in RETIRED_HOOKS)
+            ]
+            if entries:
+                kept.append({**group, "hooks": entries})
+        if kept:
+            hooks[event] = kept
+        elif groups:
+            del hooks[event]
 
 
 def update_settings(
@@ -101,7 +106,6 @@ def update_settings(
     agents_md_hook: Path = AGENTS_MD_HOOK,
     push_scope_hook: Path = PUSH_SCOPE_HOOK,
     pr_link_hook: Path = PR_LINK_HOOK,
-    motion_review_hook: Path = MOTION_REVIEW_HOOK,
     project_skills_hook: Path = PROJECT_SKILLS_HOOK,
 ) -> dict[str, object]:
     existing_plugins = data.get("enabledPlugins", {})
@@ -125,7 +129,7 @@ def update_settings(
     ensure_agents_md_hook(data, agents_md_hook)
     ensure_push_scope_hook(data, push_scope_hook)
     ensure_pr_link_hook(data, pr_link_hook)
-    ensure_motion_review_hook(data, motion_review_hook)
+    remove_retired_hooks(data)
     ensure_hook(data, "SessionStart", "startup", project_skills_hook, 10)
     return data
 

@@ -256,6 +256,82 @@ class ProjectSkillsTests(unittest.TestCase):
         os.utime(source / "SKILL.md", (4e9, 4e9))
         self.assertIn("/groups.py apply", project_skills.report(self.base) or "")
 
+    def commit(self) -> str:
+        self.git("add", "-A")
+        author = ["-c", "user.name=a", "-c", "user.email=a@example.com"]
+        self.git(*author, "commit", "-qm", "x", "--no-verify")
+        command = ["git", "-C", str(self.repo), "rev-parse", "HEAD"]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
+
+    def fill(self, size: int, name: str = "big") -> None:
+        """Add a skill of this project's own that takes up about this much of the list."""
+        for part in range(size // 1000):
+            folder = self.repo / ".agents/skills" / f"{name}-{part}"
+            folder.mkdir(parents=True)
+            text = f"---\nname: {name}-{part}\ndescription: {'x' * 950}\n---\n"
+            (folder / "SKILL.md").write_text(text)
+
+    def size(self, base: str | None = None) -> tuple[bool, str]:
+        return project_skills.check_size(self.project(), base)
+
+    def test_a_list_that_fits_can_grow_until_the_limit(self):
+        self.ready("next")
+        base = self.commit()
+        self.write(extra=["supabase"])
+        fits, text = self.size(base)
+        self.assertTrue(fits)
+        self.assertIn("Largest: Vercel", text.replace("vercel", "Vercel"))
+        self.fill(30_000)
+        fits, text = self.size(base)
+        self.assertFalse(fits)
+        self.assertIn("over the limit of 40,000", text)
+        self.assertIn("skill-list-limit = ", text)
+        with mock.patch("builtins.print"):
+            self.assertEqual(project_skills.check(self.project(), base), 1)
+            self.assertEqual(project_skills.check(self.project()), 0)
+
+    def test_a_list_already_over_the_limit_can_only_shrink(self):
+        self.ready("next")
+        self.fill(40_000)
+        base = self.commit()
+        self.assertIn("this change adds nothing", self.size(base)[1])
+        self.write(extra=["supabase"])
+        self.assertFalse(self.size(base)[0])
+        self.write(without=["vercel"])
+        self.assertTrue(self.size(base)[0])
+
+    def test_a_project_can_raise_its_limit_with_a_reason(self):
+        self.ready("next")
+        base = self.commit()
+        self.fill(40_000)
+        config = self.repo / ".codex/config.toml"
+        text = config.read_text()
+        config.write_text("# skill-list-limit = 90000\n" + text)
+        self.assertFalse(self.size(base)[0])
+        config.write_text("# skill-list-limit = 90,000 This app needs its design skills\n" + text)
+        self.assertTrue(self.size(base)[0])
+
+    def test_skills_that_only_run_when_named_take_no_space(self):
+        self.ready("next")
+        before = sum(project_skills.list_sizes(self.project()).values())
+        self.fill(1_000)
+        policy = self.repo / ".agents/skills/big-0/agents/openai.yaml"
+        policy.parent.mkdir()
+        policy.write_text("policy:\n  allow_implicit_invocation: false\n")
+        self.assertEqual(sum(project_skills.list_sizes(self.project()).values()), before)
+
+    def test_an_oversized_list_fails_when_there_is_nothing_to_compare_with(self):
+        self.ready("next")
+        self.fill(40_000)
+        fits, text = self.size("0" * 40)
+        self.assertFalse(fits)
+        self.assertIn("isn't here to compare with", text)
+
+    def test_a_project_without_a_list_has_no_size(self):
+        self.packages("next")
+        self.fill(60_000)
+        self.assertEqual(self.size(), (True, ""))
+
     def test_fixtures_do_not_count_as_a_stack(self):
         (self.repo / "tests/fixtures").mkdir(parents=True)
         self.packages("firebase")

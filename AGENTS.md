@@ -11,6 +11,12 @@ It isn't this repository's instructions file. Edit it as the shared agreement. I
 published, so keep employer, client and teammate names, ticket identifiers and private
 notes out of it.
 
+For new or existing Codex Cloud environments, follow the
+[setup and verification checklist](global/reference/cloud-environments.md).
+
+For iOS setup in a Codex Cloud task with a sibling app checkout, follow the
+[Cloud runbook](global/reference/codex-cloud.md) before installing tools or testing previews.
+
 ## Commands
 
 ```bash
