@@ -53,11 +53,37 @@ doesn't force a refresh.
 
 1. Use the built-in iPhone preview instructions and runner. Start with a tiny SwiftUI button
    that changes a count. Open the private preview and tap it. Record the before and after values.
-2. Assemble the requested view in scratch using real app code and synthetic data. Keep the app
-   checkout untouched for a smoke test. List any substitutions. Open the result, exercise a
-   meaningful interaction and capture the visible result. Keep a recording only when requested.
-3. Stop the listener after verification unless the user wants to try it. Check the port and both
-   working trees. Keep the preview private and leave live services, sign-in and credentials out.
+2. Find the screen's entry point and its existing sample data in the app. Try the original
+   sources first. If the build fails, save the first diagnostic. Keep any adaptations in scratch
+   and list the views you reused, changed or left out. Keep accounts, credentials and live data out.
+3. Check the requested state on screen. For a populated detail page, verify the title, artwork
+   and at least one item. Tap a control and check the content actually changes. A counter only
+   checks the runner. A working Retry button only checks the loading overlay.
+4. Check both working trees. Stop test listeners. If the user wants to try the screen, follow
+   the handoff below. Otherwise stop the app listener too and check the port is free.
+
+### Take control of a live preview
+
+Add this to the task after naming the screen and the interaction to test.
+
+> Open the populated screen in the built-in iPhone preview. Verify the interaction, then
+> return to the loaded starting state. Leave the correct tab in front on the Cloud Desktop
+> and keep the private preview running. Give me the private preview link,
+> the first thing to try and the steps to restart this exact preview.
+
+- On your computer, reopen the same task. Open **Desktop** in the side panel if available.
+  Select [Take over](https://learn.chatgpt.com/docs/browser#use-the-cloud-browser-or-computer)
+  to interact. Select **Return control** when Codex should continue.
+- On your phone, sign in with the account that owns the environment. Open the
+  [private link from the task](https://help.openai.com/en/articles/20001545-using-codex-cloud#preview-an-iphone-or-ipad-app).
+  If the link is missing, check the actual listening port under
+  [HTTP Previews](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh).
+  On your phone, `localhost` points to the phone itself.
+
+If the server stopped, resume the same chat and ask Codex to restart the saved source
+on the same port. A new chat has separate files. Ask Codex to stop the listener when done.
+
+### Save a recording
 
 For a recording, add a request like this. Specify the controls and expected change.
 
@@ -65,12 +91,9 @@ For a recording, add a request like this. Specify the controls and expected chan
 > synthetic data. Return a private MP4, verify the visible change in the recording and list
 > any edits to the footage or substitutions in the view. If recording fails, return screenshots.
 
-To [try the preview on a phone](https://help.openai.com/en/articles/20001545-using-codex-cloud),
-ask to leave the listener running and open the private link with the same account.
-Ask the agent to stop it when finished.
-
-The preview renders a SwiftUI subset. Use a Mac for Xcode builds, signed Simulator tests,
-device integrations and final visual checks.
+The preview supports a subset of SwiftUI. For native builds, signed tests and device
+integrations, use a Mac with Xcode and the
+[iOS Simulator workflow](https://learn.chatgpt.com/use-cases/ios-simulator-bug-debugging).
 
 ## Prepare or repair the environment
 
@@ -96,7 +119,10 @@ also left the mount missing in our tests. These observations don't identify the 
   If the target is verified and HEAD is strictly behind, `git merge --ff-only origin/main`
   updates just that checkout. Preserve local edits and diverged branches. Run the startup command
   from the app root. This restored our links. The preview compiler was still missing.
-- **Button works but the app view fails.** Reduce the view and isolate unsupported imports,
-  resources or modifiers in the scratch copy. Report which parts ran.
+- **Button works but the app view fails.** In a December 2026 test the runner rejected a
+  source folder with more than 512 Swift files. Passing just the screen file then failed with
+  `no such module 'SwiftData'`. Check file count and imports separately. Try the app's existing
+  SwiftUI components with local sample data. Label that result as a partial preview and keep
+  the full app's build status separate. Recheck the limits when the runner changes.
 - **Preview builds but won't open.** Check the listener, the selected private port and browser
   permission. Use the task's preview link. Don't publish a public URL.
