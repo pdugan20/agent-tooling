@@ -72,6 +72,21 @@ When you watch pull requests for approvals, report every new review and comment 
   other issues in a snapshot's text and examples unflagged. Snapshots stay as upstream
   ships them, so those fixes belong upstream.
 
+## Linked Linear work
+
+Use `plan-linear-work` and the local Linear rules for the linked issue and
+project. A review or status request stays read-only.
+
+- Before opening the PR, read the issue's acceptance criteria. Use `Part of`
+  with the issue key when more changes, a rollout or verification will follow.
+  Reserve `Fixes` for a merge that delivers the whole issue.
+- After each merge, release and milestone, read the tracker again. Compare
+  the actual result with the issue and project separately. If work remains,
+  name the missing evidence and next check. Keep later milestones queued.
+- Apply only authorized changes and read them back. At handoff, link the
+  records, say what changed and surface any decision still needed. If the
+  tracker is unavailable, report the unverified state and the proposed change.
+
 ## Completion and handoff reports
 
 When finishing implementation, a substantial batch or a project milestone,

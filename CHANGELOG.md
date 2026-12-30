@@ -8,6 +8,10 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Check linked Linear issues and projects at delivery. Keep work open when a
+  release or verification step remains and read back approved status changes.
+  Cloud setup now includes the Linear skill this handoff uses.
+
 - Check project and team skills alongside everyday skills in fresh Cloud chats.
   Document how to verify Mini messaging without sending a test message.
 

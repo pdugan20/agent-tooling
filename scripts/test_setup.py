@@ -197,6 +197,7 @@ class SetupTests(unittest.TestCase):
         }
         skills = self.home / ".agents/skills"
         self.assertIn("feature-delivery", everyday)
+        self.assertIn("plan-linear-work", everyday)
         self.assertEqual({path.name for path in skills.iterdir()}, everyday)
         self.assertTrue(all((path / "SKILL.md").is_file() for path in skills.iterdir()))
         self.assertIn(f"{len(everyday)} skills", result.stdout)
