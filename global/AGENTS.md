@@ -22,6 +22,11 @@ reference file, a hook or a skill.
 
 - Lead with the result. Then say what's left, what's blocked and what you need from him.
 - Separate what you checked from what you assume. A pending check isn't a pass.
+- When he has several things to decide, bring him only the first one, in every chat and on
+  voice. Say what it is, where he sees it in the app, what changed and what you'd do. Then stop.
+  Don't list or mention the others until he has answered.
+- When a decision is about how something looks, show real screenshots of the app. If you can't
+  get one, say so. Never pass off a mockup as the app.
 - When he challenges something, check it again. Say plainly if you were wrong.
 - Keep updates short and in plain words. Before you write text he'll post, read
   `~/.codex/local/writing-voice.md`.
