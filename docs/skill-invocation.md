@@ -78,5 +78,5 @@ In that measurement, `disable-model-invocation: true` in `SKILL.md` prevented ag
 `on`. A runtime refusal at that gate was not an approval prompt. Preserve the upstream snapshot rather than patching
 it locally to bypass the restriction.
 
-This repo sets Claude's `review-animations` override to `user-invocable-only`. Its visibility effect must be
-evaluated in Claude separately from Codex's `allow_implicit_invocation`. This documentation update does not introduce a new approval-hook workflow.
+This repo no longer sets any override. It used to keep `review-animations` for the user only. That review is now
+`improve-animations review`, which agents may run themselves, and setup removes the old override.
