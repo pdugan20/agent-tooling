@@ -152,6 +152,8 @@ version when compatibility requires it.
 
 ### Changed
 
+- Updated Patrick Skills to 3.12.0. The Linear skill verifies release and acceptance evidence before closing an
+  issue or project. The other 16 installed skills have the same content.
 - Load the Firebase, Cloudflare, Expo, Vercel and OpenAI developers plugins only in projects that list them. Elsewhere they crowded the skill list, and Codex cut every description to about 50 characters. To turn one on, run `python3 scripts/project_skills.py write <project> --with <plugin>`.
 - `skills-lock.json` uses the version 2 format, which records an exact commit for each skill. No skill content
   changed (PAT-489).
