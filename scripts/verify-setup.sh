@@ -227,7 +227,9 @@ PY
 fi
 
 broken=()
-for root in "$skills_target" "$codex_home/skills"; do
+link_roots=("$skills_target")
+if [[ $runtime == codex ]]; then link_roots+=("$codex_home/skills"); fi
+for root in "${link_roots[@]}"; do
   [[ -d $root ]] || continue
   for link in "$root"/*; do
     if [[ -L $link && ! -e $link ]]; then broken+=("$link"); fi

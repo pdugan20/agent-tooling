@@ -411,6 +411,13 @@ class SetupTests(unittest.TestCase):
         result = self.run_script("verify-setup.sh", check=False)
         self.assertIn("feature-delivery loads twice", result.stderr)
 
+    def test_claude_check_ignores_broken_codex_links(self):
+        self.run_script("setup-new-machine.sh", "--claude")
+        broken = self.codex_home / "skills/gone"
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        broken.symlink_to(self.base / "missing")
+        self.run_script("verify-setup.sh", "--claude")
+
     def test_conflicting_selected_link_is_preserved(self):
         skills = self.home / ".agents/skills"
         skills.mkdir(parents=True)
