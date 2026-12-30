@@ -155,10 +155,10 @@ class SetupTests(unittest.TestCase):
         ideate.parent.mkdir(parents=True)
         ideate.write_text("fixture")
         # Setup drops its own link to a removed skill. It keeps unrelated broken links, which the
-        # final doctor reports.
+        # final check reports.
         result = self.run_script("setup-new-machine.sh", check=False)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("broken-link", result.stdout)
+        self.assertIn("Skill links point at nothing", result.stderr)
         after = tomllib.loads(config.read_text())
         for key in ("model_provider", "model", "model_providers"):
             self.assertEqual(after[key], original[key])
@@ -410,6 +410,13 @@ class SetupTests(unittest.TestCase):
         link.symlink_to(source)
         result = self.run_script("verify-setup.sh", check=False)
         self.assertIn("feature-delivery loads twice", result.stderr)
+
+    def test_claude_check_ignores_broken_codex_links(self):
+        self.run_script("setup-new-machine.sh", "--claude")
+        broken = self.codex_home / "skills/gone"
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        broken.symlink_to(self.base / "missing")
+        self.run_script("verify-setup.sh", "--claude")
 
     def test_conflicting_selected_link_is_preserved(self):
         skills = self.home / ".agents/skills"

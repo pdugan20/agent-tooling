@@ -3,4 +3,3 @@ node_modules/
 .claude/skills/
 .claudelint-cache/
 .ruff_cache/
-catalog/data.json

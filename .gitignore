@@ -14,9 +14,3 @@ node_modules/
 *.local.json
 credentials/
 secrets/
-catalog/runtime-data.local.json
-catalog/runtime-refresh.local.json
-catalog/.runtime-*.tmp
-catalog/dist/
-
-catalog/skill-freshness.local.json

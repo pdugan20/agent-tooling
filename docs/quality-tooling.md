@@ -8,9 +8,8 @@ signed-in desktop chat can use every selected capability. Run `npm run verify` f
 
 | Tool | Role | Version source |
 | --- | --- | --- |
-| Prettier | Catalog code and configuration formatting | `package.json` and `package-lock.json` |
+| Prettier | Configuration formatting | `package.json` and `package-lock.json` |
 | Markdownlint | Maintained Markdown structure | `package.json` and `.markdownlint.json` |
-| TypeScript | Catalog type checks | `package.json` and catalog tsconfig files |
 | ClaudeLint | Claude configuration file checks | `package.json`, `.claudelintrc.json`, and `lint:claude` |
 | Repository validators and tests | Source, version, link, plugin, configuration, release, and dependency-policy contracts | `scripts/` |
 | Ruff | Python linting and formatting | `.pre-commit-config.yaml` |
@@ -20,8 +19,7 @@ signed-in desktop chat can use every selected capability. Run `npm run verify` f
 | Typos | Low-noise spelling checks | `scripts/install-ci-tools.sh` |
 | Lychee | Scheduled internal and external link checks | `scripts/install-ci-tools.sh` and `.lychee.toml` |
 
-`npm run verify` runs unit tests, catalog drift detection, pre-commit checks, full-history secret scanning, and
-whitespace checks. Catalog compilation has its own `npm run catalog:build` command.
+`npm run verify` runs unit tests, pre-commit checks, full-history secret scanning, and whitespace checks.
 Snapshots are excluded from blanket formatting and Markdown rewrites. They are still subject to provenance policy
 and the snapshot hash check, which confirms they match their locked install. Skill content is validated in its source
 repository. Neither check is proof of Codex runtime behavior.
@@ -52,7 +50,6 @@ above; documentation does not maintain a second version inventory.
 | Taplo | TOML syntax checks cover the current surface; revisit when richer TOML policy is needed |
 | yamllint and check-jsonschema | Add only when they catch gaps left by existing syntax, workflow, and contract checks |
 | Vale or a broad dictionary | Typos handles objective spelling errors; broader editorial enforcement remains optional |
-| ESLint or Biome | Reassess against concrete catalog lint gaps; current checks include types, formatting, and tests |
 | Additional dependency scanners | Reassess if this private tooling repository starts distributing a runtime or container |
 
 Review the gate when adding a language, runtime, distribution channel, or new defect class. Keep each check's

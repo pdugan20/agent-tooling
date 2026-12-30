@@ -26,7 +26,6 @@ if ((missing)); then
 fi
 
 npm test
-npm run catalog:check
 npm run lint:claude
 
 repository_files=()
