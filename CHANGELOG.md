@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Bring Patrick one decision at a time, and show real screenshots of the app when a
+  decision is about how something looks.
+
 - Check linked Linear issues and projects at delivery. Keep work open when a
   release or verification step remains and read back approved status changes.
   Cloud setup now includes the Linear skill this handoff uses.
