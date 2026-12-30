@@ -8,110 +8,110 @@
       "sourceType": "github"
     },
     "align-ui-to-design-system": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "8ef8819a87cc464354237766e2e8fff456b58b338c7b91cfb64e013d02225494",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/align-ui-to-design-system/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "analyze-ui-video": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "b89063810583b10b6cc28a389a66f464f1c84ce9ec9a024e6bf4a3c095c6b500",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/analyze-ui-video/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "animate": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102",
       "skillPath": "skills/animate/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "animation-performance": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "1ff92f577fc2b7781ed622fd4eb5e514c252cf5cb95c3661743cd127ee01290a",
       "skillPath": "skills/animation-performance/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "apple-design": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "163ba8b42c7d9d5ccb08674266d4727c9ec610b9d876c906b1f29ce5e0d933da",
       "skillPath": "skills/apple-design/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "audit-design-system-health": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "e7d96670c7e80a3390f8e06e2bbc9b3a921db6766cd828f18afdcf0314dccc59",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/audit-design-system-health/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "bootstrap-repository": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "25b9dcdd23e91db78a368afc3705d48ccdd5ffb747abba7dc030c160f44cd183",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/bootstrap-repository/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "break-ui": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "f089f3663e197fb4e106249df70e815a96e3236520a2e1c0919d1694816baca8",
       "skillPath": "skills/break-ui/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "choreograph": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "a33a7cf57eacff502f833778eed62244fb5a890bb25124dacde73bcf8716218c",
       "skillPath": "skills/choreograph/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "code-native-ui-ideation": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "32d8debb9e05081fbbd5f81f971f62614fa4beca5b58ef9c37950dff77746c41",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/code-native-ui-ideation/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "compare-ui-pixels": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "c89f6e4c02e292dd02c06b78098bdd012e60dec0fd13df8bc70c5588814572c0",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/compare-ui-pixels/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "feature-delivery": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "e7f1b7680e1e90df68cc1afcf2a1a99586f147f12d7d30d3d501e729b8ad41bb",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/feature-delivery/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "feature-spike": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "44138d8bb56cc38f9c6bb24058f879458b1e2e025392d77c60104c7d04799881",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/feature-spike/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "find-animation-opportunities": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "9ec1c8c622b2c3caf9bda1712440e25dd4f9bc6da1207db4fa80b784aa319186",
       "skillPath": "skills/find-animation-opportunities/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "find-skills": {
       "commit": "d6b37f62ae23c3825b0ed16c73e123eee0a41fdc",
@@ -122,39 +122,39 @@
       "sourceType": "github"
     },
     "generate-mintlify-reference": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "e53e7e9d09d18bbddf906d74b67d08b86d0f12cb5b28bb4060d061e983f68234",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/generate-mintlify-reference/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "gestures": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "f17aa90d244bed37d09a608f9b8f58cd7a8dd6b9ff1a06fe2217f6f242c624f7",
       "skillPath": "skills/gestures/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "hunt-bug-classes": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "758a72fbc411bac984ff7a9a088521d30b8bc13dbb4cdb22c299476098c6498a",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/hunt-bug-classes/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "improve-animations": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "5c33add82a79754bec0d7ee3376525e24e77b34575d5ae29d0c204f730356eab",
       "skillPath": "skills/improve-animations/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "integrate-app-intents": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "2f69bdd8334d957afeb9d488347f9fb609ffe53df87e683cb97e25ac4d563daa",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/integrate-app-intents/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
@@ -167,18 +167,18 @@
       "sourceType": "github"
     },
     "learn-taste": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "edaec540d02abdad48727b7d769574d0ee42e79304826c899a7aba90ef0197c1",
       "skillPath": "skills/learn-taste/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "mobile-native": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e",
       "skillPath": "skills/mobile-native/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "mobilebuildmcp": {
       "commit": "d13ff0c707b0681769cf31da0eb42c4f94ceafff",
@@ -189,16 +189,16 @@
       "sourceType": "github"
     },
     "pick-ui-library": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "3bc44e7faccb949583f4af6c8a15b5a50acc04a5e656f5168a96e5aa43e9f3cd",
       "skillPath": "skills/pick-ui-library/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "plan-linear-work": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
-      "computedHash": "00d5572e3b6c365c8be262f4a8656eb5d9b4748f2d9f46d96285f5785e35ccf4",
-      "ref": "v3.11.0",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
+      "computedHash": "87b47044bfbcfe8954ff905cd255702c238efd50ced799c918539d2cc22c46db",
+      "ref": "v3.12.0",
       "skillPath": "skills/plan-linear-work/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
@@ -211,39 +211,39 @@
       "sourceType": "github"
     },
     "remove-animations": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "22491898575c9eed57fc1add66a072bfb5ed2cc946289c54f41c3d10b6be4204",
       "skillPath": "skills/remove-animations/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "review-animations": {
+      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b",
       "computedHash": "50f1de2394b88bb3433eca1e30da6866a4e310963d872a66af20ca77fd77f07d",
       "skillPath": "skills/review-animations/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "0f2e23b32bb1265e84cff8d3e75785fec953fb1b"
+      "sourceType": "github"
     },
     "review-mintlify-docs": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "7edcbebb1f0c2095fac54868383a16f7f6796bb74fc0b748d4c51da9e8692098",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/review-mintlify-docs/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "run-remote-dev-server": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "9bb2bead63751eba15a9371fd6674a17fbd0617691f3e308f75a5fc5c8f0142c",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/run-remote-dev-server/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "scaffold-mintlify-site": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "922c7e40d09ba54bd358bf20faee9cc18fc7477b33ed2447986a951038c3e84a",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/scaffold-mintlify-site/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
@@ -281,19 +281,19 @@
       "sourceType": "github"
     },
     "tune-mobile-client-performance": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "3c48ffff22680ab9c34c040b2535da31ba61032f1370f271527c05bade78721e",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/tune-mobile-client-performance/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
     },
     "ui-research": {
+      "commit": "ea0f5d899893ac08b4ca2e6d7742366844f86882",
       "computedHash": "3ac4a5593aab64226cc57c2d132e50d02cca1fd9a69061a912884397b9820f60",
       "skillPath": "skills/ui-research/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github",
-      "commit": "ea0f5d899893ac08b4ca2e6d7742366844f86882"
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
       "commit": "063bee94c3f4df8453406c830b0a7df0f2860278",
@@ -304,9 +304,9 @@
       "sourceType": "github"
     },
     "write-mintlify-changelog": {
-      "commit": "1d48a09ce85122a1a1afa82f9e9a14d7621b3cc6",
+      "commit": "9f2b82e65d64834b9ab928bcbdd858e604105e8f",
       "computedHash": "79b5b0d20881860bd40f0514b2399521bd5308d6cdfe80e74a1fde039b97801a",
-      "ref": "v3.11.0",
+      "ref": "v3.12.0",
       "skillPath": "skills/write-mintlify-changelog/SKILL.md",
       "source": "pdugan20/skills",
       "sourceType": "github"
