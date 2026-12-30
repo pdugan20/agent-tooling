@@ -20,6 +20,7 @@ class ConfigureClaudeTests(unittest.TestCase):
             },
             "skillOverrides": {
                 "production-hardening": "user-invocable-only",
+                "review-animations": "user-invocable-only",
                 "strict-tdd": "user-invocable-only",
                 "unrelated-skill": "name-only",
             },
@@ -31,6 +32,7 @@ class ConfigureClaudeTests(unittest.TestCase):
         self.assertNotIn("superpowers@claude-plugins-official", updated["enabledPlugins"])
         self.assertNotIn("superpowers@superpowers-configured", updated["enabledPlugins"])
         self.assertNotIn("strict-tdd", updated["skillOverrides"])
+        self.assertNotIn("review-animations", updated["skillOverrides"])
         self.assertNotIn("production-hardening", updated["skillOverrides"])
         self.assertEqual(updated["skillOverrides"]["unrelated-skill"], "name-only")
 

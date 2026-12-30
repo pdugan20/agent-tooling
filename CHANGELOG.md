@@ -152,6 +152,11 @@ version when compatibility requires it.
 
 ### Changed
 
+- Switched the animation skills to their new versions, because the author merged them on 2026-12-25 and stopped updating
+  the old ones. `animate` is now `emil-design-eng`, which comes back after PAT-486 removed it. `review-animations`,
+  `animation-performance`, `find-animation-opportunities` and `remove-animations` are now ways to use
+  `improve-animations`. Agents may run the review themselves, so setup drops the Claude setting that hid it.
+- Updated `apple-design`, `break-ui`, `choreograph`, `gestures` and `mobile-native`, which named the old skills.
 - Updated Patrick Skills to 3.12.0. The Linear skill verifies release and acceptance evidence before closing an
   issue or project. The other 16 installed skills have the same content.
 - Load the Firebase, Cloudflare, Expo, Vercel and OpenAI developers plugins only in projects that list them. Elsewhere they crowded the skill list, and Codex cut every description to about 50 characters. To turn one on, run `python3 scripts/project_skills.py write <project> --with <plugin>`.

@@ -10,7 +10,6 @@ from pathlib import Path
 OFFICIAL_SUPERPOWERS = "superpowers@claude-plugins-official"
 # Selected by earlier versions of this setup; removed from settings when found.
 RETIRED_PLUGINS = ("superpowers@superpowers-configured",)
-EXPLICIT_PERSONAL_SKILLS = ("review-animations",)
 # ASD-STE100 Simplified Technical English. Applies to every response the main
 # agent writes, in every session, with no invocation. See
 # global/output-styles/simple-english.md and docs/output-styles.md.
@@ -19,6 +18,7 @@ RETIRED_SKILLS = (
     "execute-plan",
     "formal-spec",
     "production-hardening",
+    "review-animations",
     "strict-tdd",
     "write-plan",
 )
@@ -122,8 +122,6 @@ def update_settings(
     data["outputStyle"] = OUTPUT_STYLE
     for plugin in RETIRED_PLUGINS:
         plugins.pop(plugin, None)
-    for skill in EXPLICIT_PERSONAL_SKILLS:
-        overrides[skill] = "user-invocable-only"
     for skill in RETIRED_SKILLS:
         overrides.pop(skill, None)
     ensure_agents_md_hook(data, agents_md_hook)
