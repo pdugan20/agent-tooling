@@ -49,7 +49,10 @@ change covers the commit, the pull request and the merge once required checks pa
 
 ## Finishing work
 
-- Run the repository's own checks and read the results before you call something done.
+- Run the repository's checks and read the results.
+- For work tracked in Linear, check the issue and its project when you start,
+  after each merge or release, and at milestone handoff. Use the Linear row
+  below. Verify the agreed outcome before closing either record.
 - Prove a bug fix with a test that fails without it. You never need permission to add tests.
 - Look at interface changes in a browser or Simulator, and send a screenshot.
 - Find the cause of a failure in the area you're changing. Don't retry until it passes.
@@ -87,7 +90,7 @@ change covers the commit, the pull request and the merge once required checks pa
 | Apple builds, tests or Simulators | `apple-build-evidence` |
 | iPhone Duo or resizable windows | `~/.codex/reference/iphone-duo.md` |
 | A large production feature | `feature-delivery` |
-| Planning or writing work in Linear | `plan-linear-work`, then `~/.codex/local/linear-rules.md` |
+| Planning, updating or closing work in Linear | `plan-linear-work`, then `~/.codex/local/linear-rules.md` when available. Apply the repository’s tracker rules. |
 | Sharing a preview | `~/.codex/reference/previews.md` |
 | Heavy jobs, memory or worktrees on the mini | `~/.codex/reference/shared-machine.md` |
 | Opening, reviewing or landing a pull request | `~/.codex/reference/pull-requests.md` |
