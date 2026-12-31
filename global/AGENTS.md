@@ -81,8 +81,9 @@ change covers the commit, the pull request and the merge once required checks pa
 
 - Do the work yourself by default. Use subagents for separate, bounded tasks, on the
   cheapest model that can do them.
-- Start long jobs in a session you can read again. Tell Patrick before anything that takes
-  more than about 10 minutes.
+- Start long jobs in a session you can read again. Before anything that takes more than about
+  10 minutes, or when you wait on another session, read `~/.codex/reference/long-work.md`.
+  Give Patrick an estimate first, and tell him as soon as it slips.
 - Stop the servers and Simulators you started when you finish.
 
 ## Load these when the task matches
