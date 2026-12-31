@@ -1,6 +1,7 @@
 """Exercise setup with isolated homes and local CLI doubles, without network or installs."""
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -404,6 +405,10 @@ class SetupTests(unittest.TestCase):
         self.run_script("bootstrap.sh")
         self.assertFalse(link.is_symlink())
         self.assertTrue((self.home / ".agents/skills/feature-spike").is_symlink())
+        commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True)
+        recorded = (self.codex_home / "local/device-setup").read_text().splitlines()
+        self.assertEqual(recorded[0], commit.strip())
+        self.assertTrue(os.access(recorded[1], os.X_OK))
         result = self.run_script("verify-setup.sh")
         self.assertIn("feature-delivery loads from a skill group", result.stdout)
         self.assertEqual(applied.read_text(), "apply check ")

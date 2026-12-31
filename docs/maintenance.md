@@ -25,7 +25,7 @@ marketplace in Codex.
 1. Edit the canonical file in this repository.
 2. Run Markdown and repository policy checks; include configuration tests when changing setup contracts.
 3. Commit and push this repository.
-4. On another machine, pull, run `npm run bootstrap`, and start a new Codex task; use `npm run bootstrap:claude` for Claude.
+4. Other Macs pull the change when their next Codex chat starts, and the chat says when `npm run bootstrap` is due. The [device check](../global/hooks/device_update_check.py) has to be approved once per Mac in `/hooks`. For Claude, run `npm run bootstrap:claude`.
 
 ## Update Patrick skills
 

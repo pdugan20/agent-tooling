@@ -147,6 +147,31 @@ tool's schema before its first call instead of guessing argument names. For
 thread coordination, `wait_threads` may fail; poll `read_thread`. Procedure
 and history live in `~/.codex/local/opencodex-runbook.md`.
 
+## Make a change work on every device
+
+Patrick works on several Macs and in Codex Cloud. Before calling a change to rules, skills,
+scripts or setup finished, decide where it has to work and record where you checked it.
+
+| What | Where it lives | How other devices get it |
+| --- | --- | --- |
+| Rules for every project | This public repository | A Mac updates at the start of a chat. A Cloud chat runs `cloud-update.sh` |
+| Private notes every Mac needs | The private workflows repository, linked into `~/.codex/local` | The same way. Commit an edit, because an uncommitted one stops updates |
+| Facts about one Mac, and logs that change often | `~/.codex/local` on that Mac | They don't. Say which Mac they're for |
+| Skills | Their own repository | Marketplace plugins update when Codex starts. A chat is told when local skill groups are old, and the weekly job replaces them |
+| Hooks and settings | `npm run bootstrap` | Run it on each Mac, then Patrick approves a new hook there with `/hooks` |
+| Installed tools in Cloud | The saved environment | Publish it again |
+
+A file under `~/.codex/local/` can be missing on a device. Say so and carry on without it.
+
+Sources, checked December 31, 2026. Read them again before changing this section.
+
+- [Codex, AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md). Global rules
+  load once, when a chat starts.
+- [Codex, hooks](https://learn.chatgpt.com/docs/hooks). A hook can add context at the start of a
+  chat, and each new or changed one has to be approved on that computer.
+- [Codex, cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments#current-limitations).
+  Personal skills on a computer aren't synced to Cloud.
+
 ## Private account and machine notes
 
 Before diagnosing account or connector authentication, model routing, missing or denied local tools, or anything involving the OpenCodex proxy, read `~/.codex/local/account-notes.md` if it exists. It points to the private OpenCodex runbook (`~/.codex/local/opencodex-runbook.md`), which owns proxy setup, routing, the upgrade procedure, and troubleshooting; read the runbook before changing or upgrading the proxy. Keep account/machine-specific troubleshooting in those private local files, not in project documentation or shared trackers. Never store credentials or tokens in notes.

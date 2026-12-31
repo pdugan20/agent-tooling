@@ -53,6 +53,9 @@ MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memor
 # Says when a project's skills or plugins are missing or wrong. See
 # global/hooks/project_skills_check.py.
 PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
+# Keeps a Mac's shared rules, private notes and skills current. See
+# global/hooks/device_update_check.py.
+DEVICE_UPDATE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/device_update_check.py"
 # Plugins that stay off except in a project that lists them. Codex installs the managed ones itself.
 PROJECT_ONLY_PLUGINS = tuple(
     Path(__file__).resolve().parents[1] / "config" / name
@@ -403,49 +406,28 @@ def _upsert_pr_link_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "Stop", hook_path, _render_pr_link_hook(hook_path))
 
 
-def _render_mcp_startup_hook(hook_path: Path) -> str:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    return (
-        "[[hooks.SessionStart]]\n"
-        'matcher = "startup|resume"\n\n'
-        "[[hooks.SessionStart.hooks]]\n"
-        'type = "command"\n'
-        f"command = {json.dumps(command)}\n"
-        "timeout = 10\n"
-        'statusMessage = "Checking MCP server startup"\n'
-    )
-
-
-def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
-    return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
-
-
-def _upsert_project_skills_hook(text: str, hook_path: Path) -> str:
+def _upsert_startup_hook(
+    text: str, hook_path: Path, status: str, matcher: str = "startup", timeout: int = 10
+) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
     rendered = (
         "[[hooks.SessionStart]]\n"
-        'matcher = "startup"\n\n'
+        f"matcher = {json.dumps(matcher)}\n\n"
         "[[hooks.SessionStart.hooks]]\n"
         'type = "command"\n'
         f"command = {json.dumps(command)}\n"
-        "timeout = 10\n"
-        'statusMessage = "Checking project skills"\n'
+        f"timeout = {timeout}\n"
+        f"statusMessage = {json.dumps(status)}\n"
     )
     return _upsert_hook(text, "SessionStart", hook_path, rendered)
 
 
-def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    session_start = (
-        "[[hooks.SessionStart]]\n"
-        'matcher = "startup|resume"\n\n'
-        "[[hooks.SessionStart.hooks]]\n"
-        'type = "command"\n'
-        f"command = {json.dumps(command)}\n"
-        "timeout = 5\n"
-        'statusMessage = "Checking memory pressure"\n'
+def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
+    text = _upsert_startup_hook(
+        text, hook_path, "Checking memory pressure", "startup|resume", timeout=5
     )
-    post_tool_use = (
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    rendered = (
         "[[hooks.PostToolUse]]\n"
         f"matcher = {json.dumps(PUSH_SCOPE_HOOK_MATCHER)}\n\n"
         "[[hooks.PostToolUse.hooks]]\n"
@@ -453,13 +435,7 @@ def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
         f"command = {json.dumps(command)}\n"
         "timeout = 5\n"
     )
-    return session_start, post_tool_use
-
-
-def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
-    session_start, post_tool_use = _render_memory_pressure_hooks(hook_path)
-    text = _upsert_hook(text, "SessionStart", hook_path, session_start)
-    return _upsert_hook(text, "PostToolUse", hook_path, post_tool_use)
+    return _upsert_hook(text, "PostToolUse", hook_path, rendered)
 
 
 def update_config(
@@ -475,6 +451,7 @@ def update_config(
     open_plugins: list[str] | None = None,
     project_skills_hook: Path | None = None,
     project_only_plugins: list[str] | None = None,
+    device_update_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -496,11 +473,17 @@ def update_config(
         for event in ("PostToolUse", "Stop"):
             updated = _remove_hook(updated, event, hook)
     if mcp_startup_hook is not None:
-        updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
+        updated = _upsert_startup_hook(
+            updated, mcp_startup_hook, "Checking MCP server startup", "startup|resume"
+        )
     if memory_pressure_hook is not None:
         updated = _upsert_memory_pressure_hook(updated, memory_pressure_hook)
     if project_skills_hook is not None:
-        updated = _upsert_project_skills_hook(updated, project_skills_hook)
+        updated = _upsert_startup_hook(updated, project_skills_hook, "Checking project skills")
+    if device_update_hook is not None:
+        updated = _upsert_startup_hook(
+            updated, device_update_hook, "Checking for new rules and skills", timeout=25
+        )
     return updated
 
 
@@ -537,6 +520,7 @@ def main() -> None:
         [name for path in PROJECT_ONLY_PLUGINS for name in path.read_text().split()]
         if args.plugins
         else [],
+        DEVICE_UPDATE_HOOK,
     )
     if updated == original:
         return
