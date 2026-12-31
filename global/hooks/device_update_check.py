@@ -23,6 +23,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -104,7 +105,7 @@ def checkouts() -> list[Path]:
     """Return this checkout and the listed ones, once each. Relative paths are ignored."""
     listed = LOCAL / "device-checkouts.txt"
     lines = listed.read_text().splitlines() if listed.is_file() else []
-    paths = [Path(line.strip()).expanduser() for line in lines]
+    paths = [Path(line).expanduser() for line in lines]
     return list(dict.fromkeys([ROOT, *(path.resolve() for path in paths if path.is_absolute())]))
 
 
@@ -141,7 +142,7 @@ def update_checkouts(state: dict, now: float) -> list[str]:
 
 
 def recorded_setup() -> tuple[str, str]:
-    """Return the commit and the Python that bootstrap last used here."""
+    """Return the commit and the Python that bootstrap last used here, or "" for each."""
     recorded = LOCAL / "device-setup"
     lines = recorded.read_text().splitlines() if recorded.is_file() else []
     commit, python = [*lines, "", ""][:2]
@@ -151,7 +152,9 @@ def recorded_setup() -> tuple[str, str]:
 def setup_message() -> list[str]:
     """Report setup files that changed since bootstrap last ran on this Mac."""
     commit, _ = recorded_setup()
-    if not commit or not git(ROOT, "diff", "--name-only", commit, "HEAD", "--", *SETUP):
+    if not (LOCAL / "device-setup").is_file():
+        return []
+    if commit and not git(ROOT, "diff", "--name-only", commit, "HEAD", "--", *SETUP):
         return []
     return [
         f"This Mac's setup is older than {ROOT}. Run `npm run bootstrap` there when no other chat "
@@ -182,8 +185,8 @@ def skills_message() -> list[str]:
         )
     if len(old) < len(lines) or not lines:
         messages.append(
-            f"The skill setup on this Mac needs attention. Run `{python} {script} check` and "
-            "tell Patrick what it says."
+            "The skill setup on this Mac needs attention. Run "
+            f"`{shlex.join([python, script, 'check'])}` and tell Patrick what it says."
         )
     return messages
 
@@ -201,11 +204,10 @@ def load(saved: Path) -> dict:
     try:
         state = json.loads(saved.read_text())
         numbers = [state.get(key, 0) for key in ("checked", "rules", "offline")]
-        if all(isinstance(number, (int, float)) for number in numbers) and isinstance(
-            state.get("messages", []), list
-        ):
+        valid = all(isinstance(number, (int, float)) for number in numbers)
+        if valid and all(isinstance(line, str) for line in state["messages"]):
             return state
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
         pass
     return {}
 
@@ -239,9 +241,13 @@ def report() -> list[str]:
                 *attempt("skills", skills_message),
             ]
             state["checked"] = now
-            part = saved.with_name(saved.name + ".part")
-            part.write_text(json.dumps(state))
-            os.replace(part, saved)
+            try:
+                part = saved.with_name(saved.name + ".part")
+                part.write_text(json.dumps(state))
+                os.replace(part, saved)
+            except OSError as error:
+                failed = f"The device check couldn't save its result ({error}). Tell Patrick."
+                state["messages"].append(failed)
         recent = now - state.get("rules", 0) < REREAD_FOR
         return [*([reread] if recent else []), *state["messages"]]
 

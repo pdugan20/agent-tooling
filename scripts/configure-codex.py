@@ -422,18 +422,12 @@ def _upsert_startup_hook(
     return _upsert_hook(text, "SessionStart", hook_path, rendered)
 
 
-def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    session_start = (
-        "[[hooks.SessionStart]]\n"
-        'matcher = "startup|resume"\n\n'
-        "[[hooks.SessionStart.hooks]]\n"
-        'type = "command"\n'
-        f"command = {json.dumps(command)}\n"
-        "timeout = 5\n"
-        'statusMessage = "Checking memory pressure"\n'
+def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
+    text = _upsert_startup_hook(
+        text, hook_path, "Checking memory pressure", "startup|resume", timeout=5
     )
-    post_tool_use = (
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    rendered = (
         "[[hooks.PostToolUse]]\n"
         f"matcher = {json.dumps(PUSH_SCOPE_HOOK_MATCHER)}\n\n"
         "[[hooks.PostToolUse.hooks]]\n"
@@ -441,13 +435,7 @@ def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
         f"command = {json.dumps(command)}\n"
         "timeout = 5\n"
     )
-    return session_start, post_tool_use
-
-
-def _upsert_memory_pressure_hook(text: str, hook_path: Path) -> str:
-    session_start, post_tool_use = _render_memory_pressure_hooks(hook_path)
-    text = _upsert_hook(text, "SessionStart", hook_path, session_start)
-    return _upsert_hook(text, "PostToolUse", hook_path, post_tool_use)
+    return _upsert_hook(text, "PostToolUse", hook_path, rendered)
 
 
 def update_config(

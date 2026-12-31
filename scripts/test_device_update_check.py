@@ -31,7 +31,10 @@ class DeviceUpdateTests(unittest.TestCase):
             "GIT_COMMITTER_NAME": "Test",
             "GIT_COMMITTER_EMAIL": "test@example.com",
         }
-        hook = HOOK.read_text().replace("WAIT_FOR_OTHER_CHAT = 10", "WAIT_FOR_OTHER_CHAT = 0.2")
+        wait = "WAIT_FOR_OTHER_CHAT = 10"
+        hook = HOOK.read_text()
+        self.assertIn(wait, hook)
+        hook = hook.replace(wait, "WAIT_FOR_OTHER_CHAT = 0.2")
         self.tooling_source, self.tooling = self.repository(
             "tooling", {"global/hooks/check.py": hook, "global/AGENTS.md": "old"}
         )
@@ -180,11 +183,12 @@ class DeviceUpdateTests(unittest.TestCase):
         self.assertEqual(self.check(), "")
 
     def test_recovers_from_a_damaged_state_file(self):
-        for text in ("{", "[]", '{"checked": "soon"}'):
+        recent = json.dumps({"checked": time.time() + 60})
+        for text in ("{", "[]", '{"checked": "soon"}', recent):
             with self.subTest(text):
                 (self.local / "device-update.json").write_text(text)
                 self.assertEqual(self.check(again=False), "")
-                self.assertGreater(self.state()["checked"], 0)
+                self.assertEqual(self.state()["messages"], [])
 
     def test_one_failed_check_does_not_hide_the_others(self):
         self.commit(self.tooling_source, {"global/AGENTS.md": "new"})
@@ -205,6 +209,17 @@ class DeviceUpdateTests(unittest.TestCase):
         self.assertEqual(self.check(), "")
         self.commit(self.tooling_source, {"scripts/link_xcode_skills.py": ""})
         self.assertIn("npm run bootstrap", self.check())
+
+    def test_a_damaged_setup_record_asks_for_setup_again(self):
+        (self.local / "device-setup").write_text("")
+        self.assertIn("npm run bootstrap", self.check())
+
+    def test_reports_what_it_found_when_the_result_cannot_be_saved(self):
+        (self.local / "device-checkouts.txt").write_text(str(self.base / "gone"))
+        (self.local / "device-update.json.part").mkdir()
+        message = self.check()
+        self.assertIn("gone isn't on this Mac", message)
+        self.assertIn("couldn't save its result", message)
 
     def skill_groups(self, output, code=1):
         """Stand in for the private script that installs skill groups."""

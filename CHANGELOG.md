@@ -101,9 +101,9 @@ version when compatibility requires it.
 
 ### Added
 
-- Keep each Mac's shared rules, private notes and skills current at the start of a chat. A checkout
-  with work in it is left alone and reported. Run `npm run bootstrap`, then approve the new check in
-  `/hooks`.
+- Keep each Mac's shared rules and private notes current at the start of a chat, and name installed
+  skills that are old. A checkout with work in it is left alone and reported. Run
+  `npm run bootstrap`, then approve the new check in `/hooks`.
 
 - `scripts/cloud-update.sh` brings the checkouts in a new Cloud chat up to their latest default branch. Published
   environments open with older code (PAT-555).
