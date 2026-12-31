@@ -8,6 +8,11 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Add a guide for work that spans several tickets, chats or stacked pull requests. It covers
+  who coordinates, writes and lands, and what belongs in one chat.
+
+- Cite the source and the date checked when outside guidance shapes a rule.
+
 - Bring Patrick one decision at a time, and show real screenshots of the app when a
   decision is about how something looks.
 
