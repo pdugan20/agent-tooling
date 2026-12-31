@@ -108,10 +108,15 @@ project. A review or status request stays read-only.
 
 - Before opening the PR, read the issue's acceptance criteria. Use `Part of`
   with the issue key when more changes, a rollout or verification will follow.
-  Reserve `Fixes` for a merge that delivers the whole issue.
+  Reserve `Fixes` for a merge that delivers the whole issue. A key in the branch
+  name or title already links the issue, and Linear closes it on merge unless the
+  description says `Part of`. Keep closing words such as "fixes" away from the
+  key everywhere else, including commit messages.
 - After each merge, release and milestone, read the tracker again. Compare
   the actual result with the issue and project separately. If work remains,
   name the missing evidence and next check. Keep later milestones queued.
+  When Linear closed an issue that still has work left, reopen it and comment
+  with what's left. Patrick has approved that in advance.
 - Apply only authorized changes and read them back. At handoff, link the
   records, say what changed and surface any decision still needed. If the
   tracker is unavailable, report the unverified state and the proposed change.
@@ -161,8 +166,8 @@ personal PreToolUse hook validates supported branch-creation and rename calls.
 
 ## Sources
 
-Checked December 31, 2026, for the sections on asking Patrick to approve and on removing
-something. Read them again before changing those sections.
+Checked December 31, 2026, for the sections on asking Patrick to approve, removing something
+and linked Linear work. Read them again before changing those sections.
 
 - [OpenAI, GitHub code reviews](https://learn.chatgpt.com/use-cases/github-code-reviews). Use
   automated review to catch problems before a person reviews.
@@ -170,5 +175,8 @@ something. Read them again before changing those sections.
   for evidence, and have someone who didn't write the code review it.
 - [Google, what to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html).
   Think through edge cases and think like a user.
+
+- [Linear, GitHub integration](https://linear.app/docs/github). Closing words, words that don't
+  close, and how branch names and titles link an issue.
 
 The table and the steps for removing something are Patrick's decisions.

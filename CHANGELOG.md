@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Explain what closes a linked Linear ticket on merge, reopen one that closed early, and keep
+  In Review for work that is ready for Patrick.
+
 - Finish automated reviews before asking Patrick to approve a pull request, and test every
   option a change removes before saying nobody is affected.
 
