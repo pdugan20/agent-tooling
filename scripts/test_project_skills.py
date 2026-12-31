@@ -244,7 +244,7 @@ class ProjectSkillsTests(unittest.TestCase):
         self.assertEqual(self.report(), "")
         self.assertIsNone(project_skills.report(self.base))
 
-    def test_a_personal_skill_changed_after_it_was_installed(self):
+    def test_personal_skill_updates_stay_out_of_startup(self):
         source = self.base / "animate"
         source.mkdir()
         (source / "SKILL.md").write_text("Old")
@@ -254,7 +254,13 @@ class ProjectSkillsTests(unittest.TestCase):
         (groups / "installed.json").write_text(json.dumps({"script": "/groups.py"}))
         self.assertIsNone(project_skills.report(self.base))
         os.utime(source / "SKILL.md", (4e9, 4e9))
-        self.assertIn("/groups.py apply", project_skills.report(self.base) or "")
+        self.assertIsNone(project_skills.report(self.base))
+        self.ready("firebase")
+        self.assertEqual(self.report(), "")
+        self.lock_skill().unlink()
+        report = self.report()
+        self.assertIn("Listed skills are missing: hig", report)
+        self.assertNotIn("groups.py", report)
 
     def commit(self) -> str:
         self.git("add", "-A")
