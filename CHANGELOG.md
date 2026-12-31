@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Finish automated reviews before asking Patrick to approve a pull request, and test every
+  option a change removes before saying nobody is affected.
+
 - Add a guide for long work and other sessions. It covers estimates, updates, how often to
   check a session and where to keep its current instructions.
 
