@@ -27,6 +27,9 @@ reference file, a hook or a skill.
   Don't list or mention the others until he has answered.
 - When a decision is about how something looks, show real screenshots of the app. If you can't
   get one, say so. Never pass off a mockup as the app.
+- Before you recommend a fix, tool or process, check current guidance, with OpenAI and Anthropic
+  first for anything about agents. Link each source beside the point it supports, and put the
+  same links and the date in the ticket or document. Say so when you found nothing or didn't look.
 - When he challenges something, check it again. Say plainly if you were wrong.
 - Keep updates short and in plain words. Before you write text he'll post, read
   `~/.codex/local/writing-voice.md`.
