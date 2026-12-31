@@ -310,30 +310,6 @@ def machine_problems(project: Project) -> list[str]:
     return problems
 
 
-def stale_groups() -> str | None:
-    """Skills that changed after Codex copied them into the installed groups."""
-    folder = CODEX_HOME / "local" / GROUPS
-    try:
-        installed = (folder / "installed.json").stat().st_mtime
-        script = json.loads(read(folder / "installed.json"))["script"]
-    except (OSError, ValueError, KeyError):
-        return None
-    changed = []
-    skipped = ("node_modules", "__pycache__", "evals")
-    for link in sorted((folder / "sources").iterdir()):
-        for directory, folders, names in os.walk(link.resolve()):
-            folders[:] = [name for name in folders if name not in skipped]
-            if any((Path(directory) / name).stat().st_mtime > installed for name in names):
-                changed.append(link.name)
-                break
-    if not changed:
-        return None
-    return (
-        f"Personal skills changed since they were installed: {', '.join(changed)}. "
-        f"Offer to run `python3 {script} apply`."
-    )
-
-
 def labels(project: Project, names: list[str]) -> str:
     known = project.stacks["names"]
     return ", ".join(dict.fromkeys(known.get(name, name.rpartition("@")[0]) for name in names))
@@ -379,9 +355,6 @@ def report(folder: Path, codex: bool = True) -> str | None:
         problems += advice(project, project.detect())
         if codex and project.is_set_up:
             problems += machine_problems(project)
-    if codex:
-        stale = stale_groups()
-        problems += [stale] if stale else []
     if not problems:
         return None
     return (

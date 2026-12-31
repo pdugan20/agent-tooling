@@ -35,6 +35,8 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Startup checks now cover only the current project. Changes to personal skills go
+  through the weekly update job so they no longer interrupt unrelated chats.
 - The project skills check reads the new skills-lock.json format, which records an exact commit for each skill. Before,
   it would have called every skill in a converted project edited (PAT-489).
 - The MCP startup hook gives Apple projects a complete MobileBuildMCP block. The short one it suggested before stopped
