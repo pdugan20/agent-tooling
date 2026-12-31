@@ -57,6 +57,35 @@ Answer every review comment on the pull request itself, by a fix or a reply, the
 
 When you watch pull requests for approvals, report every new review and comment too, and read each one before reporting the pull request as approved.
 
+## Before asking Patrick to approve
+
+Finish the reviews first. Mark the pull request ready, wait for the automated reviews on its
+latest version and answer every comment. Then ask him, with the screenshot or result that
+shows it works and a list of what's still unchecked. This applies where he reviews the change.
+Repositories he owns still merge without his review.
+
+| Case | What to do |
+| --- | --- |
+| He wants an early look at a design | Send screenshots right away. Call it an early look, not a request to approve |
+| He wants to see it before the team does | Keep it a draft, and say the automated reviews haven't run |
+| A fix changes how something works after he approved | Ask again, and say what changed |
+| A fix keeps the behavior the same | His approval stands. Tell him afterward |
+| An automated review never arrives | Ask for it once where the repository allows it, then tell him it's missing |
+| A teammate approves first | It still waits for him |
+
+The limits on repeated reviews above still apply.
+
+## When a change removes something
+
+List every way in, every option it offered and everyone who used it. Test each one in the
+running app. Say which ones you didn't test. Don't say nobody is affected until all of them
+are tested. Reading where a button appears isn't enough, because the screen behind it can
+offer choices that exist nowhere else.
+
+This rule exists because an agent said removing a menu item affected nobody. The old screen
+behind it had two options the new one didn't, and an automated review caught it after Patrick
+had approved the change.
+
 ## Code Review Rules
 
 - Flag changes that make strict planning, TDD, worktrees, parallel-agent orchestration,
@@ -129,3 +158,17 @@ Checking out and continuing existing branches is allowed. Preserve published
 branches with open PRs until they finish; do not rename someone else's branches.
 This is Patrick's personal preference, not shared repository policy. A matching
 personal PreToolUse hook validates supported branch-creation and rename calls.
+
+## Sources
+
+Checked December 31, 2026, for the sections on asking Patrick to approve and on removing
+something. Read them again before changing those sections.
+
+- [OpenAI, GitHub code reviews](https://learn.chatgpt.com/use-cases/github-code-reviews). Use
+  automated review to catch problems before a person reviews.
+- [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices). Ask
+  for evidence, and have someone who didn't write the code review it.
+- [Google, what to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html).
+  Think through edge cases and think like a user.
+
+The table and the steps for removing something are Patrick's decisions.
