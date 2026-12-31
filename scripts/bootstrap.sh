@@ -143,9 +143,13 @@ else
     python3 "$script" apply
     echo "$grouped skills load from skill groups."
   fi
-  # global/hooks/device_update_check.py compares this with the checkout to say when setup is due.
+  # global/hooks/device_update_check.py compares the commit with the checkout to say when setup is
+  # due. It runs private scripts with this Python, because a hook can start under an older one.
   mkdir -p "$codex_home/local"
-  git -C "$ROOT" rev-parse HEAD >"$codex_home/local/device-setup"
+  {
+    git -C "$ROOT" rev-parse HEAD
+    python3 -c 'import sys; print(sys.executable)'
+  } >"$codex_home/local/device-setup"
 fi
 
 echo "$runtime links and routing settings are configured."

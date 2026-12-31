@@ -406,47 +406,18 @@ def _upsert_pr_link_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "Stop", hook_path, _render_pr_link_hook(hook_path))
 
 
-def _render_mcp_startup_hook(hook_path: Path) -> str:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    return (
-        "[[hooks.SessionStart]]\n"
-        'matcher = "startup|resume"\n\n'
-        "[[hooks.SessionStart.hooks]]\n"
-        'type = "command"\n'
-        f"command = {json.dumps(command)}\n"
-        "timeout = 10\n"
-        'statusMessage = "Checking MCP server startup"\n'
-    )
-
-
-def _upsert_mcp_startup_hook(text: str, hook_path: Path) -> str:
-    return _upsert_hook(text, "SessionStart", hook_path, _render_mcp_startup_hook(hook_path))
-
-
-def _upsert_project_skills_hook(text: str, hook_path: Path) -> str:
+def _upsert_startup_hook(
+    text: str, hook_path: Path, status: str, matcher: str = "startup", timeout: int = 10
+) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
     rendered = (
         "[[hooks.SessionStart]]\n"
-        'matcher = "startup"\n\n'
+        f"matcher = {json.dumps(matcher)}\n\n"
         "[[hooks.SessionStart.hooks]]\n"
         'type = "command"\n'
         f"command = {json.dumps(command)}\n"
-        "timeout = 10\n"
-        'statusMessage = "Checking project skills"\n'
-    )
-    return _upsert_hook(text, "SessionStart", hook_path, rendered)
-
-
-def _upsert_device_update_hook(text: str, hook_path: Path) -> str:
-    command = f"python3 {shlex.quote(str(hook_path))}"
-    rendered = (
-        "[[hooks.SessionStart]]\n"
-        'matcher = "startup"\n\n'
-        "[[hooks.SessionStart.hooks]]\n"
-        'type = "command"\n'
-        f"command = {json.dumps(command)}\n"
-        "timeout = 25\n"
-        'statusMessage = "Checking for new rules and skills"\n'
+        f"timeout = {timeout}\n"
+        f"statusMessage = {json.dumps(status)}\n"
     )
     return _upsert_hook(text, "SessionStart", hook_path, rendered)
 
@@ -514,13 +485,17 @@ def update_config(
         for event in ("PostToolUse", "Stop"):
             updated = _remove_hook(updated, event, hook)
     if mcp_startup_hook is not None:
-        updated = _upsert_mcp_startup_hook(updated, mcp_startup_hook)
+        updated = _upsert_startup_hook(
+            updated, mcp_startup_hook, "Checking MCP server startup", "startup|resume"
+        )
     if memory_pressure_hook is not None:
         updated = _upsert_memory_pressure_hook(updated, memory_pressure_hook)
     if project_skills_hook is not None:
-        updated = _upsert_project_skills_hook(updated, project_skills_hook)
+        updated = _upsert_startup_hook(updated, project_skills_hook, "Checking project skills")
     if device_update_hook is not None:
-        updated = _upsert_device_update_hook(updated, device_update_hook)
+        updated = _upsert_startup_hook(
+            updated, device_update_hook, "Checking for new rules and skills", timeout=25
+        )
     return updated
 
 
