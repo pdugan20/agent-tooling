@@ -198,10 +198,10 @@ class DeviceUpdateTests(unittest.TestCase):
         self.assertIn(f"Read {self.codex}/AGENTS.md again", message)
         self.assertIn("The check of skills on this Mac failed", message)
 
-    def test_a_chat_that_cannot_wait_is_told_to_read_the_rules_again(self):
+    def test_a_chat_that_cannot_wait_is_told_to_read_the_rules_once_they_are_updated(self):
         with (self.local / "device-update.lock").open("w") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
-            self.assertIn("may have just been updated", self.check())
+            self.assertIn("Wait 30 seconds, then read", self.check())
 
     def test_says_when_setup_has_to_run_again(self):
         head = self.git(self.tooling, "rev-parse", "HEAD")

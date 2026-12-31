@@ -231,7 +231,10 @@ def report() -> list[str]:
     reread = f"The working agreement was just updated. Read {CODEX_HOME}/AGENTS.md again first."
     with (LOCAL / "device-update.lock").open("w") as handle:
         if not lock(handle):
-            return [reread.replace("was just", "may have just been")]
+            return [
+                "Another chat is still updating the working agreement. Wait 30 seconds, then read "
+                f"{CODEX_HOME}/AGENTS.md again before you continue."
+            ]
         now = time.time()
         state = load(saved)
         if not 0 <= now - state.get("checked", 0) < CHECK_EVERY:
