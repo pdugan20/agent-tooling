@@ -42,6 +42,10 @@ Move a ticket to In Review only when it's ready for him, with a comment saying w
 at. Everything in In Review is waiting on him. Use the closest state where a team has no In
 Review.
 
+Linear can move a ticket to In Review by itself as soon as its pull request is marked ready.
+The automated reviews are only starting then, so move the ticket back to In Progress. Return
+it to In Review once every review comment is answered.
+
 ## Sources
 
 Checked December 31, 2026. Read them again before changing these rules.
@@ -51,6 +55,8 @@ Checked December 31, 2026. Read them again before changing these rules.
 - [OpenAI, Symphony](https://openai.com/index/open-source-codex-orchestration-symphony/).
   Tickets, sessions and pull requests don't have to match one to one. Blocked work waits. Most
   people there could manage three to five sessions.
+- [Linear, GitHub integration](https://linear.app/docs/github). Pull request activity can
+  change a linked ticket's status.
 - [Anthropic, agent teams](https://code.claude.com/docs/en/agent-teams). A single session
   works better for work done in order, edits to the same files or many dependencies.
 - [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices).
