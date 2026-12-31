@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say where each kind of rule, note, skill and setting lives, how other devices get it, and that a
+  change records where it was checked.
+
 - Explain what closes a linked Linear ticket on merge, reopen one that closed early, and keep
   In Review for work that is ready for Patrick.
 
@@ -97,6 +100,10 @@ version when compatibility requires it.
   CircleCI CLI 1.14, preserving resource-usage access.
 
 ### Added
+
+- Keep each Mac's shared rules, private notes and skills current at the start of a chat. A checkout
+  with work in it is left alone and reported. Run `npm run bootstrap`, then approve the new check in
+  `/hooks`.
 
 - `scripts/cloud-update.sh` brings the checkouts in a new Cloud chat up to their latest default branch. Published
   environments open with older code (PAT-555).

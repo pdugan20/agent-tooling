@@ -404,6 +404,8 @@ class SetupTests(unittest.TestCase):
         self.run_script("bootstrap.sh")
         self.assertFalse(link.is_symlink())
         self.assertTrue((self.home / ".agents/skills/feature-spike").is_symlink())
+        commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"])
+        self.assertEqual((self.codex_home / "local/device-setup").read_bytes(), commit)
         result = self.run_script("verify-setup.sh")
         self.assertIn("feature-delivery loads from a skill group", result.stdout)
         self.assertEqual(applied.read_text(), "apply check ")

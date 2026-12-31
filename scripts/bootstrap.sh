@@ -143,6 +143,9 @@ else
     python3 "$script" apply
     echo "$grouped skills load from skill groups."
   fi
+  # global/hooks/device_update_check.py compares this with the checkout to say when setup is due.
+  mkdir -p "$codex_home/local"
+  git -C "$ROOT" rev-parse HEAD >"$codex_home/local/device-setup"
 fi
 
 echo "$runtime links and routing settings are configured."

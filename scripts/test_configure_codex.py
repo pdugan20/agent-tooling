@@ -190,6 +190,18 @@ class ConfigureCodexTests(unittest.TestCase):
         self.assertEqual(hooks[0]["matcher"], "startup|resume")
         self.assertEqual(hooks[0]["hooks"][0]["command"], f"python3 {new}")
 
+    def test_device_update_hook_is_added_once_and_has_time_to_fetch(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            hook = configure_codex.DEVICE_UPDATE_HOOK
+            first = configure_codex.update_config("", Path(directory), device_update_hook=hook)
+            again = configure_codex.update_config(first, Path(directory), device_update_hook=hook)
+
+        hooks = tomllib.loads(again)["hooks"]["SessionStart"]
+        self.assertEqual(again, first)
+        self.assertTrue(hook.is_file())
+        self.assertEqual([group["matcher"] for group in hooks], ["startup"])
+        self.assertEqual(hooks[0]["hooks"][0]["timeout"], 25)
+
     def test_memory_pressure_hook_sits_beside_the_mcp_startup_hook(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

@@ -53,6 +53,9 @@ MEMORY_PRESSURE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/memor
 # Says when a project's skills or plugins are missing or wrong. See
 # global/hooks/project_skills_check.py.
 PROJECT_SKILLS_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/project_skills_check.py"
+# Keeps a Mac's shared rules, private notes and skills current. See
+# global/hooks/device_update_check.py.
+DEVICE_UPDATE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/device_update_check.py"
 # Plugins that stay off except in a project that lists them. Codex installs the managed ones itself.
 PROJECT_ONLY_PLUGINS = tuple(
     Path(__file__).resolve().parents[1] / "config" / name
@@ -434,6 +437,20 @@ def _upsert_project_skills_hook(text: str, hook_path: Path) -> str:
     return _upsert_hook(text, "SessionStart", hook_path, rendered)
 
 
+def _upsert_device_update_hook(text: str, hook_path: Path) -> str:
+    command = f"python3 {shlex.quote(str(hook_path))}"
+    rendered = (
+        "[[hooks.SessionStart]]\n"
+        'matcher = "startup"\n\n'
+        "[[hooks.SessionStart.hooks]]\n"
+        'type = "command"\n'
+        f"command = {json.dumps(command)}\n"
+        "timeout = 25\n"
+        'statusMessage = "Checking for new rules and skills"\n'
+    )
+    return _upsert_hook(text, "SessionStart", hook_path, rendered)
+
+
 def _render_memory_pressure_hooks(hook_path: Path) -> tuple[str, str]:
     command = f"python3 {shlex.quote(str(hook_path))}"
     session_start = (
@@ -475,6 +492,7 @@ def update_config(
     open_plugins: list[str] | None = None,
     project_skills_hook: Path | None = None,
     project_only_plugins: list[str] | None = None,
+    device_update_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -501,6 +519,8 @@ def update_config(
         updated = _upsert_memory_pressure_hook(updated, memory_pressure_hook)
     if project_skills_hook is not None:
         updated = _upsert_project_skills_hook(updated, project_skills_hook)
+    if device_update_hook is not None:
+        updated = _upsert_device_update_hook(updated, device_update_hook)
     return updated
 
 
@@ -537,6 +557,7 @@ def main() -> None:
         [name for path in PROJECT_ONLY_PLUGINS for name in path.read_text().split()]
         if args.plugins
         else [],
+        DEVICE_UPDATE_HOOK,
     )
     if updated == original:
         return
