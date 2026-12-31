@@ -75,6 +75,16 @@ Repositories he owns still merge without his review.
 
 The limits on repeated reviews above still apply.
 
+## Before pushing fixes to an open pull request
+
+Several review bots can comment on one pull request, and they finish minutes apart. Wait until
+every one that started on the current version has finished, giving each 15 minutes from when it
+started. Then fix the real bugs in one push and answer the rest with a reply. Read the open
+comments again right before each push and merge.
+
+This rule exists because an agent pushed after each bot's comments, three pull requests in a
+row. Each push drew more comments and started more reviews.
+
 ## When a change removes something
 
 List every way in, every option it offered and everyone who used it. Test each one in the
@@ -166,13 +176,16 @@ personal PreToolUse hook validates supported branch-creation and rename calls.
 
 ## Sources
 
-Checked December 31, 2026, for the sections on asking Patrick to approve, removing something
-and linked Linear work. Read them again before changing those sections.
+Checked December 31, 2026, for the sections on asking Patrick to approve, pushing fixes,
+removing something and linked Linear work. Read them again before changing those sections.
 
 - [OpenAI, GitHub code reviews](https://learn.chatgpt.com/use-cases/github-code-reviews). Use
   automated review to catch problems before a person reviews.
 - [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices). Ask
-  for evidence, and have someone who didn't write the code review it.
+  for evidence, and have someone who didn't write the code review it. A reviewer asked to find
+  problems always finds something, so act on what affects correctness.
+- [CodeRabbit, use your budget efficiently](https://docs.coderabbit.ai/management/guides/use-coderabbit-budget-efficiently).
+  Pushing each fix separately starts a review each time. Ask for one after the last fix.
 - [Google, what to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html).
   Think through edge cases and think like a user.
 
