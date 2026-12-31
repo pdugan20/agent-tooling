@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Add a guide for long work and other sessions. It covers estimates, updates, how often to
+  check a session and where to keep its current instructions.
+
 - Add a guide for work that spans several tickets, chats or stacked pull requests. It covers
   who coordinates, writes and lands, and what belongs in one chat.
 
