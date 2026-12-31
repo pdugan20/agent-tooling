@@ -20,6 +20,13 @@ Treat `AGENTS.md` as the canonical cross-agent instruction file. A repository ma
 
 Claude Code 2.1.277 and later reads a repository's `AGENTS.md` natively when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the working directory or above it; `~/.claude/CLAUDE.md` does not count. The shared `SessionStart` hook from `agent-tooling` supplies `AGENTS.md` only when that native loading does not apply (older version, or a project Claude file present), so the file is never injected twice. Do not add `CLAUDE.md` or hidden, git-excluded `CLAUDE.local.md` shims to a repository only to load `AGENTS.md`. If a session shows no repository instructions, check the installed version and the hook before adding a file. When native loading applies, Claude also reads a subdirectory's `AGENTS.md` as it opens files there, unless that subdirectory has its own `CLAUDE.md`, so nested instructions need no shim either. Codex loads `AGENTS.md` files only from the project root down to its working directory, and Claude sessions without native loading don't load nested ones, so in those sessions read nested `AGENTS.md` files before editing in their directories.
 
+## Cite the research behind a rule
+
+When outside guidance shapes a rule, name the source next to the rule or in a **Sources**
+list at the end of the file. Give a link, the date it was checked and what it supports. Read
+the original page before citing it, because search summaries can be wrong. Say which parts are
+Patrick's own decisions. Read the source again before changing the rule, and update the date.
+
 ## A project's skills and plugins
 
 Each project's list is in its `.codex/config.toml`. Everything is off except what the list turns on, and

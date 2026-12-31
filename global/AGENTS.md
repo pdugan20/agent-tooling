@@ -99,6 +99,7 @@ change covers the commit, the pull request and the merge once required checks pa
 | Sharing a preview | `~/.codex/reference/previews.md` |
 | Heavy jobs, memory or worktrees on the mini | `~/.codex/reference/shared-machine.md` |
 | Opening, reviewing or landing a pull request | `~/.codex/reference/pull-requests.md` |
+| Several tickets, several chats or stacked pull requests | `~/.codex/reference/chats-and-tickets.md` |
 | Adding or changing CI | `~/.codex/reference/ci-cost.md` |
 | Live Firebase or Firestore work | `~/.codex/reference/firebase.md` |
 | Changing skills, plugins or instruction files | `~/.codex/reference/agent-setup.md` |
