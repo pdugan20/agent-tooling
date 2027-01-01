@@ -128,6 +128,6 @@ checkout's `/workspace/agent-tooling/scripts/mini_ssh.py`. See the cloud environ
 guide for access checks. Otherwise skip Mac-only steps, including files under
 `~/.codex/local/`, and list what still needs checking there.
 
-In a Cloud chat, `cloud-update.sh` lists the installed skills. Your own list can leave them out.
-Read and use the ones that fit without waiting to be asked. Say in your first reply how many are
-ready and name any that are missing.
+In a Cloud chat, `cloud-update.sh` lists the skills that are set up. Your own list can leave them
+out. Use the ones that fit without waiting to be asked, within the limits it prints. Say in your
+first reply how many are ready and name any that are missing.

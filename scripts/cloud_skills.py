@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the skills on a Codex Cloud computer and name any that are missing.
+"""List the skills set up on a Codex Cloud computer and name any that don't work.
 
 A chat's own skills list can leave these out. One started from the command line gets none of them,
 so cloud-update.sh prints this list at the start of every chat.
@@ -9,77 +9,85 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 TOOLING = Path(__file__).resolve().parents[1]
 INTRO = """Your skills list can leave these out. When one fits the task, read its SKILL.md and use
-it without waiting to be asked. Use one marked "named only" when the user names it."""
+it without waiting to be asked. The exceptions are any marked "named only" or "ask first", and a
+strict process such as test-first work or a formal plan, which Patrick has to ask for."""
+
+
+class Skills(NamedTuple):
+    ready: dict[str, str]
+    missing: list[str]
+    left_out: list[str]
+
+
+def names(path: Path) -> set[str]:
+    """Read one name per line, without comments."""
+    lines = path.read_text().splitlines()
+    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
 
 
 def description(text: str) -> str:
-    """Return the description from a SKILL.md's front matter on one line."""
+    """Return the description from a SKILL.md's front matter on one line, shortened."""
     front = re.match(r"---\n(.*?)\n---", text, re.S)
     found = front and re.search(r"^description:[ \t]*(.*(?:\n[ \t]+.*)*)", front[1], re.M)
     if not found:
         return "no description"
-    value = " ".join(found[1].split())
-    return re.sub(r"^[>|][+-]?\s+", "", value).strip("\"'")
+    value = re.sub(r"^[>|][+-]?\s+", "", " ".join(found[1].split())).strip("\"'")
+    return value if len(value) <= 240 else value[:240].rsplit(" ", 1)[0] + "…"
 
 
-def named_only(folder: Path, text: str) -> bool:
-    """Say whether the skill asks to be used only when someone names it."""
-    if re.search(r"^disable-model-invocation:\s*true\b", text, re.M):
-        return True
-    settings = folder / "agents/openai.yaml"
-    return settings.is_file() and bool(
-        re.search(r"allow_implicit_invocation:\s*false\b", settings.read_text())
-    )
-
-
-def find(
-    workspace: Path, home: Path, tooling: Path
-) -> tuple[dict[str, Path], list[str], list[str]]:
-    """Return working skills by name, names that should open but don't, and ones left out.
-
-    A left-out skill sits beside an installed one in another checkout. It can be new, or excluded.
-    """
+def find(workspace: Path, home: Path, tooling: Path) -> Skills:
+    """Check each link that setup made. A project's other skills can need approval or a Mac."""
     links = home / ".agents/skills"
-    names = (tooling / "config/cloud-skills.txt").read_text().splitlines()
-    missing = {name for name in names if name and not name.startswith("#")}
-    found = {}
-    for folder in sorted(links.iterdir()) if links.is_dir() else []:
-        if (folder / "SKILL.md").is_file():
-            found[folder.name] = folder
-        elif folder.is_symlink():
-            missing.add(folder.name)
-    # A chat starts above every checkout, so it doesn't find a project's own skills either.
-    for doc in sorted(workspace.glob("*/.agents/skills/*/SKILL.md")):
-        if doc.parents[3].resolve() != tooling.resolve():
-            found.setdefault(doc.parent.name, doc.parent)
-    beside = {
-        doc.parent.name
-        for source in {folder.resolve().parent for folder in found.values()}
-        if not source.is_relative_to(tooling.resolve())
-        for doc in source.glob("*/SKILL.md")
+    everyday = names(tooling / "config/cloud-skills.txt")
+    ask_first = {
+        name
+        for path in workspace.glob("*/.agents/owner-approved-skills.txt")
+        for name in names(path)
     }
-    return found, sorted(missing - found.keys()), sorted(beside - found.keys() - missing)
+    ready = {}
+    missing = set(everyday)
+    sources = {path for path in workspace.glob("*/.agents/skills") if path.parents[1] != tooling}
+    for folder in sorted(links.iterdir()) if links.is_dir() else []:
+        try:
+            text = (folder / "SKILL.md").read_text()
+            settings = folder / "agents/openai.yaml"
+            policy = settings.read_text() if settings.is_file() else ""
+        except (OSError, UnicodeError):
+            missing.add(folder.name)
+            continue
+        source = folder.resolve()
+        shared = source.is_relative_to(tooling.resolve())
+        if folder.name in everyday and not shared:
+            continue  # Another skill has taken the name, so the everyday one is missing.
+        missing.discard(folder.name)
+        if not shared:
+            sources.add(source.parent)
+        note = ""
+        if re.search(r"allow_implicit_invocation:\s*false\b", policy):
+            note = " (named only)"
+        elif folder.name in ask_first:
+            note = " (ask first)"
+        ready[folder.name] = f"{folder.name}{note}: {description(text)}"
+    beside = {doc.parent.name for source in sources for doc in source.glob("*/SKILL.md")}
+    return Skills(ready, sorted(missing), sorted(beside - ready.keys() - missing))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", nargs="?", type=Path, default=Path("/workspace"))
-    found, missing, left_out = find(parser.parse_args().workspace, Path.home(), TOOLING)
-    print(f"Skills ready: {len(found)}. Missing: {', '.join(missing) or 'none'}.")
-    if left_out:
-        print(f"Not installed here, on purpose or because they're new: {', '.join(left_out)}.")
-    print(INTRO)
-    for name, folder in sorted(found.items()):
-        text = (folder / "SKILL.md").read_text()
-        summary = description(text)
-        if len(summary) > 240:
-            summary = summary[:240].rsplit(" ", 1)[0] + "…"
-        note = " (named only)" if named_only(folder, text) else ""
-        print(f"- {name}{note}: {summary} [{folder}]")
-    return 1 if missing else 0
+    home = Path.home()
+    skills = find(parser.parse_args().workspace.resolve(), home, TOOLING)
+    print(f"Skills ready: {len(skills.ready)}. Missing: {', '.join(skills.missing) or 'none'}.")
+    if skills.left_out:
+        print(f"Not set up here (new, or need approval or a Mac): {', '.join(skills.left_out)}.")
+    print(f"{INTRO}\nEach one is at {home}/.agents/skills/NAME/SKILL.md.")
+    for line in skills.ready.values():
+        print(f"- {line}")
+    return 1 if skills.missing else 0
 
 
 if __name__ == "__main__":

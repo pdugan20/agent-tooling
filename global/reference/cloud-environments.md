@@ -201,10 +201,10 @@ and that personal skills on a Mac don't sync. Setup links ours into `~/.agents/s
 started in the browser listed and used them. Chats started from the command line in all nine environments listed
 none, in the first message or the second, although every link worked.
 
-So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It prints what's ready, what's
-missing and what each skill is for, including the project's own. It marks the ones that wait to be named. The working
-agreement tells each chat to use that list and to say the count in its first reply. A missing skill needs the
-installer run again and the environment republished.
+So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It prints what's ready and what
+each skill is for, and marks the ones that wait to be named or approved. It names anything that should open and
+doesn't, and any project skill setup left out. The working agreement tells each chat to use that list and to say the
+count in its first reply. A missing skill needs the installer run again and the environment republished.
 
 To check that a chat picks skills without being told, give a new one an ordinary task that fits a skill, don't name the
 skill, and read its commands for that `SKILL.md`.

@@ -18,6 +18,7 @@ class CloudSkillsTests(unittest.TestCase):
         self.tooling = self.workspace / "agent-tooling"
         (self.tooling / "config").mkdir(parents=True)
         (self.tooling / "config/cloud-skills.txt").write_text("# everyday\nwriter\n")
+        self.writer = self.skill("agent-tooling", "writer")
 
     def skill(self, repo, name):
         folder = self.workspace / repo / ".agents/skills" / name
@@ -29,29 +30,43 @@ class CloudSkillsTests(unittest.TestCase):
         (self.links / folder.name).symlink_to(folder)
 
     def find(self):
-        found, missing, left_out = cloud_skills.find(self.workspace, self.home, self.tooling)
-        return sorted(found), missing, left_out
+        ready, missing, left_out = cloud_skills.find(self.workspace, self.home, self.tooling)
+        return list(ready.values()), missing, left_out
 
-    def test_lists_linked_and_project_skills(self):
-        self.link(self.skill("agent-tooling", "writer"))
+    def test_lists_what_setup_linked_and_names_the_rest(self):
+        self.link(self.writer)
+        self.link(self.skill("app", "linked"))
+        self.skill("app", "needs-a-mac")
         self.skill("agent-tooling", "not-selected")
-        self.skill("app", "app-tests")
-        self.assertEqual(self.find(), (["app-tests", "writer"], [], []))
+        ready = ["linked: Does x.", "writer: Does x."]
+        self.assertEqual(self.find(), (ready, [], ["needs-a-mac"]))
 
-    def test_names_a_missing_everyday_skill_and_a_broken_link(self):
+    def test_names_a_missing_skill_a_broken_link_and_an_unreadable_file(self):
         (self.links / "gone").symlink_to(self.workspace / "nowhere")
-        self.assertEqual(self.find(), ([], ["gone", "writer"], []))
+        bad = self.skill("app", "bad")
+        (bad / "SKILL.md").write_bytes(b"\xff\xfe\xff")
+        self.link(bad)
+        self.assertEqual(self.find(), ([], ["bad", "gone", "writer"], []))
 
-    def test_names_a_new_skill_beside_an_installed_one(self):
-        self.link(self.skill("agent-tooling", "writer"))
-        plugin = self.workspace / "plugins/one/skills"
-        for name in ("installed", "new"):
-            (plugin / name).mkdir(parents=True)
-            (plugin / name / "SKILL.md").write_text("")
-        self.link(plugin / "installed")
-        self.assertEqual(self.find(), (["installed", "writer"], [], ["new"]))
+    def test_a_project_skill_with_the_same_name_does_not_hide_a_missing_one(self):
+        project = self.skill("app", "writer")
+        self.assertEqual(self.find(), ([], ["writer"], []))
+        self.link(project)
+        self.assertEqual(self.find(), ([], ["writer"], []))
 
-    def test_reads_short_and_folded_descriptions(self):
+    def test_marks_skills_that_wait(self):
+        self.link(self.writer)
+        for name in ("deploy", "research"):
+            self.link(self.skill("app", name))
+        (self.workspace / "app/.agents/owner-approved-skills.txt").write_text("research\n")
+        settings = self.workspace / "app/.agents/skills/deploy/agents/openai.yaml"
+        settings.parent.mkdir()
+        settings.write_text("policy:\n  allow_implicit_invocation: false\n")
+        ready = self.find()[0]
+        self.assertEqual(ready[0], "deploy (named only): Does x.")
+        self.assertEqual(ready[1], "research (ask first): Does x.")
+
+    def test_reads_short_folded_and_long_descriptions(self):
         for text in (
             "---\nname: x\ndescription: Use it well.\n---\n",
             "---\ndescription: >-\n  Use it\n  well.\nname: x\n---\n",
@@ -59,14 +74,8 @@ class CloudSkillsTests(unittest.TestCase):
         ):
             self.assertEqual(cloud_skills.description(text), "Use it well.")
         self.assertEqual(cloud_skills.description("# No front matter"), "no description")
-
-    def test_marks_skills_that_wait_to_be_named(self):
-        folder = self.skill("app", "deploy")
-        self.assertFalse(cloud_skills.named_only(folder, "---\nname: x\n---\n"))
-        self.assertTrue(cloud_skills.named_only(folder, "disable-model-invocation: true\n"))
-        (folder / "agents").mkdir()
-        (folder / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
-        self.assertTrue(cloud_skills.named_only(folder, ""))
+        long = cloud_skills.description(f"---\ndescription: {'word ' * 99}\n---\n")
+        self.assertLessEqual(len(long), 241)
 
 
 if __name__ == "__main__":
