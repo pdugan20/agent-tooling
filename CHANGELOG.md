@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Research and cite sources before recommending something to Patrick, as well as in what gets
+  written down.
+
 - Say where each kind of rule, note, skill and setting lives, how other devices get it, and that a
   change records where it was checked.
 
