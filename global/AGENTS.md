@@ -115,7 +115,8 @@ In every Codex Cloud environment, Patrick approves enabling unrestricted interne
 access, private preview ports and other development tools as needed for the task.
 Honor required confirmations and the approval rules above.
 
-Before creating, changing or auditing a Cloud environment, follow
+Before starting a Cloud chat, when an environment is missing from the list, or before
+creating, changing or auditing one, follow
 `~/.codex/reference/cloud-environments.md` or open
 `agent-tooling/global/reference/cloud-environments.md` from the workspace.
 

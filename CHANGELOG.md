@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say that a Cloud environment missing from the new-chat list is an OpenAI bug, how to start a chat in
+  one anyway, and which reports are being watched.
+
 - Say how Cloud chats get shared instructions, which ways of starting one are covered, and how to
   check it again.
 

@@ -132,6 +132,41 @@ approved destination and shell-quote the message safely on both hosts. A queued
 message can arrive after the current turn finishes. Check the destination before
 retrying. This procedure was tested on the Mini only.
 
+## An environment is missing from the new-chat list
+
+First check that it's published. OpenAI says an environment
+[isn't available until then](https://learn.chatgpt.com/docs/environments/cloud-environments#an-environment-or-its-updates-arent-available-for-a-task).
+The `list_cloud_environments` app tool gives each environment's ID and says whether it's ready and runnable.
+
+If it's ready and still missing, this is a known OpenAI bug. The environment is fine, so don't rebuild, republish or
+replace it. On December 31, 2026 the bug hid every environment that uses a repository from the second connected GitHub
+account, in the Mac app and the browser. Settings still listed them, with that repository as "Unknown repository", and
+they still ran.
+
+Patrick starts cloud chats from the Mac app or the command line. Don't start them from the browser for him, and don't
+use the browser list to decide whether an environment works. To start one that's missing:
+
+1. On a Mac, read `~/.codex/local/cloud-chats.md` when it exists. It names the launcher that opens one in the Mac app.
+2. From the command line, run `codex --cloud --env ENV_ID`.
+
+A chat started this way doesn't get the Codex custom instructions, so put the lines from
+[What a new Cloud chat knows](#what-a-new-cloud-chat-knows) in its first message. On December 31, three of three
+started from the command line and continued in the browser didn't read the shared rules or use a skill.
+
+These are the reports. A daily ChatGPT task called **Watch Codex Cloud bugs** reads the first four and messages Patrick
+when something changes, so don't add another watcher or file the same bug again.
+
+- [#56426](https://github.com/openai/codex/issues/56426), several GitHub accounts. The closest match, with Patrick's
+  comment on it
+- [#66809](https://github.com/openai/codex/issues/66809), environments missing from the list
+- [#55757](https://github.com/openai/codex/issues/55757), a published environment missing from the list
+- [#71963](https://github.com/openai/codex/issues/71963), Patrick's request to start cloud chats with Full access
+- [#50182](https://github.com/openai/codex/issues/50182), the command line doesn't list environments
+
+Checked December 31, 2026, when all five were open. Look at them again before repeating any of this. If the Mac app's
+list shows every environment again, tell Patrick and ask before removing the launcher or changing the watcher. The
+watcher also follows the Full access request, which is separate.
+
 ## What a new Cloud chat knows
 
 A Cloud chat starts in `/workspace`, above every checkout. Codex [looks for AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
@@ -152,7 +187,7 @@ copy and the setting the same. They point to the files, so a rule changes in one
 | --- | --- |
 | On the web | It gets the setting. Two of two new chats updated their checkouts and read the files without being asked |
 | In the desktop app | The setting says it applies. Not tested |
-| `codex exec --cloud` | It doesn't get the setting. Put the lines at the top of the prompt |
+| `codex --cloud`, `codex exec --cloud` or the launcher | It doesn't get the setting. Put the lines in the first message |
 
 An instruction can still be missed. Anthropic says agents follow one
 [nearly every time](https://code.claude.com/docs/en/best-practices), without a guarantee. Keep a rule that can't have
@@ -207,11 +242,13 @@ tools, dependencies or links change.
 - **Existing chats** keep their files. Repository refresh can update linked content
   without rerunning setup. It cannot create a new link just because the list changed.
 
-## Prove it in a fresh web chat
+## Prove it in a fresh chat
 
 Finish any setup review. Reopen the saved settings to catch draft conflicts or blank
-fields. Select the named location in Codex on the web. Start a new chat and include
-the expected sources, names, exclusions and project checks in this request.
+fields. Start a new chat in the environment from the Mac app or the command line. An agent can only
+use the command line, where the chat doesn't get the custom instructions or a list of skills. That
+proves tools, links and files. Ask Patrick to start one in the Mac app to prove that rules and skills load
+without being named. Include the expected sources, names, exclusions and project checks in this request.
 
 > Run pwd first. Before opening files, report the skills offered by the live catalog
 > and whether the Start skill and shared instructions were supplied. Read
