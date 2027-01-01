@@ -135,12 +135,13 @@ in place, and can run the tests above without a permission prompt. It can't run 
 For a preview, start a Default chat with the same repositories and run the startup command there.
 
 To make or replace an environment, use one private configuration per app. In a working Default task
-attach the app and `agent-tooling` on their intended branches, allow the access the tools need and
+attach the app, `agent-tooling` and the private workflows repository on their intended branches, allow the access the tools need and
 use a [private preview
 port](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh).
 Test the button, then [save the configuration for future
 tasks](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-settings-from-a-running-task).
-For a clean start, leave the install script empty and run the startup command in the new task. Check
+For a clean start, leave the install script empty. In the new task run the startup command, then
+`python3 /workspace/agent-tooling/scripts/cloud_skills.py`, which sets up every other skill. Check
 the app, tests and live skills in a new chat before switching names. Start another fresh chat later
 to catch a different starting filesystem. Keep a copy of the working settings.
 

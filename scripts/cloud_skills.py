@@ -55,15 +55,14 @@ def link(listed: dict, workspace: Path, home: Path) -> None:
     for name in sorted({*made, *wanted, *listed.get("retired", [])}):
         path = links / name
         # Another checkout here can have its own copy of a listed skill. The list says which to use.
-        ours = path.is_symlink() and path.resolve().is_relative_to(workspace)
-        if ours and str(path.readlink()) != wanted.get(name):
+        target = str(path.readlink()) if path.is_symlink() else None
+        ours = target and (target == made.get(name) or path.resolve().is_relative_to(workspace))
+        if ours and (target != wanted.get(name) or not path.exists()):
             path.unlink()
     links.mkdir(parents=True, exist_ok=True)
     for name, source in wanted.items():
         path = links / name
-        if path.is_symlink() and not path.exists():
-            path.unlink()
-        if not path.exists():
+        if not path.is_symlink() and not path.exists():
             path.symlink_to(source)
     if made != wanted:
         record.write_text(json.dumps(wanted, indent=2) + "\n")
@@ -174,7 +173,9 @@ def main() -> int:
     print(f"{INTRO}\nEach one is at {home}/.agents/skills/NAME/SKILL.md.")
     for line in skills.ready.values():
         print(f"- {line}")
-    # A crash exits with 1, so a missing skill needs its own code.
+    # cloud-update.sh fails on 1, like a crash. With 3 the chat can start, and knows what's missing.
+    if listed and problems:
+        return 1
     return 3 if skills.missing or problems else 0
 
 

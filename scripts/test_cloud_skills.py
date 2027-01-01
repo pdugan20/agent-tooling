@@ -108,10 +108,20 @@ class CloudSkillsTests(unittest.TestCase):
         # Copies outside the workspace belong to someone else, so they stay and don't count.
         for name in ("named", "lost"):
             self.link(self.skill("../elsewhere", name))
-        listed = self.listed(named, empty, self.writer, missing=["lost"])
+        away = self.skill("app", "away")
+        (self.links / "away").symlink_to(self.home / "unplugged")
+        listed = self.listed(named, empty, away, self.writer, missing=["lost"])
         cloud_skills.link(listed, self.workspace, self.home)
+        self.assertEqual((self.links / "away").readlink(), self.home / "unplugged")
+        (self.links / "away").unlink()
         (self.links / "writer").unlink()
-        self.assertEqual(self.find(listed), ([], ["empty", "lost", "named", "writer"], []))
+        self.assertEqual(self.find(listed), ([], ["away", "empty", "lost", "named", "writer"], []))
+
+    def test_drops_a_link_it_made_to_a_folder_outside_the_workspace(self):
+        outside = self.skill("../cache", "bought")
+        cloud_skills.link(self.listed(outside), self.workspace, self.home)
+        cloud_skills.link(self.listed(), self.workspace, self.home)
+        self.assertFalse((self.links / "bought").is_symlink())
 
     def test_an_empty_list_expects_nothing(self):
         self.link(self.writer)
@@ -148,12 +158,14 @@ class CloudSkillsTests(unittest.TestCase):
         self.assertIn("need a Mac: film.", result.stdout)
         self.assertIn("doesn't list them: draw-rules.", result.stdout)
         (self.writer / "SKILL.md").unlink()
-        self.assertIn("Missing: writer.", self.run_it().stdout)
+        result = self.run_it()
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("Missing: writer.", result.stdout)
         (self.links / "writer").unlink()
         listed["problems"] = ["Two skills are called writer"]
         script.write_text(f"print({json.dumps(listed)!r})\n")
         result = self.run_it()
-        self.assertEqual(result.returncode, 3)
+        self.assertEqual(result.returncode, 1)
         self.assertIn("Problem: Two skills are called writer.", result.stdout)
         self.assertFalse((self.links / "writer").is_symlink())
         script.write_text("raise SystemExit('broken list')\n")
