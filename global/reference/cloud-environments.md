@@ -69,8 +69,14 @@ Test the managed preview compiler separately from Linux Swift.
 
 For other projects, save the configuration and open **Continue setup** or **Edit**.
 Verify every checkout with `git status --short --branch` and `git rev-parse HEAD`.
-Compare against the intended remote branches. An existing computer can lack a newly
-selected repository. Resolve that checkout first. Preserve edits and divergent history.
+Compare against the intended remote branches. Preserve edits and divergent history.
+
+An existing computer lacks a repository you just attached, so clone it into `/workspace` and publish again. Use the
+full address, ending in `.git`. On December 31, 2026, private repositories cloned with it. Without it Git asked for a
+username and failed, which looks like missing access.
+
+**Continue setup** opens a new setup chat each time. It can take a few seconds to become available, and it stays
+greyed out until something in the settings has changed and been saved.
 
 Inspect the [bootstrap](../../scripts/bootstrap.sh) in the trusted checkout, then run the two lines from
 [Skills come from one list](#skills-come-from-one-list) as the ordinary task user. They keep other links and stop on
