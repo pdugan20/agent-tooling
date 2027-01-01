@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say how Cloud chats get shared instructions, which ways of starting one are covered, and how to
+  check it again.
+
 - Research and cite sources before recommending something to Patrick, as well as in what gets
   written down.
 

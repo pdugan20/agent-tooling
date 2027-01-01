@@ -107,17 +107,53 @@ retrying. This procedure was tested on the Mini only.
 
 ## What a new Cloud chat knows
 
-Tested December 29, 2026 in a new web chat. It started with skill names and no descriptions, and
-without the text of the project's AGENTS.md, the shared AGENTS.md or the Start skill.
-Setting `omit_skill_descriptions = false` in `~/.codex/config.toml` made no difference, even though
-the file was in the published computer. Codex on the Mac does follow that setting.
+A Cloud chat starts in `/workspace`, above every checkout. Codex [looks for AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+from the repository root down to the starting folder, so it misses the one in each project. The link at
+`~/.codex/AGENTS.md` isn't loaded either. All nine environments started without both on December 31, 2026.
 
-Until that changes, start a Cloud request with these lines, or name the skill you want.
+Global instructions for Cloud come from the Codex box under **Custom instructions** in
+[ChatGPT's Personalization settings](https://chatgpt.com/settings/personalization). It holds these lines. Keep this
+copy and the setting the same. They point to the files, so a rule changes in one place.
 
-> Run `git -C /workspace/agent-tooling pull --ff-only origin main && bash /workspace/agent-tooling/scripts/cloud-update.sh`.
-> Then read /workspace/agent-tooling/global/AGENTS.md and the project's AGENTS.md.
+> Before starting work:
+>
+> 1. If `/workspace/agent-tooling` exists, run `git -C /workspace/agent-tooling pull --ff-only origin main && bash /workspace/agent-tooling/scripts/cloud-update.sh`, then read `/workspace/agent-tooling/global/AGENTS.md`.
+> 2. Before working in a repository, read its `AGENTS.md` and any others in the folders you change.
+> 3. If a step fails, say so and continue.
 
-The shared file lists which skill to load for which task.
+| How the chat starts | What happens |
+| --- | --- |
+| On the web | It gets the setting. Two of two new chats updated their checkouts and read the files without being asked |
+| In the desktop app | The setting says it applies. Not tested |
+| `codex exec --cloud` | It doesn't get the setting. Put the lines at the top of the prompt |
+
+An instruction can still be missed. Anthropic says agents follow one
+[nearly every time](https://code.claude.com/docs/en/best-practices), without a guarantee. Keep a rule that can't have
+exceptions in a check, such as CI or a branch rule.
+
+Start a command-line chat that has to change files with `--effort persistent`:
+
+```bash
+codex exec --cloud --env ENV_ID -m gpt-6.3-astra --effort persistent --json - < prompt.md
+```
+
+On December 31 this could write, and two chats on `gpt-6.2-sol` without it got a read-only disk, so their update
+failed. `--sandbox` and `developer_instructions` are refused with `--cloud`.
+
+### Check this again
+
+After changing the setting, start a new chat and ask something only an AGENTS.md answers, without naming the file.
+Then read its commands. A right answer isn't enough, because a chat can find the file by searching. The proof is that
+it ran the update first.
+
+Sources, checked December 31, 2026. Read them again before changing this section.
+
+- [Codex, AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and
+  [Personalize ChatGPT](https://learn.chatgpt.com/docs/personalize). Where instructions come from.
+- OpenAI's Codex Cloud plugin 0.2.25, `skills/runtime/references/cloud-tasks.md`. Names the setting for Cloud.
+  No public page found.
+- [Claude Code, cloud environments](https://code.claude.com/docs/en/cloud-environments). Claude's cloud sessions don't
+  get personal instructions either.
 
 ### Start from current code
 
