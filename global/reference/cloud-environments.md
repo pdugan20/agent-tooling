@@ -64,6 +64,33 @@ after `--add-only` in the saved installer and on the setup computer. A parent pl
 folder won't work. Verify every group is present, excluded names stay absent and a
 second run preserves the same sources. Keep credentials out of scripts and snapshots.
 
+### Make the project's Node the default
+
+The Cloud image comes with its own Node, 24.22.3 on December 31, 2026. Installing the project's version isn't
+enough, and neither is an `export PATH` line in the Start skill. Each command a chat runs starts a new shell, and
+on that date five environments with other pins were still running the image's Node. Put this in the install script
+after the line that installs the pinned Node, with the folder that holds it.
+
+```bash
+bash /workspace/agent-tooling/scripts/cloud-tools-path.sh /workspace/.app-tools/node_modules/.bin
+```
+
+[cloud-tools-path.sh](../../scripts/cloud-tools-path.sh) adds the folder to the startup files Bash reads, then opens
+a new shell to check that it comes first. When a computer has several projects, pass the main one's folder. Republish
+after the project's pin changes, because a new chat keeps the version that was published.
+
+To check it, run `node --version` as the first command in a new chat and compare it with the project's pin.
+
+Sources, checked December 31, 2026. Read them again before changing this section.
+
+- [Codex, cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments#manual-setup). The
+  install script prepares tools, and republishing saves the prepared files for new chats. It doesn't say how to
+  change the default Node.
+- [Claude Code, cloud environments](https://code.claude.com/docs/en/cloud-environments). Claude's machines also have
+  a default Node. To use the other one, it says to put its folder first on `PATH` in the same command as `node`.
+- [Bash startup files](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html). Which files a
+  login shell and an interactive shell read.
+
 ## SSH to the Mini
 
 Cloud bootstrap also links [mini-ssh](../../scripts/mini_ssh.py) in `~/.local/bin`.

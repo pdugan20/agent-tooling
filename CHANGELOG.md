@@ -58,6 +58,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Add `scripts/cloud-tools-path.sh`, which makes new shells in a Cloud chat use the project's pinned
+  Node. Five environments had other pins but were running the Cloud image's version.
+
 - Startup checks now cover only the current project. Changes to personal skills go
   through the weekly update job so they no longer interrupt unrelated chats.
 - The project skills check reads the new skills-lock.json format, which records an exact commit for each skill. Before,
