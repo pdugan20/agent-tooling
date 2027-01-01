@@ -24,9 +24,9 @@ class Skills(NamedTuple):
 
 
 def names(path: Path) -> set[str]:
-    """Read one name per line, without comments."""
-    lines = path.read_text().splitlines()
-    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+    """Read the first word of each line, without comments."""
+    lines = (line.partition("#")[0].split() for line in path.read_text().splitlines())
+    return {words[0] for words in lines if words}
 
 
 def description(text: str) -> str:
@@ -61,16 +61,18 @@ def find(workspace: Path, home: Path, tooling: Path) -> Skills:
             continue
         source = folder.resolve()
         shared = source.is_relative_to(tooling.resolve())
-        if folder.name in everyday and not shared:
+        expected = tooling.resolve() / ".agents/skills" / folder.name
+        if folder.name in everyday and source != expected:
             continue  # Another skill has taken the name, so the everyday one is missing.
         missing.discard(folder.name)
         if not shared:
             sources.add(source.parent)
-        note = ""
+        limits = []
         if re.search(r"allow_implicit_invocation:\s*false\b", policy):
-            note = " (named only)"
-        elif folder.name in ask_first:
-            note = " (ask first)"
+            limits.append("named only")
+        if folder.name in ask_first:
+            limits.append("ask first")
+        note = f" ({', '.join(limits)})" if limits else ""
         ready[folder.name] = f"{folder.name}{note}: {description(text)}"
     beside = {doc.parent.name for source in sources for doc in source.glob("*/SKILL.md")}
     return Skills(ready, sorted(missing), sorted(beside - ready.keys() - missing))
@@ -87,7 +89,8 @@ def main() -> int:
     print(f"{INTRO}\nEach one is at {home}/.agents/skills/NAME/SKILL.md.")
     for line in skills.ready.values():
         print(f"- {line}")
-    return 1 if skills.missing else 0
+    # A crash exits with 1, so a missing skill needs its own code.
+    return 3 if skills.missing else 0
 
 
 if __name__ == "__main__":

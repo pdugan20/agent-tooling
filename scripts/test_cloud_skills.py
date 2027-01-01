@@ -56,15 +56,18 @@ class CloudSkillsTests(unittest.TestCase):
 
     def test_marks_skills_that_wait(self):
         self.link(self.writer)
-        for name in ("deploy", "research"):
+        for name in ("both", "deploy", "research"):
             self.link(self.skill("app", name))
-        (self.workspace / "app/.agents/owner-approved-skills.txt").write_text("research\n")
-        settings = self.workspace / "app/.agents/skills/deploy/agents/openai.yaml"
-        settings.parent.mkdir()
-        settings.write_text("policy:\n  allow_implicit_invocation: false\n")
+            if name != "research":
+                settings = self.workspace / f"app/.agents/skills/{name}/agents/openai.yaml"
+                settings.parent.mkdir()
+                settings.write_text("policy:\n  allow_implicit_invocation: false\n")
+        approval = self.workspace / "app/.agents/owner-approved-skills.txt"
+        approval.write_text("# mine\nresearch # slow\nboth\n")
         ready = self.find()[0]
-        self.assertEqual(ready[0], "deploy (named only): Does x.")
-        self.assertEqual(ready[1], "research (ask first): Does x.")
+        self.assertEqual(ready[0], "both (named only, ask first): Does x.")
+        self.assertEqual(ready[1], "deploy (named only): Does x.")
+        self.assertEqual(ready[2], "research (ask first): Does x.")
 
     def test_reads_short_folded_and_long_descriptions(self):
         for text in (
