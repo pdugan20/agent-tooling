@@ -63,6 +63,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Let a Cloud chat name itself. It has no tool for that, so `scripts/cloud-name-chat.sh` asks the Mini. The working
+  agreement no longer mentions the scheduled title check, which was retired on December 29.
+
 - Give a Cloud chat the skills its project lists, from the same list a Mac uses. Before, each environment had its own
   script, and the check only looked for what that script had installed. Now it names any listed skill that's missing,
   and an environment with no list is a problem. Changing the list no longer needs a new publish.

@@ -212,6 +212,17 @@ exceptions in a check, such as CI or a branch rule.
 A command can hit a read-only disk. On December 31 that happened with and without `--effort persistent`. A chat can
 ask for write access and try again. `--sandbox` and `developer_instructions` are refused with `--cloud`.
 
+### Names
+
+A Cloud chat can't name itself. On December 31, 2026 it had no title tool, and one started with a long first message
+kept that message as its name in the sidebar. So [cloud-name-chat.sh](../../scripts/cloud-name-chat.sh) asks the Mini
+over the private connection, and a script there sets the name with Codex's own `/rename`. No model runs. It only
+replaces an empty name or the starting name the launcher gave.
+
+It needs the Mini awake and `MINI_SSH_BUNDLE_B64` in the environment. Without either, the chat says so and carries on.
+OpenAI's [list of commands](https://learn.chatgpt.com/docs/developer-commands) has `/rename`. No documented way to
+name a Cloud chat from inside it was found.
+
 ### Skills
 
 OpenAI says Cloud chats get [skills stored in the repository](https://learn.chatgpt.com/docs/environments/cloud-environments#current-limitations),

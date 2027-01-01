@@ -41,8 +41,9 @@ reference file, a hook or a skill.
   use `read_thread` with the returned thread ID and `includeTurns: false` to check the saved
   title. If the original automatic title remains, retry once and check again. Leave any
   other edit alone. Retitle only when the task changes substantially.
-- Use equivalent tools where available. If a runtime lacks them or the change doesn't
-  stick, leave it for the scheduled title check.
+- A Cloud chat has no title tool. Once it knows its first task, run
+  `bash /workspace/agent-tooling/scripts/cloud-name-chat.sh NAME` there. If a name can't
+  be set anywhere, say so and carry on.
 
 ## Needs his approval first
 
