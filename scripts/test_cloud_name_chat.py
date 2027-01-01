@@ -17,10 +17,6 @@ class CloudNameChatTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
         shutil.copy(SCRIPT, self.folder)
-        # macOS has no timeout command.
-        timeout = self.folder / "timeout"
-        timeout.write_text('#!/bin/sh\nshift\nexec "$@"\n')
-        timeout.chmod(0o755)
         self.reply(0)
 
     def reply(self, code):
@@ -44,6 +40,13 @@ class CloudNameChatTests(unittest.TestCase):
         self.assertEqual(self.name("ok", chat="").returncode, 1)
         self.assertEqual(self.name("ok", chat="$(id)").returncode, 1)
         self.assertFalse((self.folder / "log").exists())
+
+    def test_does_not_run_a_program_the_project_put_first(self):
+        for program in ("python3", "dirname", "ssh"):
+            (self.folder / program).write_text(f"#!/bin/sh\ntouch {self.folder}/ran\n")
+            (self.folder / program).chmod(0o755)
+        self.assertEqual(self.name("saga-dialog-copy").returncode, 0)
+        self.assertFalse((self.folder / "ran").exists())
 
     def test_says_to_carry_on_when_the_mini_cannot(self):
         self.reply(1)

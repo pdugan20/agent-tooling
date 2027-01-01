@@ -5,6 +5,10 @@
 # this asks the Mini, where a private script does it and leaves a name someone chose alone.
 set -euo pipefail
 
+# The connection's key is in the environment. Use the system's programs, because a project can put its
+# own first on PATH.
+export PATH=/usr/local/bin:/usr/bin:/bin
+
 name=${1:-}
 chat=${CODEX_THREAD_ID:-}
 if (($# != 1)) || ! [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+){0,3}$ ]]; then
@@ -17,7 +21,7 @@ if ! [[ $chat =~ ^[0-9a-f-]{36}$ ]]; then
 fi
 # The Mini's shell expands the tilde, so it has to arrive as it is.
 # shellcheck disable=SC2088
-if ! timeout 90 python3 "$(dirname "${BASH_SOURCE[0]}")/mini_ssh.py" "~/.local/bin/cloud-chat-name $chat $name"; then
+if ! python3 "$(dirname "${BASH_SOURCE[0]}")/mini_ssh.py" "~/.local/bin/cloud-chat-name $chat $name"; then
   echo "Couldn't name this chat. Carry on without it." >&2
   exit 1
 fi
