@@ -11,7 +11,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/cloud-ios.sh"
-COMMON = ("hig", "swift-concurrency", "swift-testing", "widgetkit")
 
 
 class CloudIosTests(unittest.TestCase):
@@ -23,11 +22,8 @@ class CloudIosTests(unittest.TestCase):
         self.bin = self.home / ".local/bin"
         self.bin.mkdir(parents=True)
         self.app = self.base / "App with spaces"
-        self.skills = self.app / ".agents/skills"
+        self.app.mkdir()
         self.links = self.home / ".agents/skills"
-        for name in (*COMMON, "storekit", "private-workflow"):
-            (self.skills / name).mkdir(parents=True)
-            (self.skills / name / "SKILL.md").write_text(name)
         self.system = self.base / "system"
         self.system.mkdir()
         self.env = {"HOME": str(self.home), "PATH": f"{self.bin}:{self.system}:/usr/bin:/bin"}
@@ -70,24 +66,18 @@ class CloudIosTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
-    def test_rerun_selects_only_reviewed_skills(self):
+    def test_rerun_needs_no_more_writes(self):
         self.stub("node", "echo v26.13.0")
         self.stub("npm", "echo 11.20.0")
         self.run_cloud("--node")
         self.stub("mktemp", "exit 1")
         self.stub("ln", "exit 1")
         self.run_cloud("--node")
-        for name in (*COMMON, "storekit"):
-            self.assertEqual((self.links / name).resolve(), self.skills / name)
-        self.assertTrue((self.links / "swiftui-pro/SKILL.md").is_file())
-        self.assertFalse((self.links / "private-workflow").exists())
+        self.assertTrue((self.links / "feature-delivery/SKILL.md").is_file())
         self.assertFalse((self.home / "download").exists())
         self.assertEqual((self.home / ".codex/AGENTS.md").resolve(), ROOT / "global/AGENTS.md")
 
-    def test_missing_skill_and_existing_guide_are_preserved(self):
-        (self.skills / "hig/SKILL.md").unlink()
-        self.assertIn("hig", self.run_cloud(ok=False))
-        (self.skills / "hig/SKILL.md").write_text("hig")
+    def test_existing_guide_is_preserved(self):
         guide = self.home / ".codex/AGENTS.md"
         guide.parent.mkdir(exist_ok=True)
         if self.identity:
@@ -115,14 +105,12 @@ class CloudIosTests(unittest.TestCase):
         self.assertFalse((self.bin / "swift").exists())
         self.assertEqual(list(self.bin.parent.glob("cloud-ios.*")), [])
 
-    def test_conflicting_tool_and_newly_restricted_skill(self):
+    def test_conflicting_tool_is_preserved(self):
         self.stub("node", "echo v24.0.0")
         before = (self.bin / "node").read_bytes()
         self.assertIn("Refusing", self.run_cloud("--node", ok=False))
         self.assertEqual((self.bin / "node").read_bytes(), before)
         self.assertFalse((self.home / "download").exists())
-        (self.app / ".agents/owner-approved-skills.txt").write_text("# approval required\nhig\n")
-        self.assertIn("owner", self.run_cloud(ok=False))
 
     def test_preserves_unrelated_links_and_handles_nonlogin_path(self):
         self.links.mkdir(parents=True)

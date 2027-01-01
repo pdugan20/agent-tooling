@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from the app checkout in a private Codex Cloud task.
+# Run from the app checkout in a private Codex Cloud task. cloud_skills.py sets up the other skills.
 set -euo pipefail
 
 die() {
@@ -18,38 +18,18 @@ for dir in "$app/.agents" "$app/.agents/skills" "$HOME/.local" "$bin" "$HOME/.ag
 done
 export PATH="$bin:$PATH"
 
-# Deliberately exclude owner-only workflows and unrelated project skills.
-skills=("$tools/.agents/skills/swiftui-pro" "$tools/.agents/skills/ios-accessibility")
-restricted="$app/.agents/owner-approved-skills.txt"
-for name in hig swift-concurrency swift-testing widgetkit ios-liquid-glass storekit swift-testing-pro swiftdata-pro; do
-  folder="$app/.agents/skills/$name"
-  case "$name" in
-    hig | swift-concurrency | swift-testing | widgetkit) ;;
-    *) [[ -e $folder || -L $folder ]] || continue ;;
-  esac
-  [[ -s $folder/SKILL.md && ! -L $folder && ! -L $folder/SKILL.md ]] || die "Check the skill source at $folder."
-  if [[ -e $restricted || -L $restricted ]]; then
-    [[ -f $restricted && ! -L $restricted ]] || die "Check the owner list."
-    awk -v name="$name" '$1 == name {exit 1}' "$restricted" || die "Check owner approval for $name."
-  fi
-  skills+=("$folder")
-done
-
 # A warm task should need no more writes to the home directories.
 links_ready() {
-  local codex=${CODEX_HOME:-$HOME/.codex} name source link
+  local codex=${CODEX_HOME:-$HOME/.codex} name link
   [[ $codex/AGENTS.md -ef $tools/global/AGENTS.md && $codex/reference -ef $tools/global/reference ]] || return 1
-  local sources=("${skills[@]}")
   while IFS= read -r name || [[ -n $name ]]; do
-    [[ -z $name || $name == \#* ]] || sources+=("$tools/.agents/skills/$name")
+    [[ -z $name || $name == \#* ]] && continue
+    link="$HOME/.agents/skills/$name"
+    [[ -L $link && $link -ef $tools/.agents/skills/$name && -s $link/SKILL.md ]] || return 1
   done <"$tools/config/cloud-skills.txt" || return 1
-  for source in "${sources[@]}"; do
-    link="$HOME/.agents/skills/${source##*/}"
-    [[ -L $link && $link -ef $source && -s $link/SKILL.md ]] || return 1
-  done
 }
 if ! links_ready; then
-  bash "$tools/scripts/bootstrap.sh" --cloud --add-only "${skills[@]}"
+  bash "$tools/scripts/bootstrap.sh" --cloud --add-only
   links_ready || die "Check the guide and skill links."
 fi
 

@@ -157,7 +157,7 @@ scripts or setup finished, decide where it has to work and record where you chec
 | Rules for every project | This public repository | A Mac updates at the start of a chat. A Cloud chat runs `cloud-update.sh` |
 | Private notes every Mac needs | The private workflows repository, linked into `~/.codex/local` | The same way. Commit an edit, because an uncommitted one stops updates |
 | Facts about one Mac, and logs that change often | `~/.codex/local` on that Mac | They don't. Say which Mac they're for |
-| Skills | Their own repository | Marketplace plugins update when Codex starts. A chat is told when local skill groups are old, and the weekly job replaces them |
+| Skills | Their own repository | Marketplace plugins update when Codex starts. A chat is told when local skill groups are old, and the weekly job replaces them. Cloud links them at the start of a chat, from [the same list](cloud-environments.md#skills-come-from-one-list) |
 | Hooks and settings | `npm run bootstrap` | Run it on each Mac, then Patrick approves a new hook there with `/hooks` |
 | Installed tools in Cloud | The saved environment | Publish it again |
 

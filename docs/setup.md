@@ -65,8 +65,8 @@ review of their owners; no setup or refresh command removes them automatically.
 ## Set up a Codex Cloud environment
 
 Follow the [Cloud environment checklist](../global/reference/cloud-environments.md) for
-new environments, updates, publication and fresh-chat verification. It uses the
-[everyday skill list](../config/cloud-skills.txt). For iOS, also check the
+new environments, updates, publication and fresh-chat verification. Its skills
+come from [the same list a Mac uses](../global/reference/cloud-environments.md#skills-come-from-one-list). For iOS, also check the
 [preview and recovery runbook](../global/reference/codex-cloud.md) before publishing.
 
 ## Use optional Claude Code support

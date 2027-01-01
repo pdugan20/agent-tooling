@@ -17,18 +17,41 @@ For a task on an existing iOS computer, start with the [iOS runbook](codex-cloud
    on its default branch as sibling checkouts. Confirm each is allowed in this workspace.
    Use only the access and private ports the project needs.
 
-## Inventory project skills before setup
+## Skills come from one list
 
-Keep a private checklist for each environment. Start with the project's current default
-branch, its AGENTS.md, local skill directories and plugin selections. Check any team
-skill repository and personal workflow dependencies. Record each source, branch, path,
-expected skill names and exclusions. Resolve duplicate names to one canonical source.
-The everyday list covers only the shared baseline.
+A Mac and Cloud read the same list, so a skill is added or removed once.
 
-Attach every source the installer needs. Check each owner under **Manage** using the
-right GitHub connection. In the computer, check each origin's identity and compare
-HEAD with the live branch using `git ls-remote`. A connector file read, a cached
-checkout and Git access are separate checks. Test picker visibility independently.
+| What | Where |
+| --- | --- |
+| The skill groups and plugins a personal project uses | Its own `.codex/config.toml` |
+| The same for a team's repository, which can't hold a personal list | `config/skill-projects.json` in the private workflows repository |
+| Which skills are in each group, and why any skill is left out | `config/skill-groups.json` and `docs/skills-by-project.md` there |
+
+Attach `agent-tooling`, the private workflows repository and any repository the listed skills live in. Public skill
+repositories don't need attaching, because setup downloads them. Add these lines to the install script, after the
+project's own steps.
+
+```bash
+bash /workspace/agent-tooling/scripts/bootstrap.sh --cloud --add-only
+python3 /workspace/agent-tooling/scripts/cloud_skills.py
+```
+
+The first links the shared guide, the reference folder and the skills in
+[config/cloud-skills.txt](../../config/cloud-skills.txt). The second reads the list, links every skill on it, drops
+links to skills that left it, and fails when one is missing. `cloud-update.sh` runs it again at the start of every
+chat, so a changed list needs no new publish. Attaching a repository does.
+
+Skills that need a Mac are left out, with the reason in the list. Plugins from the ChatGPT account load by themselves
+and aren't checked. Cloud ignores a project's choice to turn one off.
+
+Sources, checked December 31, 2026. Read them again before changing this section.
+
+- [Codex, cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments#current-limitations).
+  Skills in a repository work in Cloud, and personal skills on a computer aren't synced.
+- [Codex, build skills](https://learn.chatgpt.com/docs/build-skills). Codex follows linked skill folders. It gives
+  the first list of skills at most 2% of the context window, which is a reason to list only what a project uses.
+- [Claude Code, cloud environments](https://code.claude.com/docs/en/cloud-environments). Claude's cloud sessions
+  don't get personal skills either, and its advice is to keep them in a repository.
 
 ## Set up the computer
 
@@ -49,20 +72,9 @@ Verify every checkout with `git status --short --branch` and `git rev-parse HEAD
 Compare against the intended remote branches. An existing computer can lack a newly
 selected repository. Resolve that checkout first. Preserve edits and divergent history.
 
-Inspect the [bootstrap](../../scripts/bootstrap.sh) in the trusted checkout. Include this
-line in the installer and run it in the setup computer as the ordinary task user.
-
-```bash
-bash /workspace/agent-tooling/scripts/bootstrap.sh --cloud --add-only
-```
-
-This links the shared guide, the reference folder and the skills selected by
-[config/cloud-skills.txt](../../config/cloud-skills.txt). It preserves other links and
-stops on conflicts. Pass extra project skill directories as arguments when needed.
-Keep their source checkouts attached. Pass each selected folder containing SKILL.md
-after `--add-only` in the saved installer and on the setup computer. A parent plugin
-folder won't work. Verify every group is present, excluded names stay absent and a
-second run preserves the same sources. Keep credentials out of scripts and snapshots.
+Inspect the [bootstrap](../../scripts/bootstrap.sh) in the trusted checkout, then run the two lines from
+[Skills come from one list](#skills-come-from-one-list) as the ordinary task user. They keep other links and stop on
+conflicts. Keep credentials out of scripts and snapshots.
 
 ### Make the project's Node the default
 
@@ -201,9 +213,10 @@ and that personal skills on a Mac don't sync. Setup links ours into `~/.agents/s
 started in the browser listed and used them. Chats started from the command line in all nine environments listed
 none, in the first message or the second, although every link worked.
 
-So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It prints what's ready and what
-each skill is for, and marks the ones that wait to be named or approved. It names anything that should open and
-doesn't, and any project skill setup left out. The working agreement tells each chat to use that list and to say the
+So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It compares the computer with
+the project's list, prints what's ready and what each skill is for, and marks the ones that wait to be named or
+approved. It names any listed skill that doesn't open, any left out because it needs a Mac, and any the shared rules
+mention that the project doesn't list. An environment with no list is reported as a problem. The working agreement tells each chat to use that list and to say the
 count in its first reply. A missing skill needs the installer run again and the environment republished.
 
 To check that a chat picks skills without being told, give a new one an ordinary task that fits a skill, don't name the
@@ -279,12 +292,10 @@ has lost a working capability, use the saved recovery steps before replacing it.
 
 ## Keep the setup current
 
-Change the list in one place, `config/cloud-skills.txt`. When names change, compare
-each prepared environment against the new list. Review extra links before removing any.
-The additive command preserves retired links. A full `--cloud` run can remove links to
-unlisted tooling skills, so include any required extra folders and check the result.
-Repeat publication and fresh-chat checks for changed computers. For edits to an existing
-skill, verify the refreshed revision and provider content before rebuilding.
+A change to a skill or the list reaches the next new chat once it's merged. Publish again when installed tools,
+dependencies or the attached repositories change, or to refresh the downloaded public skills. Then run the check
+named in `~/.codex/local/cloud-chats.md`, which starts a chat in every environment and compares its number of
+skills with the Mac's list.
 
 Update this guide with changes to setup, verification or publication. Keep project commands
 in project guides and change the iOS runbook when preview behavior changes.

@@ -54,9 +54,9 @@ to `~/.swiftpm`. The tests still run.
 
 ## Verify the skills
 
-The bootstrap links the guide and reference folder, the [shared skills](../../config/cloud-skills.txt),
-`swiftui-pro`, `ios-accessibility` and selected app skills. Check each link with
-`test ~/.agents/skills/hig -ef .agents/skills/hig` or the equivalent for its source.
+Skills come from the project's list, as in
+[the environment guide](cloud-environments.md#skills-come-from-one-list). Run
+`python3 /workspace/agent-tooling/scripts/cloud_skills.py` to set them up and name any that are missing.
 Check the active skill list and open the required entries through the skill provider.
 A readable file alone proves only that the file is present.
 
