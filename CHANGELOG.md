@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say that a Cloud environment should attach repositories from one GitHub account, why gh fails otherwise,
+  and how to read a private one from the Mini instead.
+
 - Say that a private repository needs the full `.git` address in a Cloud setup, and how **Continue setup** behaves.
 
 - Say that a Cloud environment missing from the new-chat list is an OpenAI bug, how to start a chat in

@@ -14,7 +14,8 @@ For a task on an existing iOS computer, start with the [iOS runbook](codex-cloud
    unfinished work in the setup chat before publishing anything from it.
 3. For a new environment, choose **Create environment**. Keep it private unless sharing
    was requested. Attach the project and [agent-tooling](https://github.com/pdugan20/agent-tooling)
-   on its default branch as sibling checkouts. Confirm each is allowed in this workspace.
+   on its default branch as sibling checkouts, unless they belong to
+   [different GitHub accounts](#one-github-account-per-environment). Confirm each is allowed in this workspace.
    Use only the access and private ports the project needs.
 
 ## Skills come from one list
@@ -27,7 +28,8 @@ A Mac and Cloud read the same list, so a skill is added or removed once.
 | The same for a team's repository, which can't hold a personal list | `config/skill-projects.json` in the private workflows repository |
 | Which skills are in each group, and why any skill is left out | `config/skill-groups.json` and `docs/skills-by-project.md` there |
 
-Attach `agent-tooling`, the private workflows repository and any repository the listed skills live in. Public skill
+Attach `agent-tooling`, the private workflows repository and any repository the listed skills live in, or follow
+[One GitHub account per environment](#one-github-account-per-environment) when they belong to another account. Public skill
 repositories don't need attaching, because setup downloads them. Add these lines to the install script, after the
 project's own steps.
 
@@ -81,6 +83,38 @@ greyed out until something in the settings has changed and been saved.
 Inspect the [bootstrap](../../scripts/bootstrap.sh) in the trusted checkout, then run the two lines from
 [Skills come from one list](#skills-come-from-one-list) as the ordinary task user. They keep other links and stop on
 conflicts. Keep credentials out of scripts and snapshots.
+
+### One GitHub account per environment
+
+Attach repositories from one GitHub account only. Cloud adds the sign-in to GitHub requests by itself. With
+repositories from two accounts attached, it signs in only when the address names a repository. `gh pr`, `gh api user`
+and `gh api graphql` don't, so they fail with `HTTP 401: Bad credentials`, and setting another token doesn't help.
+
+On January 1, 2027, five such requests failed in an environment with two accounts attached and worked in two
+environments with one. Detaching the second account fixed them in the same environment's setup chat.
+
+For repositories from another account, put these lines in the install script before anything that uses them.
+
+```bash
+[[ -d /workspace/agent-tooling ]] || git clone https://github.com/pdugan20/agent-tooling.git /workspace/agent-tooling
+bash /workspace/agent-tooling/scripts/cloud-from-mini.sh NAME
+```
+
+The first works for any public repository. The second is for a private one. It reads it from the Mini, which decides what
+it shares, and it can't push. `cloud-update.sh` updates both at the start of each chat and says which account `gh` uses.
+
+`gh --attach` can't upload an image from Cloud with any sign-in. Others have reported it to OpenAI. It wasn't tested
+here.
+
+Sources, checked January 1, 2027. Read them again before changing this section.
+
+- [Codex, limit GitHub repository access](https://learn.chatgpt.com/docs/environments/cloud-environments#limit-github-repository-access).
+  `gh` is meant to work in Cloud for viewing pull requests and issues. Nothing found there about two accounts.
+- [#57884](https://github.com/openai/codex/issues/57884), a supplied token is replaced with Cloud's own sign-in, and
+  [#54634](https://github.com/openai/codex/issues/54634), setting `GH_TOKEN` didn't help with two accounts.
+- [#56426](https://github.com/openai/codex/issues/56426), other problems with two accounts, which ended for one person
+  after disconnecting the second.
+- [#57534](https://github.com/openai/codex/issues/57534), image uploads with `gh --attach` fail in Cloud.
 
 ### Make the project's Node the default
 

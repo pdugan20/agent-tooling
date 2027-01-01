@@ -43,6 +43,31 @@ class CloudUpdateTests(unittest.TestCase):
         self.git(repo, "add", name)
         self.git(repo, "commit", "--quiet", "-m", name)
 
+    def gh(self, answer):
+        """Put a stand-in gh first on PATH. It counts how often it's asked."""
+        folder = self.base / "bin"
+        folder.mkdir(exist_ok=True)
+        (folder / "gh").write_text(f'#!/bin/bash\necho "$*" >>"$HOME/asked"\n{answer}\n')
+        (folder / "gh").chmod(0o755)
+        (folder / "sleep").write_text("#!/bin/bash\n")
+        (folder / "sleep").chmod(0o755)
+        self.env["PATH"] = f"{folder}:{os.environ['PATH']}"
+        self.env["CODEX_ENVIRONMENT_ID"] = "example"
+
+    def test_says_who_gh_is_signed_in_as(self):
+        self.gh("echo someone")
+        self.assertIn("GitHub: gh is signed in as someone", self.update())
+
+    def test_reports_gh_that_cannot_sign_in(self):
+        self.gh("echo 'Bad credentials' >&2; exit 1")
+        self.assertIn("gh can't sign in", self.update(code=1))
+        self.assertEqual(len((self.base / "asked").read_text().splitlines()), 2)
+
+    def test_leaves_gh_alone_outside_cloud(self):
+        self.gh("exit 1")
+        del self.env["CODEX_ENVIRONMENT_ID"]
+        self.assertNotIn("GitHub:", self.update())
+
     def update(self, code=0):
         result = subprocess.run(
             ["bash", str(SCRIPT), str(self.workspace)],

@@ -30,6 +30,23 @@ update() {
   echo "$name: new commits: $(git -C "$repo" rev-list --count "$before..HEAD"), now at $(git -C "$repo" rev-parse --short HEAD)"
 }
 
+# gh stops working in an environment with repositories from two GitHub accounts, and every command
+# that isn't about one repository's address then fails with a sign-in error. Say so at the start.
+check_github() {
+  local account try
+  [[ -n ${CODEX_ENVIRONMENT_ID:-} ]] && command -v gh >/dev/null || return 0
+  for try in 1 2; do
+    if account=$(gh api user --jq .login 2>/dev/null) && [[ -n $account ]]; then
+      echo "GitHub: gh is signed in as $account"
+      return
+    fi
+    ((try == 2)) || sleep 2
+  done
+  echo "GitHub: gh can't sign in, so pull request commands will fail. See One GitHub account per" \
+    "environment in global/reference/cloud-environments.md." >&2
+  return 1
+}
+
 # In a function, so Bash has read all of it before this file updates itself.
 main() {
   local folder=${1:-/workspace} git_dir failed=0
@@ -37,6 +54,7 @@ main() {
     [[ -e $git_dir ]] || continue
     update "$(dirname "$git_dir")" || failed=1
   done
+  check_github || failed=1
   # Run the version that was just pulled. Code 3 means a skill is missing, which its output says.
   python3 "$(dirname "${BASH_SOURCE[0]}")/cloud_skills.py" "$folder" || (($? == 3)) || failed=1
   exit "$failed"
