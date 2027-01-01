@@ -18,6 +18,10 @@ the work estimate, and name what you're waiting for.
 Report when a step finishes, something is blocked or the plan changes. Say what's done, what
 was checked and what's left. Patrick should never have to ask.
 
+While he's in the chat, don't wait silently for more than about a minute. Split a longer wait, and
+say what's still running. A chat that waited three to five minutes looked stopped to him, twice on
+January 1, 2027. That limit is his preference, so it has no outside source.
+
 ## Watch the other session
 
 - Check its first step within 2 minutes. Most wrong commands and missing access show up there.
