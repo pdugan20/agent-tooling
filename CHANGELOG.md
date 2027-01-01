@@ -61,6 +61,10 @@ version when compatibility requires it.
 
 ### Fixed
 
+- Give a Cloud chat the skills its project lists, from the same list a Mac uses. Before, each environment had its own
+  script, and the check only looked for what that script had installed. Now it names any listed skill that's missing,
+  and an environment with no list is a problem. Changing the list no longer needs a new publish.
+
 - List the installed skills at the start of a Cloud chat and name any that are missing. Chats started from the
   command line weren't told about them, so they didn't use them.
 

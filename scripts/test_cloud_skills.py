@@ -1,5 +1,8 @@
 """Exercise cloud_skills.py against a made-up Cloud computer."""
 
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,8 +32,10 @@ class CloudSkillsTests(unittest.TestCase):
     def link(self, folder):
         (self.links / folder.name).symlink_to(folder)
 
-    def find(self):
-        ready, missing, left_out = cloud_skills.find(self.workspace, self.home, self.tooling)
+    def find(self, listed=None):
+        ready, missing, left_out = cloud_skills.find(
+            self.workspace, self.home, self.tooling, listed or {}
+        )
         return list(ready.values()), missing, left_out
 
     def test_lists_what_setup_linked_and_names_the_rest(self):
@@ -68,6 +73,105 @@ class CloudSkillsTests(unittest.TestCase):
         self.assertEqual(ready[0], "both (named only, ask first): Does x.")
         self.assertEqual(ready[1], "deploy (named only): Does x.")
         self.assertEqual(ready[2], "research (ask first): Does x.")
+
+    def listed(self, *folders, **values):
+        skills = {folder.name: str(folder) for folder in folders}
+        return {"projects": ["app"], "skills": skills, "needsMac": {}, "missing": [], **values}
+
+    def test_links_what_the_list_names_and_drops_what_it_does_not(self):
+        old, moved, kept = (self.skill("app", name) for name in ("old", "moved", "kept"))
+        cloud_skills.link(
+            self.listed(old, self.skill("before", "moved")), self.workspace, self.home
+        )
+        self.link(self.skill("app", "gone"))
+        self.link(kept)
+        (self.links / "broken").symlink_to(self.workspace / "nowhere")
+        broken = self.skill("app", "broken")
+        listed = self.listed(
+            self.writer, moved, broken, needsMac={"film": "needs a Mac"}, retired=["gone"]
+        )
+        cloud_skills.link(listed, self.workspace, self.home)
+        self.assertEqual((self.links / "moved").resolve(), moved)
+        (self.links / "moved").unlink()
+        self.link(self.skill("other", "moved"))
+        cloud_skills.link(listed, self.workspace, self.home)
+        self.assertEqual((self.links / "moved").resolve(), moved)
+        # Somebody else made the link to kept, so it stays without being listed.
+        names = sorted(path.name for path in self.links.iterdir())
+        self.assertEqual(names, ["broken", "kept", "moved", "writer"])
+        ready = ["broken: Does x.", "moved: Does x.", "writer: Does x."]
+        self.assertEqual(self.find(listed), (ready, [], ["film"]))
+
+    def test_names_a_listed_skill_that_is_missing_empty_or_hidden_by_another(self):
+        named, empty = self.skill("app", "named"), self.skill("app", "empty")
+        (empty / "SKILL.md").write_text("\n")
+        # Copies outside the workspace belong to someone else, so they stay and don't count.
+        for name in ("named", "lost"):
+            self.link(self.skill("../elsewhere", name))
+        away = self.skill("app", "away")
+        (self.links / "away").symlink_to(self.home / "unplugged")
+        listed = self.listed(named, empty, away, self.writer, missing=["lost"])
+        cloud_skills.link(listed, self.workspace, self.home)
+        self.assertEqual((self.links / "away").readlink(), self.home / "unplugged")
+        (self.links / "away").unlink()
+        (self.links / "writer").unlink()
+        self.assertEqual(self.find(listed), ([], ["away", "empty", "lost", "named", "writer"], []))
+
+    def test_drops_a_link_it_made_to_a_folder_outside_the_workspace(self):
+        outside = self.skill("../cache", "bought")
+        cloud_skills.link(self.listed(outside), self.workspace, self.home)
+        cloud_skills.link(self.listed(), self.workspace, self.home)
+        self.assertFalse((self.links / "bought").is_symlink())
+
+    def test_an_empty_list_expects_nothing(self):
+        self.link(self.writer)
+        self.assertEqual(self.find(self.listed()), ([], [], []))
+
+    def run_it(self):
+        script = self.tooling / "scripts/cloud_skills.py"
+        script.parent.mkdir(exist_ok=True)
+        script.write_text(Path(cloud_skills.__file__).read_text())
+        rules = self.tooling / "global/AGENTS.md"
+        rules.parent.mkdir(exist_ok=True)
+        rules.write_text("`no`\n## Load these when\n| Draw | `draw-rules`, `~/a.md` |\n## Next\n")
+        return subprocess.run(
+            [sys.executable, str(script), str(self.workspace)],
+            env={"HOME": str(self.home)},
+            capture_output=True,
+            text=True,
+        )
+
+    def test_says_when_no_list_covers_the_project(self):
+        self.link(self.writer)
+        result = self.run_it()
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn("Skills ready: 1. Missing: none.\nProblem: No list covers", result.stdout)
+
+    def test_sets_up_the_private_list_and_names_rules_it_leaves_out(self):
+        listed = self.listed(self.writer, needsMac={"film": "needs a Mac"}, problems=[])
+        script = self.workspace / cloud_skills.PROJECT_LISTS
+        script.parent.mkdir(parents=True)
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Skills ready: 1. Missing: none.\nChecked against the list", result.stdout)
+        self.assertIn("need a Mac: film.", result.stdout)
+        self.assertIn("doesn't list them: draw-rules.", result.stdout)
+        (self.writer / "SKILL.md").unlink()
+        result = self.run_it()
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("Missing: writer.", result.stdout)
+        (self.links / "writer").unlink()
+        listed["problems"] = ["Two skills are called writer"]
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Problem: Two skills are called writer.", result.stdout)
+        self.assertFalse((self.links / "writer").is_symlink())
+        script.write_text("raise SystemExit('broken list')\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("broken list", result.stderr)
 
     def test_reads_short_folded_and_long_descriptions(self):
         for text in (
