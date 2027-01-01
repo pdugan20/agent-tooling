@@ -79,29 +79,43 @@ class CloudSkillsTests(unittest.TestCase):
         return {"projects": ["app"], "skills": skills, "needsMac": {}, "missing": [], **values}
 
     def test_links_what_the_list_names_and_drops_what_it_does_not(self):
-        old, moved = self.skill("app", "old"), self.skill("app", "moved")
-        self.link(old)
-        (self.links / "moved").symlink_to(self.workspace / "before/moved")
-        (self.links / "mine").symlink_to(self.home)
-        self.assertFalse((self.links / "writer").exists())
-        listed = self.listed(self.writer, moved, needsMac={"film": "needs a Mac"})
+        old, moved, kept = (self.skill("app", name) for name in ("old", "moved", "kept"))
+        cloud_skills.link(
+            self.listed(old, self.skill("before", "moved")), self.workspace, self.home
+        )
+        self.link(self.skill("app", "gone"))
+        self.link(kept)
+        (self.links / "broken").symlink_to(self.workspace / "nowhere")
+        broken = self.skill("app", "broken")
+        listed = self.listed(
+            self.writer, moved, broken, needsMac={"film": "needs a Mac"}, retired=["gone"]
+        )
         cloud_skills.link(listed, self.workspace, self.home)
         self.assertEqual((self.links / "moved").resolve(), moved)
-        self.assertEqual(
-            sorted(path.name for path in self.links.iterdir()), ["mine", "moved", "writer"]
-        )
-        (self.links / "mine").unlink()
-        ready = ["moved: Does x.", "writer: Does x."]
+        (self.links / "moved").unlink()
+        self.link(self.skill("other", "moved"))
+        cloud_skills.link(listed, self.workspace, self.home)
+        self.assertEqual((self.links / "moved").resolve(), moved)
+        # Somebody else made the link to kept, so it stays without being listed.
+        names = sorted(path.name for path in self.links.iterdir())
+        self.assertEqual(names, ["broken", "kept", "moved", "writer"])
+        ready = ["broken: Does x.", "moved: Does x.", "writer: Does x."]
         self.assertEqual(self.find(listed), (ready, [], ["film"]))
 
-    def test_names_a_listed_skill_that_is_missing_or_hidden_by_another(self):
-        named = self.skill("app", "named")
-        other = self.skill("other", "named")
-        self.link(other)
-        listed = self.listed(named, self.writer, missing=["lost"])
-        cloud_skills.link(listed, self.workspace / "nowhere", self.home)
+    def test_names_a_listed_skill_that_is_missing_empty_or_hidden_by_another(self):
+        named, empty = self.skill("app", "named"), self.skill("app", "empty")
+        (empty / "SKILL.md").write_text("\n")
+        # Copies outside the workspace belong to someone else, so they stay and don't count.
+        for name in ("named", "lost"):
+            self.link(self.skill("../elsewhere", name))
+        listed = self.listed(named, empty, self.writer, missing=["lost"])
+        cloud_skills.link(listed, self.workspace, self.home)
         (self.links / "writer").unlink()
-        self.assertEqual(self.find(listed), ([], ["lost", "named", "writer"], []))
+        self.assertEqual(self.find(listed), ([], ["empty", "lost", "named", "writer"], []))
+
+    def test_an_empty_list_expects_nothing(self):
+        self.link(self.writer)
+        self.assertEqual(self.find(self.listed()), ([], [], []))
 
     def run_it(self):
         script = self.tooling / "scripts/cloud_skills.py"
@@ -135,6 +149,13 @@ class CloudSkillsTests(unittest.TestCase):
         self.assertIn("doesn't list them: draw-rules.", result.stdout)
         (self.writer / "SKILL.md").unlink()
         self.assertIn("Missing: writer.", self.run_it().stdout)
+        (self.links / "writer").unlink()
+        listed["problems"] = ["Two skills are called writer"]
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 3)
+        self.assertIn("Problem: Two skills are called writer.", result.stdout)
+        self.assertFalse((self.links / "writer").is_symlink())
         script.write_text("raise SystemExit('broken list')\n")
         result = self.run_it()
         self.assertEqual(result.returncode, 1)

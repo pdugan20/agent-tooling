@@ -47,18 +47,26 @@ def project_list(workspace: Path) -> dict:
 
 
 def link(listed: dict, workspace: Path, home: Path) -> None:
-    """Point each link at the listed source, and drop links to skills no longer listed."""
+    """Link each listed skill, and drop links this made before or that the list retires."""
     links = home / ".agents/skills"
-    wanted = {name: Path(source) for name, source in listed["skills"].items()}
-    for path in sorted(links.iterdir()) if links.is_dir() else []:
-        ours = path.is_symlink() and path.readlink().is_relative_to(workspace)
-        if ours and not (path.name in wanted and path.readlink() == wanted[path.name]):
+    record = home / ".agents/cloud-skills.json"
+    made = json.loads(record.read_text()) if record.is_file() else {}
+    wanted = listed["skills"]
+    for name in sorted({*made, *wanted, *listed.get("retired", [])}):
+        path = links / name
+        # Another checkout here can have its own copy of a listed skill. The list says which to use.
+        ours = path.is_symlink() and path.resolve().is_relative_to(workspace)
+        if ours and str(path.readlink()) != wanted.get(name):
             path.unlink()
     links.mkdir(parents=True, exist_ok=True)
     for name, source in wanted.items():
         path = links / name
-        if not path.is_symlink() and not path.exists():
+        if path.is_symlink() and not path.exists():
+            path.unlink()
+        if not path.exists():
             path.symlink_to(source)
+    if made != wanted:
+        record.write_text(json.dumps(wanted, indent=2) + "\n")
 
 
 def rules_mention(tooling: Path) -> set[str]:
@@ -94,16 +102,22 @@ def find(workspace: Path, home: Path, tooling: Path, listed: dict) -> Skills:
         for name in names(path)
     }
     ready = {}
-    expected = {name: Path(source) for name, source in listed.get("skills", {}).items()}
-    expected = expected or {name: tooling / ".agents/skills" / name for name in everyday}
+    expected = {name: tooling / ".agents/skills" / name for name in everyday}
+    if listed:
+        expected = {name: Path(source) for name, source in listed["skills"].items()}
     missing = set(expected) | set(listed.get("missing", []))
     sources = {path for path in workspace.glob("*/.agents/skills") if path.parents[1] != tooling}
     for folder in sorted(links.iterdir()) if links.is_dir() else []:
+        if listed and folder.name not in expected:
+            continue  # A leftover copy can't stand in for a skill the list couldn't find.
         try:
             text = (folder / "SKILL.md").read_text()
             settings = folder / "agents/openai.yaml"
             policy = settings.read_text() if settings.is_file() else ""
         except (OSError, UnicodeError):
+            missing.add(folder.name)
+            continue
+        if not text.strip():
             missing.add(folder.name)
             continue
         source = folder.resolve()
@@ -133,7 +147,9 @@ def main() -> int:
     workspace = parser.parse_args().workspace.resolve()
     listed = project_list(workspace)
     problems = listed.get("problems", [])
-    if listed:
+    if problems:
+        pass  # Two sources disagree, so leave the links alone until the list is fixed.
+    elif listed:
         try:
             link(listed, workspace, home)
         except OSError as error:
