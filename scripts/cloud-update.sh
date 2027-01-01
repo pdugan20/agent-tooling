@@ -33,17 +33,21 @@ update() {
 # gh stops working in an environment with repositories from two GitHub accounts, and every command
 # that isn't about one repository's address then fails with a sign-in error. Say so at the start.
 check_github() {
-  local account try
+  local answer try
   [[ -n ${CODEX_ENVIRONMENT_ID:-} ]] && command -v gh >/dev/null || return 0
   for try in 1 2; do
-    if account=$(gh api user --jq .login 2>/dev/null) && [[ -n $account ]]; then
-      echo "GitHub: gh is signed in as $account"
+    if answer=$(gh api user --jq .login 2>&1); then
+      echo "GitHub: gh is signed in as $answer"
       return
     fi
     ((try == 2)) || sleep 2
   done
-  echo "GitHub: gh can't sign in, so pull request commands will fail. See One GitHub account per" \
-    "environment in global/reference/cloud-environments.md." >&2
+  if [[ $answer == *401* ]]; then
+    echo "GitHub: gh can't sign in, so pull request commands will fail. See One GitHub account per" \
+      "environment in global/reference/cloud-environments.md." >&2
+  else
+    echo "GitHub: couldn't check gh's sign-in: ${answer##*$'\n'}" >&2
+  fi
   return 1
 }
 

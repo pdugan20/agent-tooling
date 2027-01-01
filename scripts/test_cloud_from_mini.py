@@ -29,7 +29,7 @@ class CloudFromMiniTests(unittest.TestCase):
             "GIT_COMMITTER_NAME": "Test",
             "GIT_COMMITTER_EMAIL": "test@example.com",
         }
-        tools = self.base / "tools"
+        tools = self.base / "tools 100%"
         tools.mkdir()
         shutil.copy(SCRIPTS / "cloud-from-mini.sh", tools)
         (tools / "mini_ssh.py").write_text(CONNECTION)
@@ -77,11 +77,21 @@ class CloudFromMiniTests(unittest.TestCase):
             "cloud-serve-repo notes", self.git(self.checkout, "remote", "get-url", "origin")
         )
 
+    def test_changes_nothing_when_the_mini_is_away(self):
+        self.git(self.base, "clone", "--quiet", str(self.source), str(self.checkout))
+        before = (self.checkout / ".git/config").read_text()
+        self.source.rename(self.base / "away")
+        self.assertEqual(self.run_script("notes", str(self.workspace)).returncode, 1)
+        self.assertEqual((self.checkout / ".git/config").read_text(), before)
+
     def test_cannot_push(self):
+        self.git(self.base, "clone", "--quiet", str(self.source), str(self.checkout))
+        self.git(self.checkout, "config", "remote.origin.pushurl", str(self.source))
         self.run_script("notes", str(self.workspace))
         self.git(self.checkout, "commit", "--quiet", "--allow-empty", "-m", "mine")
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.git(self.checkout, "push", "--quiet", "origin", "HEAD:refs/heads/mine")
+        for extra in ("--dry-run", "--quiet"):
+            with self.subTest(extra), self.assertRaises(subprocess.CalledProcessError):
+                self.git(self.checkout, "push", extra, "origin", "HEAD:refs/heads/mine")
         self.assertEqual(self.git(self.source, "branch", "--list", "mine"), "")
 
     def test_refuses_an_unsafe_name(self):

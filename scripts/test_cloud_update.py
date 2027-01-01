@@ -59,9 +59,15 @@ class CloudUpdateTests(unittest.TestCase):
         self.assertIn("GitHub: gh is signed in as someone", self.update())
 
     def test_reports_gh_that_cannot_sign_in(self):
-        self.gh("echo 'Bad credentials' >&2; exit 1")
+        self.gh("echo 'gh: Bad credentials (HTTP 401)' >&2; exit 1")
         self.assertIn("gh can't sign in", self.update(code=1))
         self.assertEqual(len((self.base / "asked").read_text().splitlines()), 2)
+
+    def test_does_not_blame_the_sign_in_for_an_outage(self):
+        self.gh("echo 'gh: Server Error (HTTP 502)' >&2; exit 1")
+        result = self.update(code=1)
+        self.assertIn("couldn't check gh's sign-in: gh: Server Error (HTTP 502)", result)
+        self.assertNotIn("can't sign in", result)
 
     def test_leaves_gh_alone_outside_cloud(self):
         self.gh("exit 1")
