@@ -146,12 +146,10 @@ they still ran.
 Patrick starts cloud chats from the Mac app or the command line. Don't start them from the browser for him, and don't
 use the browser list to decide whether an environment works. To start one that's missing:
 
-1. On a Mac, read `~/.codex/local/cloud-chats.md` when it exists. It names the launcher that opens one in the Mac app.
-2. From the command line, run `codex --cloud --env ENV_ID`.
-
-A chat started this way doesn't get the Codex custom instructions, so put the lines from
-[What a new Cloud chat knows](#what-a-new-cloud-chat-knows) in its first message. On December 31, three of three
-started from the command line and continued in the browser didn't read the shared rules or use a skill.
+1. On a Mac, read `~/.codex/local/cloud-chats.md` when it exists. It names the launcher that opens one in the Mac app
+   and sends the shared rules.
+2. From the command line, run `codex exec --cloud --env ENV_ID` with the lines from
+   [What a new Cloud chat knows](#what-a-new-cloud-chat-knows) at the top of the prompt.
 
 These are the reports. A daily ChatGPT task called **Watch Codex Cloud bugs** reads the first four and messages Patrick
 when something changes, so don't add another watcher or file the same bug again.
@@ -193,14 +191,23 @@ An instruction can still be missed. Anthropic says agents follow one
 [nearly every time](https://code.claude.com/docs/en/best-practices), without a guarantee. Keep a rule that can't have
 exceptions in a check, such as CI or a branch rule.
 
-Start a command-line chat that has to change files with `--effort persistent`:
+A command can hit a read-only disk. On December 31 that happened with and without `--effort persistent`. A chat can
+ask for write access and try again. `--sandbox` and `developer_instructions` are refused with `--cloud`.
 
-```bash
-codex exec --cloud --env ENV_ID -m gpt-6.3-astra --effort persistent --json - < prompt.md
-```
+### Skills
 
-On December 31 this could write, and two chats on `gpt-6.2-sol` without it got a read-only disk, so their update
-failed. `--sandbox` and `developer_instructions` are refused with `--cloud`.
+OpenAI says Cloud chats get [skills stored in the repository](https://learn.chatgpt.com/docs/environments/cloud-environments#current-limitations),
+and that personal skills on a Mac don't sync. Setup links ours into `~/.agents/skills`. On December 31, 2026, chats
+started in the browser listed and used them. Chats started from the command line in all nine environments listed
+none, in the first message or the second, although every link worked.
+
+So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It prints what's ready, what's
+missing and what each skill is for, including the project's own. It marks the ones that wait to be named. The working
+agreement tells each chat to use that list and to say the count in its first reply. A missing skill needs the
+installer run again and the environment republished.
+
+To check that a chat picks skills without being told, give a new one an ordinary task that fits a skill, don't name the
+skill, and read its commands for that `SKILL.md`.
 
 ### Check this again
 

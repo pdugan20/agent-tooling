@@ -61,6 +61,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- List the installed skills at the start of a Cloud chat and name any that are missing. Chats started from the
+  command line weren't told about them, so they didn't use them.
+
 - Add `scripts/cloud-tools-path.sh`, which makes new shells in a Cloud chat use the project's pinned
   Node. Five environments had other pins but were running the Cloud image's version.
 
