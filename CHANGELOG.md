@@ -8,6 +8,9 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say that a Cloud environment missing from the new-chat list is an OpenAI bug, how to start a chat in
+  one anyway, and which reports are being watched.
+
 - Say how Cloud chats get shared instructions, which ways of starting one are covered, and how to
   check it again.
 
@@ -57,6 +60,9 @@ version when compatibility requires it.
   overlap with skills that stay, or cover tools and advice no project needs (PAT-486).
 
 ### Fixed
+
+- List the installed skills at the start of a Cloud chat and name any that are missing. Chats started from the
+  command line weren't told about them, so they didn't use them.
 
 - Add `scripts/cloud-tools-path.sh`, which makes new shells in a Cloud chat use the project's pinned
   Node. Five environments had other pins but were running the Cloud image's version.

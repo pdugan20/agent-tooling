@@ -132,6 +132,39 @@ approved destination and shell-quote the message safely on both hosts. A queued
 message can arrive after the current turn finishes. Check the destination before
 retrying. This procedure was tested on the Mini only.
 
+## An environment is missing from the new-chat list
+
+First check that it's published. OpenAI says an environment
+[isn't available until then](https://learn.chatgpt.com/docs/environments/cloud-environments#an-environment-or-its-updates-arent-available-for-a-task).
+The `list_cloud_environments` app tool gives each environment's ID and says whether it's ready and runnable.
+
+If it's ready and still missing, this is a known OpenAI bug. The environment is fine, so don't rebuild, republish or
+replace it. On December 31, 2026 the bug hid every environment that uses a repository from the second connected GitHub
+account, in the Mac app and the browser. Settings still listed them, with that repository as "Unknown repository", and
+they still ran.
+
+Patrick starts cloud chats from the Mac app or the command line. Don't start them from the browser for him, and don't
+use the browser list to decide whether an environment works. To start one that's missing:
+
+1. On a Mac, read `~/.codex/local/cloud-chats.md` when it exists. It names the launcher that opens one in the Mac app
+   and sends the shared rules.
+2. From the command line, run `codex exec --cloud --env ENV_ID` with the lines from
+   [What a new Cloud chat knows](#what-a-new-cloud-chat-knows) at the top of the prompt.
+
+These are the reports. A daily ChatGPT task called **Watch Codex Cloud bugs** reads the first four and messages Patrick
+when something changes, so don't add another watcher or file the same bug again.
+
+- [#56426](https://github.com/openai/codex/issues/56426), several GitHub accounts. The closest match, with Patrick's
+  comment on it
+- [#66809](https://github.com/openai/codex/issues/66809), environments missing from the list
+- [#55757](https://github.com/openai/codex/issues/55757), a published environment missing from the list
+- [#71963](https://github.com/openai/codex/issues/71963), Patrick's request to start cloud chats with Full access
+- [#50182](https://github.com/openai/codex/issues/50182), the command line doesn't list environments
+
+Checked December 31, 2026, when all five were open. Look at them again before repeating any of this. If the Mac app's
+list shows every environment again, tell Patrick and ask before removing the launcher or changing the watcher. The
+watcher also follows the Full access request, which is separate.
+
 ## What a new Cloud chat knows
 
 A Cloud chat starts in `/workspace`, above every checkout. Codex [looks for AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
@@ -152,20 +185,29 @@ copy and the setting the same. They point to the files, so a rule changes in one
 | --- | --- |
 | On the web | It gets the setting. Two of two new chats updated their checkouts and read the files without being asked |
 | In the desktop app | The setting says it applies. Not tested |
-| `codex exec --cloud` | It doesn't get the setting. Put the lines at the top of the prompt |
+| `codex --cloud`, `codex exec --cloud` or the launcher | It doesn't get the setting. Put the lines in the first message |
 
 An instruction can still be missed. Anthropic says agents follow one
 [nearly every time](https://code.claude.com/docs/en/best-practices), without a guarantee. Keep a rule that can't have
 exceptions in a check, such as CI or a branch rule.
 
-Start a command-line chat that has to change files with `--effort persistent`:
+A command can hit a read-only disk. On December 31 that happened with and without `--effort persistent`. A chat can
+ask for write access and try again. `--sandbox` and `developer_instructions` are refused with `--cloud`.
 
-```bash
-codex exec --cloud --env ENV_ID -m gpt-6.3-astra --effort persistent --json - < prompt.md
-```
+### Skills
 
-On December 31 this could write, and two chats on `gpt-6.2-sol` without it got a read-only disk, so their update
-failed. `--sandbox` and `developer_instructions` are refused with `--cloud`.
+OpenAI says Cloud chats get [skills stored in the repository](https://learn.chatgpt.com/docs/environments/cloud-environments#current-limitations),
+and that personal skills on a Mac don't sync. Setup links ours into `~/.agents/skills`. On December 31, 2026, chats
+started in the browser listed and used them. Chats started from the command line in all nine environments listed
+none, in the first message or the second, although every link worked.
+
+So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It prints what's ready and what
+each skill is for, and marks the ones that wait to be named or approved. It names anything that should open and
+doesn't, and any project skill setup left out. The working agreement tells each chat to use that list and to say the
+count in its first reply. A missing skill needs the installer run again and the environment republished.
+
+To check that a chat picks skills without being told, give a new one an ordinary task that fits a skill, don't name the
+skill, and read its commands for that `SKILL.md`.
 
 ### Check this again
 
@@ -207,11 +249,13 @@ tools, dependencies or links change.
 - **Existing chats** keep their files. Repository refresh can update linked content
   without rerunning setup. It cannot create a new link just because the list changed.
 
-## Prove it in a fresh web chat
+## Prove it in a fresh chat
 
 Finish any setup review. Reopen the saved settings to catch draft conflicts or blank
-fields. Select the named location in Codex on the web. Start a new chat and include
-the expected sources, names, exclusions and project checks in this request.
+fields. Start a new chat in the environment from the Mac app or the command line. An agent can only
+use the command line, where the chat doesn't get the custom instructions or a list of skills. That
+proves tools, links and files. Ask Patrick to start one in the Mac app to prove that rules and skills load
+without being named. Include the expected sources, names, exclusions and project checks in this request.
 
 > Run pwd first. Before opening files, report the skills offered by the live catalog
 > and whether the Start skill and shared instructions were supplied. Read

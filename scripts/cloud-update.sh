@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring every checkout in a new Cloud chat up to its latest default branch.
+# Bring every checkout in a new Cloud chat up to its latest default branch, then list its skills.
 # Usage: bash cloud-update.sh [FOLDER]   FOLDER holds the checkouts and defaults to /workspace.
 #
 # A published environment opens with the code from when it was last published or refreshed.
@@ -37,6 +37,8 @@ main() {
     [[ -e $git_dir ]] || continue
     update "$(dirname "$git_dir")" || failed=1
   done
+  # Run the version that was just pulled. Code 3 means a skill is missing, which its output says.
+  python3 "$(dirname "${BASH_SOURCE[0]}")/cloud_skills.py" "$folder" || (($? == 3)) || failed=1
   exit "$failed"
 }
 main "$@"

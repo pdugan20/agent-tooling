@@ -115,7 +115,8 @@ In every Codex Cloud environment, Patrick approves enabling unrestricted interne
 access, private preview ports and other development tools as needed for the task.
 Honor required confirmations and the approval rules above.
 
-Before creating, changing or auditing a Cloud environment, follow
+Before starting a Cloud chat, when an environment is missing from the list, or before
+creating, changing or auditing one, follow
 `~/.codex/reference/cloud-environments.md` or open
 `agent-tooling/global/reference/cloud-environments.md` from the workspace.
 
@@ -126,3 +127,7 @@ For requested work on the Mini from Cloud, use `mini-ssh 'command'` or the
 checkout's `/workspace/agent-tooling/scripts/mini_ssh.py`. See the cloud environment
 guide for access checks. Otherwise skip Mac-only steps, including files under
 `~/.codex/local/`, and list what still needs checking there.
+
+In a Cloud chat, `cloud-update.sh` lists the skills that are set up. Your own list can leave them
+out. Use the ones that fit without waiting to be asked, within the limits it prints. Say in your
+first reply how many are ready and name any that are missing.
