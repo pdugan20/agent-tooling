@@ -42,7 +42,7 @@ reference file, a hook or a skill.
   title. If the original automatic title remains, retry once and check again. Leave any
   other edit alone. Retitle only when the task changes substantially.
 - A Cloud chat has no title tool. Once it knows its first task, run
-  `bash /workspace/agent-tooling/scripts/cloud-name-chat.sh NAME` there. If a name can't
+  `/bin/bash /workspace/agent-tooling/scripts/cloud-name-chat.sh NAME` there. If a name can't
   be set anywhere, say so and carry on.
 
 ## Needs his approval first

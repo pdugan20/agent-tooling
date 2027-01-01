@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-# Name this Codex Cloud chat. Usage: bash cloud-name-chat.sh NAME
+#!/bin/bash
+# Name this Codex Cloud chat. Usage: /bin/bash cloud-name-chat.sh NAME
 #
 # A Cloud chat has no tool for its own name, and Codex only sets one from a signed-in computer. So
 # this asks the Mini, where a private script does it and leaves a name someone chose alone.
@@ -12,7 +12,7 @@ export PATH=/usr/local/bin:/usr/bin:/bin
 name=${1:-}
 chat=${CODEX_THREAD_ID:-}
 if (($# != 1)) || ! [[ $name =~ ^[a-z0-9]+(-[a-z0-9]+){0,3}$ ]]; then
-  echo "Usage: bash cloud-name-chat.sh NAME, with one to four lowercase words joined by hyphens" >&2
+  echo "Usage: /bin/bash cloud-name-chat.sh NAME, with one to four lowercase words joined by hyphens" >&2
   exit 2
 fi
 if ! [[ $chat =~ ^[0-9a-f-]{36}$ ]]; then

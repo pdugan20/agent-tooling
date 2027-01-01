@@ -26,7 +26,7 @@ class CloudNameChatTests(unittest.TestCase):
 
     def name(self, *arguments, chat=CHAT):
         env = {"PATH": f"{self.folder}:{os.environ['PATH']}", "CODEX_THREAD_ID": chat}
-        command = ["bash", str(self.folder / SCRIPT.name), *arguments]
+        command = ["/bin/bash", str(self.folder / SCRIPT.name), *arguments]
         return subprocess.run(command, env=env, capture_output=True, text=True)
 
     def test_asks_the_mini_to_name_this_chat(self):
@@ -42,7 +42,7 @@ class CloudNameChatTests(unittest.TestCase):
         self.assertFalse((self.folder / "log").exists())
 
     def test_does_not_run_a_program_the_project_put_first(self):
-        for program in ("python3", "dirname", "ssh"):
+        for program in ("bash", "python3", "dirname", "ssh"):
             (self.folder / program).write_text(f"#!/bin/sh\ntouch {self.folder}/ran\n")
             (self.folder / program).chmod(0o755)
         self.assertEqual(self.name("saga-dialog-copy").returncode, 0)
