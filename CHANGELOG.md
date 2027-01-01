@@ -199,6 +199,10 @@ version when compatibility requires it.
 
 ### Changed
 
+- Cloud setup distinguishes skills outside the project's enabled groups from shared rules
+  that name an unknown skill. With a complete catalog, an unknown name stops setup before
+  it changes any links. Older lists keep the original message.
+
 - Switched the animation skills to their new versions, because the author merged them on 2026-12-25 and stopped updating
   the old ones. `animate` is now `emil-design-eng`, which comes back after PAT-486 removed it. `review-animations`,
   `animation-performance`, `find-animation-opportunities` and `remove-animations` are now ways to use
