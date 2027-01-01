@@ -11,7 +11,11 @@ SKIP = ("CHANGELOG", ".agents/", ".claude/")
 # Folders only this repository has, so a path that starts with one can't mean another repository.
 FOLDERS = ("global/", "scripts/")
 FENCE = re.compile(r"^ *(```+|~~~+).*?^ *\1[^\n]*$", re.M | re.S)
-LINK = re.compile(r"\[[^\]]*\]\(<?([^)>\s]+)>?\)")
+LINK = re.compile(
+    r"\[[^\]]*\]\(<?([^)>\s]+)>?(?: +[\"'(][^)]*)?\)|^ *\[[^\]^]+\]: *<?([^>\s]+)>?", re.M
+)
+# Words the docs use where a real name goes.
+EXAMPLE = re.compile(r"[*<>{}$…]|(?:^|[/.-])(?:NAME|FOLDER|PATH|FILE|ID|TIME)(?:[/.-]|$)")
 CODE = re.compile(r"`([^`\n]+)`")
 
 
@@ -32,24 +36,28 @@ def problems(path: Path, text: str, root: Path) -> list[str]:
     """Return every relative link and file path in a doc that leads nowhere."""
     text = FENCE.sub("", text)
     found = []
-    for link in LINK.findall(CODE.sub("", text)):
-        if re.match(r"[a-z][a-z0-9+.-]*:", link) or link.startswith("/"):
+    for inline, reference in LINK.findall(CODE.sub("", text)):
+        link = inline or reference
+        if re.match(r"[a-z][a-z0-9+.-]*:|//|/Users/", link):
             continue
         name, _, anchor = link.partition("#")
-        target = (path.parent / name) if name else path
-        if not target.exists():
+        # GitHub reads a leading slash as the top of the repository.
+        base = root if name.startswith("/") else path.parent
+        target = base / name.lstrip("/") if name else path
+        if target != path and not target.exists():
             found.append(f"{link} doesn't exist")
         elif (
             anchor
             and target.suffix == ".md"
-            and anchor not in anchors(target.read_text(encoding="utf-8"))
+            and anchor
+            not in anchors(text if target == path else target.read_text(encoding="utf-8"))
         ):
             found.append(f"{link} has no heading with that name")
     for code in CODE.findall(text):
-        name = code.strip().split(" ")[0].split("#")[0]
-        example = re.search(r"[*<>{}$…]|[A-Z]{4}", name)
-        if name.startswith(FOLDERS) and not example and not (root / name).exists():
-            found.append(f"{name} doesn't exist")
+        for word in code.split():
+            name = word.split("#")[0].rstrip(".,:;)")
+            if name.startswith(FOLDERS) and not EXAMPLE.search(name) and not (root / name).exists():
+                found.append(f"{name} doesn't exist")
     return found
 
 
@@ -70,15 +78,31 @@ class DocLinksTest(unittest.TestCase):
 
     def test_finds_what_moved(self) -> None:
         here = Path(__file__)
-        good = f"[a]({here.name}) [b](https://x.test/y) [c](#a-title)\n\n# A title\n"
-        self.assertEqual(
-            problems(here, "```\n[x](gone.md)\n```\n" + good.replace(" [c](#a-title)", ""), ROOT),
-            [],
-        )
-        gone = FOLDERS[0] + "gone.sh"
-        text = f"[x](gone.md) and `{gone} --now` and `{FOLDERS[0]}NAME.sh`"
-        self.assertEqual(len(problems(here, text, ROOT)), 2)
-        self.assertIn("a-title", anchors(good))
+        first = FOLDERS[0]
+        for text in (
+            "[x](gone.md)",
+            '[x](gone.md "A title")',
+            "[x][y]\n\n[y]: gone.md",
+            "[x](/gone.md)",
+            "[x](#gone)",
+            f"`{first}gone.sh`",
+            f"`bash {first}gone.sh --now`",
+            f"`{first}GONE.md`",
+        ):
+            with self.subTest(text):
+                self.assertEqual(len(problems(here.with_suffix(".md"), text, ROOT)), 1)
+
+    def test_leaves_the_rest_alone(self) -> None:
+        here = Path(__file__)
+        for text in (
+            f"[a]({here.name}) [b](https://x.test/y) [c](mailto:a@x.test)",
+            "```\n[x](gone.md)\n```",
+            f"`{FOLDERS[0]}NAME.sh` and `{FOLDERS[0]}*.md`",
+            "`elsewhere/gone.sh`",
+        ):
+            with self.subTest(text):
+                self.assertEqual(problems(here, text, ROOT), [])
+        self.assertEqual(anchors("# A title\n## A title\n"), {"a-title", "a-title-1"})
 
 
 if __name__ == "__main__":
