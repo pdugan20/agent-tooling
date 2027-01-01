@@ -146,8 +146,16 @@ def main() -> int:
     workspace = parser.parse_args().workspace.resolve()
     listed = project_list(workspace)
     problems = listed.get("problems", [])
+    mentioned = rules_mention(TOOLING) if listed else set()
+    unknown: set[str] = set()
+    if "knownSkills" in listed:
+        # A project can also supply its own skills outside the shared groups.
+        known = {*listed["knownSkills"], *listed["skills"], *listed["needsMac"], *listed["missing"]}
+        unknown = mentioned - known
+        for name in sorted(unknown):
+            problems.append(f"Unknown skill in shared rules: {name}")
     if problems:
-        pass  # Two sources disagree, so leave the links alone until the list is fixed.
+        pass  # Leave existing links alone until the configuration is fixed.
     elif listed:
         try:
             link(listed, workspace, home)
@@ -164,10 +172,15 @@ def main() -> int:
         print(f"Checked against the list for {', '.join(listed['projects'])}.")
         if left_out:
             print(f"Left out because they need a Mac: {left_out}.")
-        unlisted = rules_mention(TOOLING) - {*skills.ready, *skills.missing, *skills.left_out}
+        unlisted = mentioned - unknown - {*skills.ready, *skills.missing, *skills.left_out}
         if unlisted:
             others = ", ".join(sorted(unlisted))
-            print(f"The shared rules mention these, and this project doesn't list them: {others}.")
+            if "knownSkills" in listed:
+                print(f"Outside this project's enabled groups: {others}.")
+            else:  # Older lists cannot distinguish an unknown skill from a disabled group.
+                print(
+                    f"The shared rules mention these, and this project doesn't list them: {others}."
+                )
     elif left_out:
         print(f"Not set up here (new, or need approval or a Mac): {left_out}.")
     print(f"{INTRO}\nEach one is at {home}/.agents/skills/NAME/SKILL.md.")

@@ -1,6 +1,7 @@
 """Exercise cloud_skills.py against a made-up Cloud computer."""
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -172,6 +173,43 @@ class CloudSkillsTests(unittest.TestCase):
         result = self.run_it()
         self.assertEqual(result.returncode, 1)
         self.assertIn("broken list", result.stderr)
+
+    def test_shared_rules_are_readable_and_reference_paths_resolve(self):
+        root = cloud_skills.TOOLING
+        self.assertTrue(cloud_skills.rules_mention(root), "Cannot find the shared skill table")
+        paths = re.compile(
+            r"(?:~/\.codex/reference/|agent-tooling/global/reference/)([\w./-]+\.md)"
+        )
+        for page in (root / "global").rglob("*.md"):
+            for name in paths.findall(page.read_text()):
+                self.assertTrue((root / "global/reference" / name).is_file(), f"{page}: {name}")
+
+    def test_a_project_skill_can_satisfy_a_rule_outside_the_groups(self):
+        script = self.workspace / cloud_skills.PROJECT_LISTS
+        script.parent.mkdir(parents=True)
+        listed = self.listed(self.skill("app", "draw-rules"), knownSkills=["writer"])
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn("Problem:", result.stdout)
+        self.assertNotIn("Outside this project", result.stdout)
+
+    def test_known_omission_is_information_and_stale_rule_stops_before_linking(self):
+        script = self.workspace / cloud_skills.PROJECT_LISTS
+        script.parent.mkdir(parents=True)
+        listed = self.listed(self.writer, knownSkills=["writer"])
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Unknown skill in shared rules: draw-rules", result.stdout)
+        self.assertFalse((self.links / "writer").is_symlink())
+
+        listed["knownSkills"].append("draw-rules")
+        script.write_text(f"print({json.dumps(listed)!r})\n")
+        result = self.run_it()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Outside this project's enabled groups: draw-rules", result.stdout)
+        self.assertNotIn("Problem:", result.stdout)
 
     def test_reads_short_folded_and_long_descriptions(self):
         for text in (
