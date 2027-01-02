@@ -55,14 +55,15 @@ check_github() {
 }
 
 # The note lives in one file, and ChatGPT's settings need a copy of it. The stamp changes with the
-# note, so a chat started from an old copy says so.
+# note. An old one fails this script, because a chat that only saw a warning still said it was ready.
 check_note() {
   local file=$1/cloud-start-note.md current
   current=$(sed -n 's/.*--note \([0-9a-f]\{8\}\).*/\1/p' "$file")
   [[ -n $current && $2 == "$current" ]] && return
   echo "Problem: this chat was started with an old copy of the start note. The current one is in" \
     "global/reference/cloud-start-note.md. Tell Patrick to paste it into ChatGPT's Codex custom" \
-    "instructions, or to update the launcher's Mac. Carry on with the rules below."
+    "instructions, or to update the launcher's Mac. Carry on with the rules above." >&2
+  return 1
 }
 
 # In a function, so Bash has read all of it before this file updates itself.
@@ -86,9 +87,9 @@ main() {
   check_github || failed=1
   # Run the version that was just pulled. Code 3 means a skill is missing, which its output says.
   python3 "$(dirname "${BASH_SOURCE[0]}")/cloud_skills.py" "$folder" || (($? == 3)) || failed=1
-  check_note "$reference" "$note"
   echo
   cat "$reference/cloud-chat-rules.md"
+  check_note "$reference" "$note" || failed=1
   exit "$failed"
 }
 main "$@"

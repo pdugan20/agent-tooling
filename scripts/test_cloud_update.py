@@ -87,9 +87,9 @@ class CloudUpdateTests(unittest.TestCase):
 
     def test_an_old_note_is_reported(self):
         self.assertNotIn("old copy", self.update("--note", STAMP))
-        for old in (["--note", "00000000"], ["--note"], []):
+        for old in (["--note", "00000000"], ["--note"], [str(self.workspace)]):
             with self.subTest(old=old):
-                self.assertIn("old copy of the start note", self.update(*old))
+                self.assertIn("old copy of the start note", self.update(*old, code=1))
 
     def test_ends_with_the_rules(self):
         rules = (REFERENCE / "cloud-chat-rules.md").read_text()
@@ -97,7 +97,7 @@ class CloudUpdateTests(unittest.TestCase):
 
     def update(self, *args, code=0):
         result = subprocess.run(
-            ["bash", str(SCRIPT), str(self.workspace), *args],
+            ["bash", str(SCRIPT), str(self.workspace), *(args or ["--note", STAMP])],
             env=self.env,
             capture_output=True,
             text=True,
