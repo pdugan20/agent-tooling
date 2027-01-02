@@ -170,7 +170,7 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(after["hooks"]["path"], original["hooks"]["path"])
         self.assertEqual(
             [entry["hooks"][0]["statusMessage"] for entry in after["hooks"]["PreToolUse"]],
-            ["Checking agent push scope"],
+            ["Checking agent push scope", "Checking for a heavy job"],
         )
         self.assertEqual(after["mcp_servers"]["external"], original["mcp_servers"]["external"])
         self.assertIn(str(ideate.resolve()), [item["path"] for item in after["skills"]["config"]])

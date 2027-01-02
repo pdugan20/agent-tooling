@@ -105,6 +105,12 @@ its lower pull requests land. Its refusal names the files and the `Agent-Scope:`
 declares them. Codex skips the entry until it is reviewed and trusted in `/hooks`. The hook allows the push when it
 cannot read the repository.
 
+Setup also registers `global/hooks/heavy_job_line.py` as a Codex `PreToolUse` hook on shell commands. On a machine that
+runs the private memory guard, it puts full test runs, type checks, lint and builds in the guard's waiting line, and
+leaves the rest of the command alone. It covers Codex only. What counts as heavy is listed in the hook. Codex skips it
+until it is reviewed and trusted in `/hooks`. [Rewriting a command](https://learn.chatgpt.com/docs/hooks) is documented,
+checked January 1, 2027.
+
 Setup also registers `global/hooks/pr_link_check.py` as a `Stop` hook for both tools. It reads the finished reply and,
 once per turn, sends it back when a pull request appears as a bare `#N` or, for a repository listed in the private
 `~/.codex/local/linear-review-repos.txt`, as a GitHub link without its Linear review link. Code blocks and inline code

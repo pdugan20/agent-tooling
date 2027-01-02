@@ -40,6 +40,9 @@ MCP_TOOL_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 # until it is reviewed and trusted in /hooks.
 PUSH_SCOPE_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/agent_push_scope.py"
 PUSH_SCOPE_HOOK_MATCHER = r"^(Bash|exec_command|shell|shell_command|functions\.exec_command)$"
+# Puts full test runs, type checks and builds in the machine's waiting line. See
+# global/hooks/heavy_job_line.py.
+HEAVY_JOB_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/heavy_job_line.py"
 # Sends a reply back once when it mentions a pull request without the link pair
 # from global/AGENTS.md. See global/hooks/pr_link_check.py. Stop takes no matcher.
 PR_LINK_HOOK = Path(__file__).resolve().parents[1] / "global/hooks/pr_link_check.py"
@@ -287,7 +290,7 @@ def resolve_mcp_commands(
     return resolved_servers
 
 
-def _render_push_scope_hook(hook_path: Path) -> str:
+def _render_shell_hook(hook_path: Path, timeout: int, status: str) -> str:
     command = f"python3 {shlex.quote(str(hook_path))}"
     return (
         "[[hooks.PreToolUse]]\n"
@@ -295,8 +298,8 @@ def _render_push_scope_hook(hook_path: Path) -> str:
         "[[hooks.PreToolUse.hooks]]\n"
         'type = "command"\n'
         f"command = {json.dumps(command)}\n"
-        "timeout = 30\n"
-        'statusMessage = "Checking agent push scope"\n'
+        f"timeout = {timeout}\n"
+        f"statusMessage = {json.dumps(status)}\n"
     )
 
 
@@ -400,7 +403,8 @@ def _remove_hook(text: str, event: str, hook_path: Path) -> str:
 
 
 def _upsert_push_scope_hook(text: str, hook_path: Path) -> str:
-    return _upsert_hook(text, "PreToolUse", hook_path, _render_push_scope_hook(hook_path))
+    rendered = _render_shell_hook(hook_path, 30, "Checking agent push scope")
+    return _upsert_hook(text, "PreToolUse", hook_path, rendered)
 
 
 def _upsert_pr_link_hook(text: str, hook_path: Path) -> str:
@@ -453,6 +457,7 @@ def update_config(
     project_skills_hook: Path | None = None,
     project_only_plugins: list[str] | None = None,
     device_update_hook: Path | None = None,
+    heavy_job_hook: Path | None = None,
 ) -> str:
     """Return an updated config without changing secrets or runtime auth."""
 
@@ -470,6 +475,9 @@ def update_config(
         updated = _upsert_push_scope_hook(updated, push_scope_hook)
     if pr_link_hook is not None:
         updated = _upsert_pr_link_hook(updated, pr_link_hook)
+    if heavy_job_hook is not None:
+        rendered = _render_shell_hook(heavy_job_hook, 5, "Checking for a heavy job")
+        updated = _upsert_hook(updated, "PreToolUse", heavy_job_hook, rendered)
     for hook in RETIRED_HOOKS:
         for event in ("PostToolUse", "Stop"):
             updated = _remove_hook(updated, event, hook)
@@ -522,6 +530,7 @@ def main() -> None:
         if args.plugins
         else [],
         DEVICE_UPDATE_HOOK,
+        HEAVY_JOB_HOOK,
     )
     if updated == original:
         return
