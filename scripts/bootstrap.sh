@@ -122,6 +122,8 @@ if [[ $cloud == true ]]; then
     linked=$((linked + 1))
   done
   echo "Codex Cloud setup linked $codex_home/AGENTS.md and $linked skills in $skills_target."
+  # Only on a real Cloud machine, so the tests download nothing.
+  if [[ -n ${CODEX_ENVIRONMENT_ID:-} ]]; then bash "$ROOT/scripts/cloud-gh.sh"; fi
   exit 0
 fi
 

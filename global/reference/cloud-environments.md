@@ -143,6 +143,13 @@ Sources, checked December 31, 2026. Read them again before changing this section
 - [Bash startup files](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html). Which files a
   login shell and an interactive shell read.
 
+### Keep the GitHub CLI current
+
+Cloud's own `gh` was 2.46.0 on January 1, 2027, too old for the `gh api --slurp` some skills use. That needs
+[2.48.0](https://github.com/cli/cli/releases/tag/v2.48.0). `bootstrap.sh --cloud` runs
+[cloud-gh.sh](../../scripts/cloud-gh.sh), which puts a newer one in `~/.local/bin`. A project that installs its own there
+keeps it. Republish an environment to save it.
+
 ## SSH to the Mini
 
 Cloud bootstrap also links [mini-ssh](../../scripts/mini_ssh.py) in `~/.local/bin`.
