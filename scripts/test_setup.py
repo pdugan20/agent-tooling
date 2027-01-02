@@ -29,7 +29,10 @@ root = Path(os.environ["SETUP_REPOSITORY"])
 def selected():
     names = [f"{runtime}-plugins.txt"] + ["codex-project-plugins.txt"] * (runtime == "codex")
     return [line for n in names for line in (root / "config" / n).read_text().splitlines() if line]
-if args == ["plugin", "list", "--json"]:
+if args == ["plugin", "list", "--json"] + ["--disable", "remote_plugin"] * (runtime == "codex"):
+    if "SETUP_CODEX_HANGS" in os.environ:
+        import time
+        time.sleep(30)
     # A project list can turn plugins off, so setup has to ask from outside one.
     assert runtime == "claude" or Path.cwd() == Path("/")
     ids = selected()
@@ -284,6 +287,32 @@ class SetupTests(unittest.TestCase):
         server = config["mcp_servers"]["mobilebuildmcp"]
         self.assertEqual(server["command"], str(npx))
         self.assertTrue(server["env"]["PATH"].startswith(f"{node_bin}:"))
+
+    def test_check_accepts_a_working_pin_the_shell_would_not_pick(self):
+        for folder in ("one/bin", "two/bin"):
+            npx = self.base / folder / "npx"
+            npx.parent.mkdir(parents=True)
+            npx.write_text("#!/bin/sh\n")
+            npx.chmod(0o755)
+        self.env["PATH"] = f"{self.bin}:{self.base / 'one/bin'}"
+        self.run_script("setup-new-machine.sh")
+        self.env["PATH"] = f"{self.bin}:{self.base / 'two/bin'}"
+        self.assertIn(
+            "PASS Managed Codex MCP servers", self.run_script("verify-setup.sh", check=False).stdout
+        )
+
+        config = self.codex_home / "config.toml"
+        config.write_text(config.read_text().replace("mobilebuildmcp@", "mobilebuildmcp@0."))
+        self.assertIn("MCP servers drifted", self.run_script("verify-setup.sh", check=False).stderr)
+
+    def test_check_names_a_plugin_list_that_hangs(self):
+        self.run_script("setup-new-machine.sh")
+        self.env |= {"SETUP_CODEX_HANGS": "1", "CODEX_PLUGINS_SECONDS": "0.5"}
+        result = self.run_script("verify-setup.sh", check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("No answer after 0.5 seconds from: codex plugin list", result.stderr)
+        self.assertIn("FAIL Codex couldn't list its plugins", result.stderr)
+        self.assertNotIn("FAIL Codex plugin", result.stderr)
 
     def test_default_configuration_locations(self):
         self.env.pop("CODEX_HOME")

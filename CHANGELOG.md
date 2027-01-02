@@ -75,6 +75,9 @@ version when compatibility requires it.
 
 ### Fixed
 
+- The Mac setup check finishes when OpenAI's plugin catalog doesn't answer, names a plugin list that hangs, and accepts
+  any working copy of a pinned MCP command.
+
 - Let a Cloud chat name itself. It has no tool for that, so `scripts/cloud-name-chat.sh` asks the Mini. The working
   agreement no longer mentions the scheduled title check, which was retired on December 29.
 
