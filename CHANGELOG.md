@@ -10,6 +10,11 @@ version when compatibility requires it.
 
 - List what a Cloud chat can do without asking and what it always asks for, and how to stop one fully.
 
+- Give every Cloud chat the same short start note and print its rules from one file. A chat started from an old copy of
+  the note says so.
+
+- Keep one copy of each rule, list and script, and check any copy that can't be avoided.
+
 - Say that a Cloud environment should attach repositories from one GitHub account, why gh fails otherwise,
   and how to read a private one from the Mini instead.
 

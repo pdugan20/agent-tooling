@@ -41,9 +41,7 @@ reference file, a hook or a skill.
   use `read_thread` with the returned thread ID and `includeTurns: false` to check the saved
   title. If the original automatic title remains, retry once and check again. Leave any
   other edit alone. Retitle only when the task changes substantially.
-- A Cloud chat has no title tool. Once it knows its first task, run
-  `/bin/bash /workspace/agent-tooling/scripts/cloud-name-chat.sh NAME` there. If a name can't
-  be set anywhere, say so and carry on.
+- If a name can't be set, say so and carry on. A Cloud chat is named another way, in its own rules below.
 
 ## Needs his approval first
 
@@ -66,6 +64,8 @@ change covers the commit, the pull request and the merge once required checks pa
 - Look at interface changes in a browser or Simulator, and send a screenshot.
 - Find the cause of a failure in the area you're changing. Don't retry until it passes.
 - Read a subagent's changes and rerun its checks before you repeat its claims.
+- Keep each rule, list and script in one place and link to it. When a copy can't be avoided, add a
+  check that fails when the two differ.
 - Answer and resolve every review thread. After two rounds on one kind of finding,
   change the approach.
 - Aim for fewer than 400 changed lines in a pull request.
@@ -115,9 +115,8 @@ change covers the commit, the pull request and the merge once required checks pa
 In every Codex Cloud environment, Patrick approves enabling unrestricted internet
 access, private preview ports and other development tools as needed for the task.
 Honor required confirmations and the approval rules above.
-There, in his and his team's repositories, pushing its own branch, opening its pull request and
-marking it ready are approved. Read
-"What a Cloud chat can do without asking" in the guide below.
+A Cloud chat also follows `cloud-chat-rules.md` in `~/.codex/reference/`. It says what one can do without
+asking, including pushes and pull requests. `cloud-update.sh` prints it at the start of every chat.
 
 Before starting a Cloud chat, when an environment is missing from the list, or before
 creating, changing or auditing one, follow
@@ -131,7 +130,3 @@ For requested work on the Mini from Cloud, use `mini-ssh 'command'` or the
 checkout's `/workspace/agent-tooling/scripts/mini_ssh.py`. See the cloud environment
 guide for access checks. Otherwise skip Mac-only steps, including files under
 `~/.codex/local/`, and list what still needs checking there.
-
-In a Cloud chat, `cloud-update.sh` lists the skills that are set up. Your own list can leave them
-out. Use the ones that fit without waiting to be asked, within the limits it prints. Say in your
-first reply how many are ready and name any that are missing.

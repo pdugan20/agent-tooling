@@ -1,12 +1,17 @@
 """Exercise cloud-update.sh against local repositories."""
 
+import hashlib
 import os
+import re
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "cloud-update.sh"
+REFERENCE = SCRIPT.parents[1] / "global/reference"
+NOTE = (REFERENCE / "cloud-start-note.md").read_text()
+STAMP = re.search(r"--note ([0-9a-f]{8})", NOTE)[1]
 
 
 class CloudUpdateTests(unittest.TestCase):
@@ -74,9 +79,25 @@ class CloudUpdateTests(unittest.TestCase):
         del self.env["CODEX_ENVIRONMENT_ID"]
         self.assertNotIn("GitHub:", self.update())
 
-    def update(self, code=0):
+    def test_the_stamp_changes_with_the_note(self):
+        text = NOTE.replace(f"--note {STAMP}", "--note ").encode()
+        self.assertEqual(
+            STAMP, hashlib.sha256(text).hexdigest()[:8], "The note changed, so use the new stamp"
+        )
+
+    def test_an_old_note_is_reported(self):
+        self.assertNotIn("old copy", self.update("--note", STAMP))
+        for old in (["--note", "00000000"], ["--note"], []):
+            with self.subTest(old=old):
+                self.assertIn("old copy of the start note", self.update(*old))
+
+    def test_ends_with_the_rules(self):
+        rules = (REFERENCE / "cloud-chat-rules.md").read_text()
+        self.assertTrue(self.update("--note", STAMP).endswith(rules))
+
+    def update(self, *args, code=0):
         result = subprocess.run(
-            ["bash", str(SCRIPT), str(self.workspace)],
+            ["bash", str(SCRIPT), str(self.workspace), *args],
             env=self.env,
             capture_output=True,
             text=True,
