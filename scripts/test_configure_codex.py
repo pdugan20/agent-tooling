@@ -174,6 +174,18 @@ class ConfigureCodexTests(unittest.TestCase):
         self.assertEqual(resolved["env"]["PATH"], f"{bin_dir}:{configure_codex.MCP_SYSTEM_PATH}")
         self.assertEqual(stderr.getvalue(), "")
 
+    def test_replaces_a_pin_that_no_longer_works(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            npx = Path(directory) / "npx"
+            npx.write_text("#!/bin/sh\n")
+            npx.chmod(0o755)
+            resolved = configure_codex.resolve_mcp_commands(
+                self.MANAGED_MCP_SERVERS,
+                search_path=directory,
+                configured={"mobilebuildmcp": {"command": "/gone/npx"}},
+            )["mobilebuildmcp"]
+        self.assertEqual(resolved["command"], str(npx))
+
     def test_mcp_startup_hook_is_added_once_and_repointed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

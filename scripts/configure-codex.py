@@ -245,13 +245,14 @@ def resolve_mcp_commands(
     search_path: str | None = None,
     configured: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Pin each bare MCP command to the absolute path this shell resolves.
+    """Pin each bare MCP command to an absolute path.
 
     The resolved command's directory leads the server's PATH, so a launcher such as npx,
     whose shebang runs `env node`, finds its interpreter. A spec that already sets PATH keeps it.
-    When this shell can't find the command, an existing pin for the same executable in the
-    current config is kept, so rerunning setup from a shell without nvm doesn't undo it. With no
-    pin either, the command stays bare with a warning and setup still completes.
+    A pin in the current config that still works for the same executable is kept. A Mac can have
+    the command in two places, and the one this shell finds first changes with the shell, which
+    made the setup check report drift. Otherwise this pins the path this shell resolves. With
+    neither, the command stays bare with a warning and setup still completes.
     """
 
     configured = configured or {}
@@ -261,16 +262,16 @@ def resolve_mcp_commands(
         if not isinstance(command, str) or not command or os.path.isabs(command):
             resolved_servers[name] = spec
             continue
-        resolved = shutil.which(command, path=search_path)
-        if resolved is None:
-            pinned = configured.get(name, {}).get("command")
-            if (
-                isinstance(pinned, str)
-                and os.path.isabs(pinned)
-                and os.path.basename(pinned) == command
-                and os.access(pinned, os.X_OK)
-            ):
-                resolved = pinned
+        pinned = configured.get(name, {}).get("command")
+        if (
+            isinstance(pinned, str)
+            and os.path.isabs(pinned)
+            and os.path.basename(pinned) == command
+            and os.access(pinned, os.X_OK)
+        ):
+            resolved = pinned
+        else:
+            resolved = shutil.which(command, path=search_path)
         if resolved is None:
             print(
                 f"WARNING {command!r} is not on PATH, so the {name} MCP server won't start "

@@ -120,54 +120,55 @@ PY
     fail "Managed Codex MCP servers drifted; rerun bootstrap"
   fi
 
-  # Ask from outside any project, because a project list can turn these off.
-  codex_plugins=$(cd / && codex plugin list --json)
-  while IFS= read -r plugin; do
-    [[ -n $plugin ]] || continue
-    if PLUGIN_ID="$plugin" python3 -c '
+  if codex_plugins=$(python3 "$ROOT/scripts/list_codex_plugins.py"); then
+    while IFS= read -r plugin; do
+      [[ -n $plugin ]] || continue
+      if PLUGIN_ID="$plugin" python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
 target = os.environ["PLUGIN_ID"]
 raise SystemExit(0 if any(item.get("pluginId") == target and item.get("enabled") for item in data.get("installed", [])) else 1)
 ' <<<"$codex_plugins"; then
-      pass "Codex plugin $plugin"
-    else
-      fail "Codex plugin $plugin is not installed and enabled"
-    fi
-  done <"$ROOT/config/codex-plugins.txt"
+        pass "Codex plugin $plugin"
+      else
+        fail "Codex plugin $plugin is not installed and enabled"
+      fi
+    done <"$ROOT/config/codex-plugins.txt"
 
-  # These load only in a project that lists them, so they should be installed and off.
-  while IFS= read -r plugin; do
-    [[ -n $plugin ]] || continue
-    if PLUGIN_ID="$plugin" python3 -c '
+    # These load only in a project that lists them, so they should be installed and off.
+    while IFS= read -r plugin; do
+      [[ -n $plugin ]] || continue
+      if PLUGIN_ID="$plugin" python3 -c '
 import json, os, sys
 data = json.load(sys.stdin)
 target = os.environ["PLUGIN_ID"]
 raise SystemExit(0 if any(item.get("pluginId") == target and not item.get("enabled") for item in data.get("installed", [])) else 1)
 ' <<<"$codex_plugins"; then
-      pass "Codex plugin $plugin is installed for the projects that list it"
+        pass "Codex plugin $plugin is installed for the projects that list it"
+      else
+        fail "Codex plugin $plugin should be installed and off by default; rerun setup"
+      fi
+    done <"$ROOT/config/codex-project-plugins.txt"
+
+    if python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+enabled = [item for item in data.get("installed", []) if item.get("pluginId", "").startswith("superpowers@") and item.get("enabled")]
+raise SystemExit(1 if enabled else 0)
+' <<<"$codex_plugins"; then
+      pass "No Superpowers plugin is enabled in Codex"
     else
-      fail "Codex plugin $plugin should be installed and off by default; rerun setup"
+      fail "A Superpowers plugin is enabled in Codex; this setup retired it, so disable or remove it"
     fi
-  done <"$ROOT/config/codex-project-plugins.txt"
+  else
+    fail "Codex couldn't list its plugins, so none of them were checked"
+  fi
 
   echo "INFO Codex-managed plugin installation is verified in the Plugins tab, not by the CLI:"
   while IFS= read -r plugin; do
     [[ -n $plugin && $plugin != \#* ]] || continue
     echo "INFO   $plugin"
   done <"$ROOT/config/codex-managed-plugins.txt"
-
-  if python3 -c '
-import json, sys
-data = json.load(sys.stdin)
-enabled = [item for item in data.get("installed", []) if item.get("pluginId", "").startswith("superpowers@") and item.get("enabled")]
-raise SystemExit(1 if enabled else 0)
-' <<<"$codex_plugins"; then
-    pass "No Superpowers plugin is enabled in Codex"
-  else
-    fail "A Superpowers plugin is enabled in Codex; this setup retired it, so disable or remove it"
-  fi
-
 fi
 
 if [[ $runtime == claude ]]; then
