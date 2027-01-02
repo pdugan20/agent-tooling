@@ -227,7 +227,8 @@ def main() -> int:
     try:
         event = json.load(sys.stdin)
         given = event.get("tool_input") or {}
-        command = given.get("command") or given.get("cmd")
+        key = "command" if "command" in given else "cmd"
+        command = given.get(key)
         guard = guard_command()
         if event.get("tool_name") not in SHELL_TOOLS or not isinstance(command, str) or not guard:
             return 0
@@ -236,7 +237,7 @@ def main() -> int:
         return 0
     if changed:
         answer = {"hookEventName": "PreToolUse", "permissionDecision": "allow"}
-        answer["updatedInput"] = {**given, "command": changed}
+        answer["updatedInput"] = {**given, key: changed}
         print(json.dumps({"hookSpecificOutput": answer}))
     return 0
 

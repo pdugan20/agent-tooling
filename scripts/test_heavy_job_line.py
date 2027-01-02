@@ -97,7 +97,9 @@ class HeavyJobLine(unittest.TestCase):
             answer = json.loads(result.stdout)["hookSpecificOutput"]
             self.assertEqual(answer["permissionDecision"], "allow")
             self.assertEqual(answer["updatedInput"]["workdir"], "/tmp")
-            command = answer["updatedInput"]["command"]
+            # Codex runs the field it sent, so the change has to be in that one.
+            self.assertEqual(set(answer["updatedInput"]), set(event["tool_input"]))
+            command = answer["updatedInput"].get("command") or answer["updatedInput"]["cmd"]
             return subprocess.run(["bash", "-c", command], capture_output=True, text=True).stdout
 
     def test_the_changed_command_runs_the_same(self) -> None:
@@ -107,10 +109,11 @@ class HeavyJobLine(unittest.TestCase):
             check.write_text('#!/bin/sh\necho "ran $A $1"; exit 3\n')
             check.chmod(0o755)
             command = f"cd {folder} && A=1 scripts/check 'two words' | cat; echo \"$A end\""
-            given = {"command": command, "workdir": "/tmp"}
-            self.assertEqual(
-                self.run_hook({"tool_name": "Bash", "tool_input": given}), "ran 1 two words\n end\n"
-            )
+            for tool, key in (("Bash", "command"), ("exec_command", "cmd")):
+                with self.subTest(tool=tool):
+                    given = {key: command, "workdir": "/tmp"}
+                    output = self.run_hook({"tool_name": tool, "tool_input": given})
+                    self.assertEqual(output, "ran 1 two words\n end\n")
 
     def test_stays_quiet_when_it_cannot_help(self) -> None:
         given = {"command": "npm test", "workdir": "/tmp"}
