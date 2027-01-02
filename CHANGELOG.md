@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say what to do when a check or size limit fails, so content isn't cut just to pass.
+
 - List what a Cloud chat can do without asking and what it always asks for, and how to stop one fully.
 
 - Give every Cloud chat the same short start note and print its rules from one file. A chat started from an old copy of
