@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Documentation
 
+- Say to ask Tailscale for a machine's name instead of writing it into files.
+
 - Say what to do when a check or size limit fails, so content isn't cut just to pass.
 
 - List what a Cloud chat can do without asking and what it always asks for, and how to stop one fully.
