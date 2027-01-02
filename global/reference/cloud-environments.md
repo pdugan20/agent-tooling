@@ -254,8 +254,8 @@ ask for write access and try again. `--sandbox` and `developer_instructions` are
 
 A Cloud chat can't name itself. On December 31, 2026 it had no title tool, and one started with a long first message
 kept that message as its name in the sidebar. So [cloud-name-chat.sh](../../scripts/cloud-name-chat.sh) asks the Mini
-over the private connection, and a script there sets the name with Codex's own `/rename`. No model runs. It only
-replaces an empty name or the starting name the launcher gave.
+over the private connection, and a script there sets the name with Codex's own `/rename`. No model runs. It
+keeps a name a person chose. The script's own comments say how it tells.
 
 It needs the Mini awake and `MINI_SSH_BUNDLE_B64` in the environment. Without either, the chat says so and carries on.
 OpenAI's [list of commands](https://learn.chatgpt.com/docs/developer-commands) has `/rename`. No documented way to
