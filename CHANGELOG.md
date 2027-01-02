@@ -11,7 +11,7 @@ version when compatibility requires it.
 - List what a Cloud chat can do without asking and what it always asks for, and how to stop one fully.
 
 - Give every Cloud chat the same short start note and print its rules from one file. A chat started from an old copy of
-  the note says so.
+  the note fails its first step and says so.
 
 - Keep one copy of each rule, list and script, and check any copy that can't be avoided.
 

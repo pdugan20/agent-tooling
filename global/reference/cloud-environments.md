@@ -236,7 +236,7 @@ only changes when the command does.
 | `codex --cloud` or `codex exec --cloud` | It doesn't get the setting. Put the file's text at the top of the prompt | Same |
 
 The setting is a copy, because ChatGPT can't read a file. The note carries a stamp made from its own text, and
-`cloud-update.sh` compares it with the file. A chat started from an old copy says so in its first reply. After changing
+`cloud-update.sh` compares it with the file. An old copy fails that step, so the chat's first reply starts with "Problem:". After changing
 the note, run `python3 -m unittest scripts.test_cloud_update` for the new stamp, then paste the file into the setting.
 An agent can do that in the browser with Patrick's approval. No script here can read the setting.
 
