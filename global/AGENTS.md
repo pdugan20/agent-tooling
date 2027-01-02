@@ -63,6 +63,8 @@ change covers the commit, the pull request and the merge once required checks pa
 - Prove a bug fix with a test that fails without it. You never need permission to add tests.
 - Look at interface changes in a browser or Simulator, and send a screenshot.
 - Find the cause of a failure in the area you're changing. Don't retry until it passes.
+- When a check or limit fails, find out what it protects before changing anything. Never remove content
+  or weaken the check just to pass. If the same check fails twice, stop and say what the real problem is.
 - Read a subagent's changes and rerun its checks before you repeat its claims.
 - Keep each rule, list and script in one place and link to it. When a copy can't be avoided, add a
   check that fails when the two differ.

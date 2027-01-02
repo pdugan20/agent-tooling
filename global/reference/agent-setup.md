@@ -37,6 +37,27 @@ Sources, checked January 1, 2027.
 - [Claude Code, memory](https://code.claude.com/docs/en/memory). When two instructions contradict each other, Claude may
   pick one arbitrarily.
 
+## When a file is over its limit
+
+The general rule is in the working agreement, under "Finishing work". Patrick agreed it on January 1, 2027, after an
+agent cut real instructions four times to get a skill under its size limit.
+
+For a skill or instruction file, the limit protects the space the agent needs for the task. So move detail that only some
+tasks need into a file beside it, keep every instruction, and say in the main file when to read the new one. If the whole
+set is full, so that only cutting would pass, stop and ask Patrick what should go or whether the limit should change.
+
+Sources, checked January 1, 2027.
+
+- [OpenAI, Codex best practices](https://learn.chatgpt.com/guides/best-practices). When `AGENTS.md` gets too large, keep the
+  main file short and point to separate files for each kind of task.
+- [OpenAI, GPT-5 coding instructions](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5). Fix the
+  root cause instead of applying surface-level patches.
+- [Anthropic, prompting](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
+  Agents can focus too much on making tests pass. Tests check the solution and don't define it.
+- [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices). After two failed corrections,
+  start over with what was learned. Stopping after two failed checks is Patrick's version of that.
+- [Agent Skills spec](https://agentskills.io/specification). Keep `SKILL.md` under 500 lines and move detail to other files.
+
 ## Cite the research behind a rule
 
 When outside guidance shapes a rule, name the source next to the rule or in a **Sources**
