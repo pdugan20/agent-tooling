@@ -8,6 +8,8 @@ version when compatibility requires it.
 
 ### Documentation
 
+- List what a Cloud chat can do without asking and what it always asks for, and how to stop one fully.
+
 - Say that a Cloud environment should attach repositories from one GitHub account, why gh fails otherwise,
   and how to read a private one from the Mini instead.
 

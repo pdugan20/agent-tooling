@@ -115,6 +115,8 @@ change covers the commit, the pull request and the merge once required checks pa
 In every Codex Cloud environment, Patrick approves enabling unrestricted internet
 access, private preview ports and other development tools as needed for the task.
 Honor required confirmations and the approval rules above.
+There, pushing its own branch, opening its pull request and marking it ready are approved. Read
+"What a Cloud chat can do without asking" in the guide below.
 
 Before starting a Cloud chat, when an environment is missing from the list, or before
 creating, changing or auditing one, follow

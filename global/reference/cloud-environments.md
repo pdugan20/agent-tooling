@@ -298,6 +298,54 @@ but doesn't say when. On December 29, new chats were still missing commits merge
 default branch. It leaves alone any checkout with edits or its own commits. Publish again only when installed
 tools, dependencies or links change.
 
+## What a Cloud chat can do without asking
+
+Patrick agreed this list on January 1, 2027. It applies to every Cloud chat and to the task it was given.
+
+### Without asking
+
+- Read code, documents, the tracker, team messages and CI.
+- Edit, install, run and test on its own Cloud computer.
+- Push its own branch, open and update its pull request, fix what automated reviews find, and mark it ready once checks
+  pass. In a team's repository, ready can also request reviewers.
+- Update the ticket it was given, and file tickets for problems it finds.
+
+### Always asks first
+
+- Merging a pull request in a repository he doesn't own. In his own, it can merge once checks and reviews pass.
+- Messages to other people, including posts asking for approval.
+- Production, real data, deployments, security settings and access.
+- Deleting or overwriting anything that can't be rebuilt, or anyone else's branch.
+- Spending money, and creating accounts or credentials.
+- Work outside its task, and publishing a Cloud environment.
+
+When it has to ask, it finishes everything else first, then asks once with the exact step it wants to take.
+
+The launcher's first message carries the same list. A chat started another way finds it through
+`global/AGENTS.md`, which points here. A chat on **Approve for me** has a second AI check risky steps, and
+that check looks for permission from the user. Change both places together.
+
+### Stop one fully
+
+Stop ends the chat. A command it had already started keeps running on the Cloud computer, so a push or a script can
+still finish. Tested in the browser on January 1, 2027, where the command was still running a minute later.
+
+1. Press **Stop** in the chat.
+2. Send "End any command you started that is still running, and confirm it's gone."
+3. To continue later, say what was cancelled and ask it to pick up from there.
+
+An agent has no tool for pressing Stop. It can send the message in step 2.
+
+Sources, checked January 1, 2027. Read them again before changing this section.
+
+- [Codex, approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security). The second AI allows low and
+  medium risk, needs enough permission from the user for high risk, and refuses critical risk.
+- [Claude Code, auto mode](https://code.claude.com/docs/en/auto-mode-config). Routine work runs without asking, including
+  pushes to the working repository. Destructive and irreversible steps are blocked.
+- [#51948](https://github.com/openai/codex/issues/51948), an open request for a way to cancel a Cloud task and confirm its
+  commands stopped. No OpenAI page on stopping a Cloud chat was found.
+- [#62996](https://github.com/openai/codex/issues/62996), Stop failing in the iPhone app. Not tested here.
+
 ## Decide what to publish
 
 [Save and publish have different effects](https://learn.chatgpt.com/docs/environments/cloud-environments#reuse-and-update-saved-state).
