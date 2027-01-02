@@ -306,13 +306,14 @@ Patrick agreed this list on January 1, 2027. It applies to every Cloud chat and 
 
 - Read code, documents, the tracker, team messages and CI.
 - Edit, install, run and test on its own Cloud computer.
-- Push its own branch, open and update its pull request, fix what automated reviews find, and mark it ready once checks
-  pass. In a team's repository, ready can also request reviewers.
+- In Patrick's repositories and his team's, push its own branch, open and update its pull request, fix what automated
+  reviews find, and mark it ready once checks pass. In a team's repository, ready can also request reviewers.
 - Update the ticket it was given, and file tickets for problems it finds.
 
 ### Always asks first
 
-- Merging a pull request in a repository he doesn't own. In his own, it can merge once checks and reviews pass.
+- Any push or pull request in someone else's repository, such as an open source project.
+- Merging a pull request in his team's repositories. In his own, it can merge once checks and reviews pass.
 - Messages to other people, including posts asking for approval.
 - Production, real data, deployments, security settings and access.
 - Deleting or overwriting anything that can't be rebuilt, or anyone else's branch.
