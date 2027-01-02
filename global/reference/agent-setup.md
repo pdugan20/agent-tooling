@@ -20,6 +20,23 @@ Treat `AGENTS.md` as the canonical cross-agent instruction file. A repository ma
 
 Claude Code 2.1.277 and later reads a repository's `AGENTS.md` natively when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the working directory or above it; `~/.claude/CLAUDE.md` does not count. The shared `SessionStart` hook from `agent-tooling` supplies `AGENTS.md` only when that native loading does not apply (older version, or a project Claude file present), so the file is never injected twice. Do not add `CLAUDE.md` or hidden, git-excluded `CLAUDE.local.md` shims to a repository only to load `AGENTS.md`. If a session shows no repository instructions, check the installed version and the hook before adding a file. When native loading applies, Claude also reads a subdirectory's `AGENTS.md` as it opens files there, unless that subdirectory has its own `CLAUDE.md`, so nested instructions need no shim either. Codex loads `AGENTS.md` files only from the project root down to its working directory, and Claude sessions without native loading don't load nested ones, so in those sessions read nested `AGENTS.md` files before editing in their directories.
 
+## Keep one copy of everything
+
+Patrick's rule, January 1, 2027. Nothing we maintain should exist twice or be able to drift.
+
+- Write each rule, list, script or setting in one file. Everywhere else, link to it or read it when it's needed.
+- Before adding one, search for the file that already holds it.
+- Some copies can't be avoided, such as text pasted into a settings page or a script bundled in an app. Each one needs
+  a check that runs by itself and says when the copy is old. Write down where the copy is and what checks it.
+- When you move something, delete the old copy in the same change.
+
+Sources, checked January 1, 2027.
+
+- [OpenAI, skill creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md). Keep
+  information in one place instead of duplicating it between a skill and its references.
+- [Claude Code, memory](https://code.claude.com/docs/en/memory). When two instructions contradict each other, Claude may
+  pick one arbitrarily.
+
 ## Cite the research behind a rule
 
 When outside guidance shapes a rule, name the source next to the rule or in a **Sources**

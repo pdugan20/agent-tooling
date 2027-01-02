@@ -223,21 +223,25 @@ A Cloud chat starts in `/workspace`, above every checkout. Codex [looks for AGEN
 from the repository root down to the starting folder, so it misses the one in each project. The link at
 `~/.codex/AGENTS.md` isn't loaded either. All nine environments started without both on December 31, 2026.
 
-Global instructions for Cloud come from the Codex box under **Custom instructions** in
-[ChatGPT's Personalization settings](https://chatgpt.com/settings/personalization). It holds these lines. Keep this
-copy and the setting the same. They point to the files, so a rule changes in one place.
+So every chat starts with the same short note, [cloud-start-note.md](cloud-start-note.md). It tells the chat to run
+[cloud-update.sh](../../scripts/cloud-update.sh), which updates the checkouts, lists the skills and then prints
+[cloud-chat-rules.md](cloud-chat-rules.md). Change a rule in that second file and the next new chat has it. The note
+only changes when the command does.
 
-> Before starting work:
->
-> 1. If `/workspace/agent-tooling` exists, run `git -C /workspace/agent-tooling pull --ff-only origin main && bash /workspace/agent-tooling/scripts/cloud-update.sh`, then read `/workspace/agent-tooling/global/AGENTS.md`.
-> 2. Before working in a repository, read its `AGENTS.md` and any others in the folders you change.
-> 3. If a step fails, say so and continue.
+| How the chat starts | How it gets the note | Checked |
+| --- | --- | --- |
+| On the web | The Codex box under **Custom instructions** in [ChatGPT's Personalization settings](https://chatgpt.com/settings/personalization) | Two of two chats, December 31, 2026 |
+| In the Mac app | The same setting | One of one, January 1, 2027 |
+| The launcher | It sends the file as the first message | Nine of nine environments, December 31, 2026 |
+| `codex --cloud` or `codex exec --cloud` | It doesn't get the setting. Put the file's text at the top of the prompt | Same |
 
-| How the chat starts | What happens |
-| --- | --- |
-| On the web | It gets the setting. Two of two new chats updated their checkouts and read the files without being asked |
-| In the desktop app | The setting says it applies. Not tested |
-| `codex --cloud`, `codex exec --cloud` or the launcher | It doesn't get the setting. Put the lines in the first message |
+The setting is a copy, because ChatGPT can't read a file. The note carries a stamp made from its own text, and
+`cloud-update.sh` compares it with the file. A chat started from an old copy says so in its first reply. After changing
+the note, run `python3 -m unittest scripts.test_cloud_update` for the new stamp, then paste the file into the setting.
+An agent can do that in the browser with Patrick's approval. No script here can read the setting.
+
+Hooks can't do this job. OpenAI's [hooks page](https://learn.chatgpt.com/docs/hooks) says cloud hooks don't run commands
+or use local files, and aren't available on personal accounts. Checked January 1, 2027.
 
 An instruction can still be missed. Anthropic says agents follow one
 [nearly every time](https://code.claude.com/docs/en/best-practices), without a guarantee. Keep a rule that can't have
@@ -267,8 +271,7 @@ none, in the first message or the second, although every link worked.
 So `cloud-update.sh` ends by running [cloud_skills.py](../../scripts/cloud_skills.py). It compares the computer with
 the project's list, prints what's ready and what each skill is for, and marks the ones that wait to be named or
 approved. It names any listed skill that doesn't open, any left out because it needs a Mac, and any the shared rules
-mention that the project doesn't list. An environment with no list is reported as a problem. The working agreement tells each chat to use that list and to say the
-count in its first reply. A missing skill needs the installer run again and the environment republished.
+mention that the project doesn't list. An environment with no list is reported as a problem. The chat says the count in its first reply. A missing skill needs the installer run again and the environment republished.
 
 To check that a chat picks skills without being told, give a new one an ordinary task that fits a skill, don't name the
 skill, and read its commands for that `SKILL.md`.
@@ -300,31 +303,9 @@ tools, dependencies or links change.
 
 ## What a Cloud chat can do without asking
 
-Patrick agreed this list on January 1, 2027. It applies to every Cloud chat and to the task it was given.
-
-### Without asking
-
-- Read code, documents, the tracker, team messages and CI.
-- Edit, install, run and test on its own Cloud computer.
-- In Patrick's repositories and his team's, push its own branch, open and update its pull request, fix what automated
-  reviews find, and mark it ready once checks pass. In a team's repository, ready can also request reviewers.
-- Update the ticket it was given, and file tickets for problems it finds.
-
-### Always asks first
-
-- Any push or pull request in someone else's repository, such as an open source project.
-- Merging a pull request in his team's repositories. In his own, it can merge once checks and reviews pass.
-- Messages to other people, including posts asking for approval.
-- Production, real data, deployments, security settings and access.
-- Deleting or overwriting anything that can't be rebuilt, or anyone else's branch.
-- Spending money, and creating accounts or credentials.
-- Work outside its task, and publishing a Cloud environment.
-
-When it has to ask, it finishes everything else first, then asks once with the exact step it wants to take.
-
-The launcher's first message carries the same list. A chat started another way finds it through
-`global/AGENTS.md`, which points here. A chat on **Approve for me** has a second AI check risky steps, and
-that check looks for permission from the user. Change both places together.
+The list is in [cloud-chat-rules.md](cloud-chat-rules.md). Patrick agreed it on January 1, 2027. A chat on **Approve for
+me** has a second AI check risky steps, and that check looks for permission from the user, so the start note says the
+list is his permission.
 
 ### Stop one fully
 

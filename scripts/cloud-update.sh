@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Bring every checkout in a new Cloud chat up to its latest default branch, then list its skills.
-# Usage: bash cloud-update.sh [FOLDER]   FOLDER holds the checkouts and defaults to /workspace.
+# Start a new Cloud chat. This brings every checkout up to its latest default branch, lists the
+# skills and prints the rules for the chat.
+# Usage: bash cloud-update.sh [--note STAMP] [FOLDER]
+#   FOLDER holds the checkouts and defaults to /workspace.
+#   STAMP comes with the note that started the chat. An old one means a copy of the note is stale.
 #
 # A published environment opens with the code from when it was last published or refreshed.
 # This only moves a checkout forward. One with edits, or commits of its own, stays as it is.
@@ -51,9 +54,31 @@ check_github() {
   return 1
 }
 
+# The note lives in one file, and ChatGPT's settings need a copy of it. The stamp changes with the
+# note, so a chat started from an old copy says so.
+check_note() {
+  local file=$1/cloud-start-note.md current
+  current=$(sed -n 's/.*--note \([0-9a-f]\{8\}\).*/\1/p' "$file")
+  [[ -n $current && $2 == "$current" ]] && return
+  echo "Problem: this chat was started with an old copy of the start note. The current one is in" \
+    "global/reference/cloud-start-note.md. Tell Patrick to paste it into ChatGPT's Codex custom" \
+    "instructions, or to update the launcher's Mac. Carry on with the rules below."
+}
+
 # In a function, so Bash has read all of it before this file updates itself.
 main() {
-  local folder=${1:-/workspace} git_dir failed=0
+  local folder=/workspace note="" git_dir failed=0 reference
+  while (($#)); do
+    case $1 in
+      --note)
+        note=${2:-}
+        shift
+        ;;
+      *) folder=$1 ;;
+    esac
+    shift || true
+  done
+  reference=$(dirname "${BASH_SOURCE[0]}")/../global/reference
   for git_dir in "$folder"/*/.git; do
     [[ -e $git_dir ]] || continue
     update "$(dirname "$git_dir")" || failed=1
@@ -61,6 +86,9 @@ main() {
   check_github || failed=1
   # Run the version that was just pulled. Code 3 means a skill is missing, which its output says.
   python3 "$(dirname "${BASH_SOURCE[0]}")/cloud_skills.py" "$folder" || (($? == 3)) || failed=1
+  check_note "$reference" "$note"
+  echo
+  cat "$reference/cloud-chat-rules.md"
   exit "$failed"
 }
 main "$@"
